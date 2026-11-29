@@ -1,14 +1,14 @@
-// 运行详情里的单项打分。人工项用 1–10，Agent 项仍是 0–3。
+// 运行详情里的单项打分。人工项用 0–10（含真零分），Agent 项仍是 0–3。
 import { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import type { ManualScore, SpecItem } from '../../shared/types';
 import { post } from '../api';
 import { cls } from '../lib/format';
-import { displayLevel, LEVEL_LETTERS, levelBand } from '../lib/humanScale';
+import { displayLevel, HUMAN_LEVEL_COUNT, levelBand } from '../lib/humanScale';
 import { toast } from '../ui/toast';
 
 export function ItemScorer({ runId, item, cur, compact, by = 'human', onSaved, autoFocus }: { runId: string; item: SpecItem; cur?: ManualScore | null; compact?: boolean; by?: string; onSaved?: (score: number | null) => void; autoFocus?: boolean }) {
-  const human10 = item.method === 'human' && (item.levels?.length === 10);
+  const human10 = item.method === 'human' && (item.levels?.length === HUMAN_LEVEL_COUNT);
   const [score, setScore] = useState<number | null>(cur?.score ?? null);
   const [scale, setScale] = useState(cur?.scale);
   const [note, setNote] = useState(cur?.note || '');
@@ -34,12 +34,12 @@ export function ItemScorer({ runId, item, cur, compact, by = 'human', onSaved, a
     <div className={cls('scorer', compact && 'compact', human10 && 'human10')}>
       <div className="scorer-btns" role="radiogroup" aria-label={`${item.id} 打分`}>
         {levels.map((a, i) => {
-          const value = human10 ? i + 1 : i;
+          const value = i;
           const on = shown === value;
           return (
             <button key={value} type="button" role="radio" aria-checked={on} className={cls('sc-btn', on && 'on', `s${human10 ? levelBand(value) : i}`)} title={a} autoFocus={autoFocus && i === 0}
               onClick={() => { if (human10) { if (!on) save(value, note, 'human-10'); } else save(on ? null : value); }}>
-              <b>{human10 ? LEVEL_LETTERS[i] : i}</b>{!compact && <span>{a}</span>}
+              <b>{value}</b>{!compact && <span>{a}</span>}
             </button>
           );
         })}
@@ -48,7 +48,7 @@ export function ItemScorer({ runId, item, cur, compact, by = 'human', onSaved, a
         <input placeholder={item.method === 'agent' ? '证据（文件路径、行号、观察）' : score == null ? '备注（选分时一起保存）' : '备注（可选，回车保存）'} value={note} onChange={(e) => setNote(e.target.value)}
           onBlur={() => {
             const v = note.trim();
-            if (score == null && (human10 ? /^(10|[1-9])$/.test(v) : /^[0-3]$/.test(v))) { setNote(''); save(Number(v), '', human10 ? 'human-10' : undefined); return; }
+            if (score == null && (human10 ? /^(10|[0-9])$/.test(v) : /^[0-3]$/.test(v))) { setNote(''); save(Number(v), '', human10 ? 'human-10' : undefined); return; }
             if (score != null && v !== (cur?.note || '')) save(score, v, scale);
           }}
           onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />

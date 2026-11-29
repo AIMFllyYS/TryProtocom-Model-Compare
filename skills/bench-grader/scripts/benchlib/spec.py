@@ -28,7 +28,7 @@ def rule_text(it: dict) -> str:
     r = it.get("rule") or {}
     t = r.get("type", "bool")
     if it.get("method") == "human":
-        return "预览 1–10；未重评的旧 0–3 仍除以 3"
+        return "预览 0–10；未重评的旧 0–3 仍除以 3"
     if it.get("method") == "agent":
         return "0–3 分锚定评分，换算为 0–1"
     if t == "bool":

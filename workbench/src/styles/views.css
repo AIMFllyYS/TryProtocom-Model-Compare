@@ -442,6 +442,7 @@
 .ss-opt.s1 { --c: var(--warn); --c-soft: var(--warn-soft); }
 .ss-opt.s2 { --c: var(--accent); --c-soft: color-mix(in oklab, var(--accent) 13%, transparent); }
 .ss-opt.s3 { --c: var(--ok); --c-soft: var(--ok-soft); }
+.ss-opt.ss-band-gap { margin-top: 4px; }
 .ss-opt:hover { background: var(--c-soft); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c) 35%, transparent); }
 .ss-opt:active { transform: scale(.985); }
 .ss-opt:focus-visible { outline: 0; box-shadow: inset 0 0 0 1.5px var(--c), 0 0 0 3px color-mix(in oklab, var(--c) 25%, transparent); }

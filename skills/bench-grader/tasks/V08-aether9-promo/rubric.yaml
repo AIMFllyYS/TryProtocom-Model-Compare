@@ -58,7 +58,7 @@ items:
     module: narrative
     desc: 叙事与吸引力（开头抓人、有取舍、有起伏，让人想看完并转发）
     evidence: final.mp4
-    anchors: ["像草稿", "及格", "好看", "想转发"]
+    anchors: ["像素材堆砌的草稿，无叙事主线", "能看完但平淡，信息堆砌缺取舍", "开头抓人、主线清楚且有节奏起伏", "信息取舍精炼、情绪层层推进，让人想重看并转发"]
   - id: V08-H02
     dim: anim
     tier: advanced

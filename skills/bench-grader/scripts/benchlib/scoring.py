@@ -131,7 +131,7 @@ def score_run(rubric: dict, metrics: Metrics, manual: dict, variant: str | None 
                 rec.update(status="pending", s=None)
             else:
                 sc = float(ms["score"])
-                # 人工预览的新档是 1–10。没有 scale 的旧 0–3（以及全部 Agent 分）仍除以 3。
+                # 人工预览的新档是 0–10（含真零分档）。没有 scale 的旧 0–3（以及全部 Agent 分）仍除以 3。
                 if rec["method"] == "human" and ms.get("scale") == "human-10":
                     unit = _clamp(sc / 10.0)
                 else:

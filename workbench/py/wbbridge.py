@@ -7,7 +7,7 @@
   python wbbridge.py spec                                   # 规范数据（= build-spec 使用的数据）+ 完整配置 + 单价表
   python wbbridge.py snapshot --data <bench-data>           # 全部运行：meta、重新计分后的 score、用量、人工分、产物、别名
   python wbbridge.py rescore  --data <bench-data> --run <id>
-  python wbbridge.py set-manual --data <bench-data> --run <id> --item <item_id> --score <0-3|1-10|""> [--scale human-10] [--note ..] [--by human|agent]
+  python wbbridge.py set-manual --data <bench-data> --run <id> --item <item_id> --score <0-3|0-10|""> [--scale human-10] [--note ..] [--by human|agent]
   python wbbridge.py probe-page --url <url> [--viewport 1440x900] [--wait 2500] [--shot out.png] [--mobile]
 """
 from __future__ import annotations
@@ -184,13 +184,13 @@ def cmd_set_manual(a):
                 rubric = load_rubric(meta.get("task") or "")
                 item = next((x for x in rubric.get("items", []) if x.get("id") == a.item), None)
                 if by != "human" or not item or item.get("method") != "human":
-                    return out(error="1–10 档只用于人工项")
+                    return out(error="0–10 档只用于人工项")
                 try:
                     raw = float(a.score)
                 except ValueError:
                     return out(error=f"分数无法解析：{a.score}")
-                if raw != int(raw) or not (1 <= int(raw) <= 10):
-                    return out(error="人工 10 档只接受 1 到 10 的整数")
+                if raw != int(raw) or not (0 <= int(raw) <= 10):
+                    return out(error="人工 0–10 档只接受 0 到 10 的整数")
                 entry = {"score": float(int(raw)), "note": note, "by": by, "at": at, "scale": "human-10"}
                 if prev and prev.get("scale") == "human-10" and prev.get("legacy_score") not in (None, ""):
                     entry["legacy_score"] = prev.get("legacy_score")

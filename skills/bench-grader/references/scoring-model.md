@@ -28,7 +28,7 @@
 | max | max, zero? | ≤ max 得 1；给了 zero 时在 max→zero 间线性下降 |
 | linear | bad, good, log? | bad→good 线性映射到 0→1，可对数刻度；good < bad 表示越小越好 |
 | band | lo, hi, tol | 区间内 1，偏离 tol 记 0 |
-| 锚点 | 0–3 | 除以 3 |
+| 锚点 | 人工预览 0–10（含零分）；Agent 仍是 0–3 | 新选的人工档除以 10（0 分即 0）。没有 `scale` 的旧 0–3，以及全部 Agent 分，仍除以 3 |
 
 `value_expr` 可用多个指标组合出一个值，例如 `"v['video.width'] == 1920 and v['video.height'] == 1080"`。
 

@@ -4,6 +4,7 @@ Run after npm run build: python tests/preview-ui.test.py
 import copy
 import json
 import os
+import re
 import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -16,7 +17,7 @@ DIST = Path(os.environ.get("WB_PREVIEW_TEST_DIST", ROOT / "workbench/dist")).res
 OUT = ROOT / "workbench/.runtime/preview-ui"
 OUT.mkdir(parents=True, exist_ok=True)
 keys = ["T01", "T02", "T03A", "T03C", "T04", "T05", "T06", "T07", "T08"]
-item = dict(id="H1", dim="ui", tier="basic", tier_label="基础", method="human", method_label="人工", weight=1, desc="测试交互与视觉表现", metric="", rule="", anchors=["0 分", "1 分", "2 分", "3 分"], levels=[f"{n} 分的分辨" for n in range(1, 11)], evidence="查看产物", variants=[])
+item = dict(id="H1", dim="ui", tier="basic", tier_label="基础", method="human", method_label="人工", weight=1, desc="测试交互与视觉表现", metric="", rule="", anchors=["0 分", "1 分", "2 分", "3 分"], levels=[f"{n} 分的量化标准" for n in range(0, 11)], evidence="查看产物", variants=[])
 spec = dict(cfg=dict(name="UI regression",version="1",runs_per_task=3), dims=[dict(id="ui",name="UI",kind="quality")],tasks=[dict(id=f"T{i:02}",name=f"Fixture task {i}",short=f"T{i:02}",variants={"A":{},"C":{}} if i==3 else {},items=[item],dims={"ui":1},condition="",materials=[],prompt="",gates=[],hidden=[]) for i in range(1,9)],relations=[])
 store = dict(schema="bench-store/1",created_at="2026-01-01",updated_at="2026-01-01",benchmark={"name":"UI regression"},settings={},notes=[],history=[],trash=[])
 template = dict(harness="test",alias=None,graded=True,manual={},usage={},artifacts={},notes=[],dir="",has_final_message=True,synced_at="2026-01-01",score=dict(total=90,complete=True,gate_pass=True,gate_fail=[],passed=True,dims={"ui":90},dim_weights={"ui":1},tiers={},na_ratio=0,low_confidence=False,pending=["H1"],items=[{**item,"status":"pending","s":None}]))
@@ -210,6 +211,7 @@ try:
         expect(tree.get_by_role("treeitem")).to_have_count(9)
         picker.get_by_role("button",name="全部展开",exact=True).click()
         expect(tree.get_by_role("treeitem")).to_have_count(117)
+        expect(picker).to_have_css("transform",re.compile(r"^(none|matrix\(1, 0, 0, 1, 0, 0\))$"))
         for row in tree.get_by_role("treeitem").all()[:15]:
             h = row.bounding_box()["height"]
             assert h == 34, h
@@ -249,7 +251,7 @@ try:
         # 评分题在左侧栏，不盖住舞台。
         sheet=page.get_by_role("complementary",name="评分面板")
         expect(sheet).to_be_visible()
-        expect(sheet.get_by_role("radio")).to_have_count(10)
+        expect(sheet.get_by_role("radio")).to_have_count(11)
         side=page.locator("nav.side").bounding_box()
         box=sheet.bounding_box(); stage=page.locator(".stage").bounding_box()
         assert box["x"] >= side["x"]-1 and box["x"]+box["width"] <= side["x"]+side["width"]+2
@@ -381,13 +383,14 @@ try:
         expect(auto_item_btn).to_have_attribute("aria-pressed","true")
         auto_item_btn.click()
         expect(sheet.get_by_role("button",name="自动跳下一题：关",exact=True)).to_have_attribute("aria-pressed","false")
-        sheet.get_by_role("radio").nth(7).click(); expect(scores).to_have_text(["56.0","50.0"])
-        sheet.get_by_role("radio").nth(3).click()
+        sheet.get_by_role("radio").nth(8).click(); expect(scores).to_have_text(["56.0","50.0"])
+        sheet.get_by_role("radio").nth(4).click()
         expect(page.get_by_text("H2 保存失败",exact=False)).to_be_visible()
-        expect(sheet.get_by_role("radio").nth(7)).to_have_attribute("aria-checked","true")
+        expect(sheet.get_by_role("radio").nth(8)).to_have_attribute("aria-checked","true")
         expect(scores).to_have_text(["56.0","50.0"])
+        page.keyboard.press("0"); expect(scores).to_have_text(["40.0","50.0"])
         page.keyboard.press("Backspace"); expect(scores).to_have_text(["50.0","50.0"])
-        sheet.get_by_role("radio").nth(8).click()
+        sheet.get_by_role("radio").nth(9).click()
         assert slow_save_started.wait(3)
         expect(sheet.get_by_text("保存中")).to_be_visible()
         page.get_by_role("button",name="Dev preview",exact=True).click()
@@ -398,7 +401,7 @@ try:
         page.get_by_role("button",name="Recovered artifact",exact=True).click()
         focused.get_by_role("button",name="人工评分",exact=True).click()
         expect(scores).to_have_text(["58.0","50.0"])
-        assert manual_writes==[(first_run["run_id"],"H2",score) for score in (8,4,"",9)],manual_writes
+        assert manual_writes==[(first_run["run_id"],"H2",score) for score in (8,4,0,"",9)],manual_writes
         if page.locator(".toast.error").count():
             page.locator(".toast.error").get_by_role("button",name="关闭").click()
         page.screenshot(path=str(OUT/"stage-score-sidebar.png"))
@@ -507,13 +510,14 @@ try:
         expect(sheet.get_by_role("button",name="自动连评下一项：开",exact=True)).to_have_attribute("aria-pressed","true")
         expect(sheet.locator(".ss-desc")).to_contain_text("v2 第一道人工题")
 
-        # 1) Choice click auto-advances with directional slide animation class.
-        sheet.get_by_role("radio").nth(5).click()
+        # 1) Choice click auto-advances with directional slide animation class (0-10 scale: 11 radios, nth(6) = 6分).
+        expect(sheet.get_by_role("radio")).to_have_count(11)
+        sheet.get_by_role("radio").nth(6).click()
         expect(sheet.locator(".ss-desc")).to_contain_text("v2 第二道人工题")
         expect(sheet.locator(".ss-step.ss-step-next")).to_have_count(1)
 
-        # 2) Save failure on final item must NOT start countdown or switch runs.
-        sheet.get_by_role("radio").nth(3).click()
+        # 2) Save failure on final item (nth(4) = 4分 triggers fixture error) must NOT start countdown or switch runs.
+        sheet.get_by_role("radio").nth(4).click()
         expect(page.get_by_text("VH2 保存失败",exact=False)).to_be_visible()
         expect(sheet.locator(".ss-next-banner")).to_have_count(0)
         expect(sheet.locator(".ss-ht")).to_contain_text("V02")
@@ -573,12 +577,13 @@ try:
             page.wait_for_timeout(50)
         assert len(closed_sessions) >= 2, (closed_sessions, page.locator(".stage-tab").all_text_contents())
 
-        # 7) Finish final v2 run -> suite complete message, no crash or jump to v1.
-        sheet.get_by_role("radio").nth(5).click()
+        # 7) Finish final v2 run (press '-' for 10分 shortcut, then click 6分) -> suite complete message, no crash or jump to v1.
+        page.keyboard.press("-")
         expect(sheet.locator(".ss-desc")).to_contain_text("v2 第二道人工题")
         sheet.get_by_role("radio").nth(6).click()
         expect(sheet.locator(".ss-done")).to_contain_text("当前套题已全部评完")
         expect(banner).to_have_count(0)
+        assert ("v2-beta-older", "VH1", 10) in manual_writes, manual_writes
 
         assert not unexpected_writes,unexpected_writes
         assert not errors,errors

@@ -1,5 +1,5 @@
-// 预览打分：放在左侧栏，不挡住右侧预览。人工项 1–10，选择题或竖轴。
-// 旧的 0–3 只显示成 2/4/6/10，点已经亮着的那一档不写盘。改选其他档才按 human-10 保存。
+// 预览打分：放在左侧栏，不挡住右侧预览。人工项 0–10（含真零分），选择题或竖轴。
+// 旧的 0–3 只显示成 0/3/7/10，点已经亮着的那一档不写盘。改选其他档才按 human-10 保存。
 // 再点已选项不清空；清除用退格。默认评分后带动画自动跳下一题，全部评完后 1.5s 倒计时连评下一待评项。
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ArrowRightFromLine, Bot, Check, ChevronLeft, ChevronRight, Loader2, MessageSquarePlus, PartyPopper, SkipForward, X } from 'lucide-react';
@@ -8,7 +8,7 @@ import { findNextHumanRun, type NextHumanRun } from '../../shared/scoring-queue'
 import { get, post } from '../api';
 import { useWb } from '../state';
 import { cls, copyText } from '../lib/format';
-import { displayLevel, LEVEL_LETTERS, levelBand } from '../lib/humanScale';
+import { displayLevel, HUMAN_LEVEL_COUNT, isBandBoundary, levelBand, levelBandLabel } from '../lib/humanScale';
 import { useLocal } from '../lib/router';
 import { Badge, IconBtn, Kbd } from '../ui/kit';
 import { toast } from '../ui/toast';
@@ -20,7 +20,7 @@ const AUTO_NEXT_RUN_MS = 1500;
 const scoreSaves = new Map<string, Promise<void>>();
 
 function levelsOf(spec?: SpecItem): string[] {
-  return spec?.levels && spec.levels.length === 10 ? spec.levels : [];
+  return spec?.levels && spec.levels.length === HUMAN_LEVEL_COUNT ? spec.levels : [];
 }
 
 export function ScoreSheet({
@@ -223,7 +223,7 @@ export function ScoreSheet({
     if (!it || !cur?.draft) return;
     const v = cur.note.trim();
     if (cur.score == null) {
-      if (/^(10|[1-9])$/.test(v)) choose(Number(v), { note: '' });
+      if (/^(10|[0-9])$/.test(v)) choose(Number(v), { note: '' });
       return;
     }
     const saved = run?.manual[it.id];
@@ -253,8 +253,8 @@ export function ScoreSheet({
       if (e.key === 'Escape') { e.preventDefault(); cancelAutoNext(); return; }
       if (e.key === 'Enter') { e.preventDefault(); triggerAdvance(countdown); return; }
     }
-    if (e.key === '0') { e.preventDefault(); choose(10); }
-    else if (/^[1-9]$/.test(e.key)) { e.preventDefault(); choose(Number(e.key)); }
+    if (e.key === '-' || e.key === '=') { e.preventDefault(); choose(10); }
+    else if (/^[0-9]$/.test(e.key)) { e.preventDefault(); choose(Number(e.key)); }
     else if (e.key === 'j' || e.key === 'ArrowDown') { e.preventDefault(); go(1); }
     else if (e.key === 'k' || e.key === 'ArrowUp') { e.preventDefault(); go(-1); }
     else if (e.key === 'n') { e.preventDefault(); cancelAutoNext(); setNoteOpen(true); requestAnimationFrame(() => noteRef.current?.focus()); }
@@ -270,8 +270,8 @@ export function ScoreSheet({
   if (!run) return null;
   const aiPrompt = async () => { const r = await get<{ text: string }>('/api/review-prompt', { run_id: run.run_id }); if (await copyText(r.text)) toast.ok('已复制 AI 评审提示词：粘贴给评分 Agent'); };
   const levels = levelsOf(spec);
-  const axisValue = axisDraft ?? shown ?? 1;
-  const axisText = levels[axisValue - 1] || '';
+  const axisValue = axisDraft ?? shown ?? 0;
+  const axisText = levels[axisValue] || '';
 
   return (
     <aside
@@ -343,7 +343,7 @@ export function ScoreSheet({
                 {shown != null ? <Badge tone="ok">已选 {shown}</Badge> : <Badge tone="warn">待评</Badge>}
               </div>
               <p className="ss-desc">{it.desc}{spec?.evidence ? <span className="ss-evi"> · {spec.evidence}</span> : null}</p>
-              {cur.score != null && cur.scale !== 'human-10' && shown != null && <p className="ss-legacy">旧档亮在 {shown}，改选别的档才按 1–10 重记</p>}
+              {cur.score != null && cur.scale !== 'human-10' && shown != null && <p className="ss-legacy">旧档亮在 {shown}，改选别的档才按 0–10 重记</p>}
               {noteOpen && (
                 <div className="ss-note">
                   <textarea ref={noteRef} rows={2} className="input sm" placeholder={cur.score == null ? '备注，选分时一起保存' : '备注，Enter 保存'}
@@ -353,32 +353,31 @@ export function ScoreSheet({
               )}
             </div>
 
-            {levels.length !== 10 ? <p className="muted small">这道题还没有 10 档分辨文案。</p> : mode === 'choice' ? (
-              <div className="ss-opts" role="radiogroup" aria-label={`${it.id} 选择 1 到 10 分`}>
-                {levels.map((a, i) => {
-                  const level = i + 1;
+            {levels.length !== HUMAN_LEVEL_COUNT ? <p className="muted small">这道题还没有 0–10 档分辨文案。</p> : mode === 'choice' ? (
+              <div className="ss-opts" role="radiogroup" aria-label={`${it.id} 选择 0 到 10 分`}>
+                {levels.map((a, level) => {
                   const on = shown === level;
                   const band = levelBand(level);
                   return (
-                    <button key={level} type="button" role="radio" aria-checked={on} className={cls('ss-opt', `s${band}`, on && 'on', on && flash === `${it.id}:${level}` && 'pop')}
+                    <button key={level} type="button" role="radio" aria-checked={on} className={cls('ss-opt', `s${band}`, isBandBoundary(level) && 'ss-band-gap', on && 'on', on && flash === `${it.id}:${level}` && 'pop')}
                       onClick={() => choose(level)} title={on ? `已选 ${level} 分` : `选 ${level} 分`}>
                       <span className="ss-radio" aria-hidden>{on && <Check size={12} strokeWidth={3} />}</span>
                       <span className="ss-opt-t">{a}</span>
-                      <span className="ss-opt-k"><b>{level}</b><i>{LEVEL_LETTERS[i]}</i></span>
+                      <span className="ss-opt-k"><b>{level}</b>{level === 10 && <i>-</i>}</span>
                     </button>
                   );
                 })}
               </div>
             ) : (
               <div className="ss-axis">
-                <input className="ss-range" type="range" min={1} max={10} step={1} value={axisValue} aria-valuemin={1} aria-valuemax={10} aria-valuenow={axisValue} aria-valuetext={axisText}
+                <input className="ss-range" type="range" min={0} max={10} step={1} value={axisValue} aria-valuemin={0} aria-valuemax={10} aria-valuenow={axisValue} aria-valuetext={axisText}
                   onChange={(e) => setAxisDraft(Number(e.target.value))}
                   onPointerUp={(e) => { const n = Number((e.target as HTMLInputElement).value); setAxisDraft(null); choose(n); }}
                   onKeyUp={(e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.stopPropagation(); const n = Number((e.target as HTMLInputElement).value); setAxisDraft(null); choose(n, { advance: false }); } }}
                   onBlur={(e) => { if (axisDraft != null) { const n = Number(e.target.value); setAxisDraft(null); choose(n, { advance: false }); } }} />
                 <div className="ss-axis-read">
                   <b>{shown == null && axisDraft == null ? '—' : axisValue}</b>
-                  <span className="muted xs">{LEVEL_LETTERS[axisValue - 1]} · {axisValue} 分</span>
+                  <span className="muted xs">{levelBandLabel(axisValue)} · {axisValue} / 10</span>
                   <p>{axisText}</p>
                 </div>
               </div>
@@ -428,8 +427,8 @@ export function ScoreSheet({
         </div>
       )}
       <div className="ss-keys">
-        <span><Kbd>1</Kbd>–<Kbd>9</Kbd> 打分</span>
-        <span><Kbd>0</Kbd> 即 10</span>
+        <span><Kbd>0</Kbd>–<Kbd>9</Kbd> 打分</span>
+        <span><Kbd>-</Kbd> 即 10</span>
         <span><Kbd>J</Kbd><Kbd>K</Kbd> 切题</span>
         {agentPending > 0 && <IconBtn className="ss-agent-copy" size="xs" label="复制 Agent 评分提示词" onClick={() => void aiPrompt()}><Bot size={14} /></IconBtn>}
       </div>
