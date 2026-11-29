@@ -19,16 +19,16 @@ interface WebviewEl extends HTMLElement {
   setZoomFactor(f: number): void; getURL(): string; getTitle(): string; openDevTools(): void; isDevToolsOpened(): boolean; closeDevTools(): void; executeJavaScript(code: string): Promise<unknown>;
 }
 
-type PaneProps = { pane: PaneState; session?: PreviewSession; focused: boolean; onFocus: () => void; onChange: (p: Partial<PaneState>) => void; onClose: () => void; dtHeight?: number;
+type PaneProps = { pane: PaneState; session?: PreviewSession; focused: boolean; swapped?: boolean; onFocus: () => void; onChange: (p: Partial<PaneState>) => void; onClose: () => void; dtHeight?: number;
   scoreId?: string; scoring?: boolean; scoreUnavailable?: string; onScore?: (runId: string) => void;
 };
 
 /** 舞台每次收到存储 / 任务推送都会重渲染；窗格（iframe + F12 面板）只在自己的数据变化时才重渲染。
  *  回调由 Stage 通过 ref 转发到最新实现，所以比较时可以忽略函数引用。 */
-export const Pane = memo(PaneImpl, (a, b) => a.pane === b.pane && a.session === b.session && a.focused === b.focused && a.dtHeight === b.dtHeight
+export const Pane = memo(PaneImpl, (a, b) => a.pane === b.pane && a.session === b.session && a.focused === b.focused && a.swapped === b.swapped && a.dtHeight === b.dtHeight
   && a.scoreId === b.scoreId && a.scoring === b.scoring && a.scoreUnavailable === b.scoreUnavailable);
 
-function PaneImpl({ pane, session, focused, onFocus, onChange, onClose, dtHeight = 260, scoreId, scoring, scoreUnavailable, onScore }: PaneProps) {
+function PaneImpl({ pane, session, focused, swapped, onFocus, onChange, onClose, dtHeight = 260, scoreId, scoring, scoreUnavailable, onScore }: PaneProps) {
   const box = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -174,7 +174,7 @@ function PaneImpl({ pane, session, focused, onFocus, onChange, onClose, dtHeight
       }}><ClipboardCheck size={14} /></IconBtn>
   );
   return (
-    <div ref={root} className={cls('pane', focused && 'focused', full && 'is-full')} onMouseDown={onFocus}>
+    <div ref={root} className={cls('pane', focused && 'focused', full && 'is-full', swapped && 'pane-swap-in')} onMouseDown={onFocus}>
       <div className="pane-bar">
         {pane.src.type === 'session' && (
           <>

@@ -39,6 +39,8 @@ processes = []
 preview_requests = []
 unexpected_writes = []
 manual_writes = []
+closed_sessions = []
+session_seq = 0
 file_reads = []
 allow_manual = False
 slow_save_started = threading.Event()
@@ -85,8 +87,10 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         body=json.loads(self.rfile.read(int(self.headers.get("Content-Length","0"))) or "{}")
         if self.path=="/api/preview":
+            global session_seq
             preview_requests.append(body)
-            entry=session("fixture-"+str(len(sessions)),body.get("label","Artifact"),base)
+            session_seq += 1
+            entry=session("fixture-"+str(session_seq),body.get("label","Artifact"),base)
             if body.get("ref"):
                 entry.update(kind="static", root=str(ROOT / "model" / body["ref"]), entry=body.get("entry", ""))
             sessions.append(entry); self.send_json(entry); return
@@ -113,6 +117,13 @@ class Handler(SimpleHTTPRequestHandler):
             score["complete"]=not score["pending"]
             self.send_json(dict(score=score,manual=run["manual"])); return
         unexpected_writes.append(self.path); self.send_json({"error":"Unexpected write"},403)
+    def do_DELETE(self):
+        if self.path.startswith("/api/preview/"):
+            sid=unquote(self.path.rsplit("/",1)[-1])
+            closed_sessions.append(sid)
+            sessions[:]=[s for s in sessions if s["id"]!=sid]
+            self.send_json(dict(ok=True)); return
+        unexpected_writes.append("DELETE "+self.path); self.send_json({"error":"Unexpected delete"},403)
 
 server=ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=str(DIST)))
 base=f"http://127.0.0.1:{server.server_port}"
@@ -365,6 +376,11 @@ try:
         assert page.evaluate("JSON.parse(localStorage.getItem('wb.stage.sidebarWidth'))")==478
 
         allow_manual=True
+        # 先测试关闭“自动跳下一题”开关后，单题重复点击/保存失败回退/退格/慢保存竞态仍保持原有稳定行为。
+        auto_item_btn=sheet.get_by_role("button",name="自动跳下一题：开",exact=True)
+        expect(auto_item_btn).to_have_attribute("aria-pressed","true")
+        auto_item_btn.click()
+        expect(sheet.get_by_role("button",name="自动跳下一题：关",exact=True)).to_have_attribute("aria-pressed","false")
         sheet.get_by_role("radio").nth(7).click(); expect(scores).to_have_text(["56.0","50.0"])
         sheet.get_by_role("radio").nth(3).click()
         expect(page.get_by_text("H2 保存失败",exact=False)).to_be_visible()
@@ -440,9 +456,133 @@ try:
         expect(tree.get_by_role("treeitem",name="UI Alpha",exact=True)).to_have_count(0)
         page.reload(); folder.click()
         expect(page.locator(".side")).to_have_css("width","478px")
+
+        # Auto-advance within run (choice click + slide animation + axis release vs keyboard nudge)
+        # and cross-run 1.5s countdown (suite isolation + same model recent->old -> next model + pane close/open + port release + blind safety).
+        vh1={**item,"id":"VH1","desc":"v2 第一道人工题"}
+        vh2={**item,"id":"VH2","desc":"v2 第二道人工题"}
+        spec["tasks"].extend([
+            dict(id="V01",name="v2 视觉题 1",short="V01",suite="v2",variants={},items=[vh1,vh2],dims={"ui":1},condition="",materials=[],prompt="",gates=[],hidden=[]),
+            dict(id="V02",name="v2 视觉题 2",short="V02",suite="v2",variants={},items=[vh1,vh2],dims={"ui":1},condition="",materials=[],prompt="",gates=[],hidden=[]),
+        ])
+        def mk_v2(run_id, model_name, task_id, ts):
+            ref=f"Test/{model_name}/{task_id}/r1"
+            r=copy.deepcopy(template)
+            r.update(run_id=run_id,entrant=model_name+" @ test",model=model_name,vendor="Test",task=task_id,variant=None,tkey=task_id,run_index=1,ws_ref=ref,date=ts[:10],started_at=ts,ended_at=ts,benchmark_version="v2.0")
+            r["score"]["total"]=60
+            r["score"]["complete"]=False
+            r["score"]["pending"]=["VH1","VH2"]
+            r["score"]["items"]=[{**vh1,"status":"pending","s":None},{**vh2,"status":"pending","s":None}]
+            w=dict(schema=1,ref=ref,model=model_name,vendor="Test",task=task_id,variant=None,tkey=task_id,index=1,harness="test",grader_run_id=run_id,entry="index.html",deliverable_dir="",created_at=ts,started_at=ts,ended_at=ts,usage={})
+            return r, w
+        v2_specs=[
+            ("v2-alpha-new","UI Alpha","V02","2026-11-20T10:00:00Z"),
+            ("v2-alpha-old","UI Alpha","V01","2026-11-19T10:00:00Z"),
+            ("v2-beta-older","UI Beta","V02","2026-11-18T10:00:00Z"),
+        ]
+        for rid, mname, tid, ts in v2_specs:
+            r, w = mk_v2(rid, mname, tid, ts)
+            runs.append(r); workspaces.append(w)
+        v2_init_sess={**session("v2-alpha-new-sess","UI Alpha V02",base),"kind":"static","root":str(ROOT / "model" / "Test/UI Alpha/V02/r1"),"entry":"index.html"}
+        sessions.append(v2_init_sess)
+        closed_sessions.clear()
+        page.emulate_media(reduced_motion="no-preference")
+        page.evaluate("""([sid, runId]) => {
+            localStorage.removeItem('wb.stage.score.autoNextItem');
+            localStorage.removeItem('wb.stage.score.autoNextRun');
+            localStorage.removeItem('wb.stage.score.input');
+            localStorage.setItem('wb.blind', '0');
+            localStorage.setItem('wb.stage.sideScore', 'true');
+            localStorage.setItem('wb.stage.score', JSON.stringify(runId));
+            localStorage.setItem('wb.stage.layout', JSON.stringify('cols'));
+            localStorage.setItem('wb.stage.panes', JSON.stringify([
+                { id: 'ref-pane', src: { type: 'session', sid: 'stage-0' }, device: 'fill', zoom: 'fit', rotate: false, devtools: false },
+                { id: 'v2-pane', src: { type: 'session', sid }, artifactRef: 'ws:Test/UI Alpha/V02/r1', device: 'd1440', zoom: 0.75, rotate: false, devtools: false }
+            ]));
+        }""", [v2_init_sess["id"], "v2-alpha-new"])
+        page.reload()
+        expect(sheet).to_be_visible()
+        expect(sheet.locator(".ss-ht")).to_contain_text("V02")
+        expect(sheet.get_by_role("button",name="自动跳下一题：开",exact=True)).to_have_attribute("aria-pressed","true")
+        expect(sheet.get_by_role("button",name="自动连评下一项：开",exact=True)).to_have_attribute("aria-pressed","true")
+        expect(sheet.locator(".ss-desc")).to_contain_text("v2 第一道人工题")
+
+        # 1) Choice click auto-advances with directional slide animation class.
+        sheet.get_by_role("radio").nth(5).click()
+        expect(sheet.locator(".ss-desc")).to_contain_text("v2 第二道人工题")
+        expect(sheet.locator(".ss-step.ss-step-next")).to_have_count(1)
+
+        # 2) Save failure on final item must NOT start countdown or switch runs.
+        sheet.get_by_role("radio").nth(3).click()
+        expect(page.get_by_text("VH2 保存失败",exact=False)).to_be_visible()
+        expect(sheet.locator(".ss-next-banner")).to_have_count(0)
+        expect(sheet.locator(".ss-ht")).to_contain_text("V02")
+        if page.locator(".toast.error").count():
+            page.locator(".toast.error").get_by_role("button",name="关闭").click()
+
+        # 3) Axis mode: ArrowUp nudge must NOT trigger completion countdown; Backspace clears; pointerUp saves & starts 1.5s countdown.
+        sheet.get_by_role("button",name="竖轴",exact=True).click()
+        slider=sheet.locator("input.ss-range")
+        slider.focus()
+        slider.evaluate("el => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(el, '2'); el.dispatchEvent(new Event('input', { bubbles: true })); }")
+        slider.press("ArrowUp")
+        page.wait_for_timeout(300)
+        expect(sheet.locator(".ss-next-banner")).to_have_count(0)
+        expect(sheet.locator(".ss-ht")).to_contain_text("V02")
+        slider.blur()
+        page.keyboard.press("Backspace")
+        expect(sheet.get_by_text("待评",exact=True)).to_be_visible()
+        slider.evaluate("el => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(el, '7'); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); }")
+
+        # 4) Countdown banner appears for same-model older run V01; Esc cancels without exiting ScoreSheet.
+        banner=sheet.locator(".ss-next-banner")
+        expect(banner).to_be_visible()
+        expect(banner).to_contain_text("V01")
+        page.screenshot(path=str(OUT/"score-countdown.png"))
+        page.keyboard.press("Escape")
+        expect(banner).to_have_count(0)
+        expect(sheet).to_be_visible()
+        expect(sheet.locator(".ss-ht")).to_contain_text("V02")
+
+        # 5) Manual next button switches ScoreSheet to V01, replaces old pane preserving device/unrelated pane, and releases old static session.
+        sheet.get_by_role("button",name="下一项 V01").click()
+        expect(sheet.locator(".ss-ht")).to_contain_text("V01")
+        expect(sheet.locator(".ss-ht")).to_contain_text("UI Alpha")
+        expect(page.locator(".stage-tab")).to_have_count(2)
+        expect(page.get_by_role("button",name="Stage tab 0",exact=True)).to_be_visible()
+        expect(page.get_by_role("button",name="UI Alpha V02",exact=True)).to_have_count(0)
+        page.screenshot(path=str(OUT/"score-auto-next.png"))
+        assert v2_init_sess["id"] in closed_sessions, closed_sessions
+
+        # 6) Blind mode + natural 1.5s countdown across models (ignores UI Alpha's pending v1 runs -> jumps to UI Beta V02 as 模型 B).
+        sheet.get_by_role("button",name="选择",exact=True).click()
+        page.get_by_role("button",name="盲评模式：点击隐藏模型名").click()
+        sheet.get_by_role("radio").nth(6).click()
+        expect(sheet.locator(".ss-desc")).to_contain_text("v2 第二道人工题")
+        sheet.get_by_role("radio").nth(7).click()
+        expect(banner).to_be_visible()
+        expect(banner).to_contain_text("本模型已评完")
+        expect(banner).to_contain_text("模型 B")
+        assert "UI Beta" not in banner.inner_text(), banner.inner_text()
+        # Let 1.5s countdown fire naturally -> transitions to v2-beta-older and closes previous static session.
+        expect(sheet.locator(".ss-ht")).to_contain_text("V02",timeout=4000)
+        expect(sheet.locator(".ss-desc")).to_contain_text("v2 第一道人工题")
+        expect(page.locator(".stage-tab")).to_have_count(2)
+        for _ in range(40):
+            if len(closed_sessions) >= 2: break
+            page.wait_for_timeout(50)
+        assert len(closed_sessions) >= 2, (closed_sessions, page.locator(".stage-tab").all_text_contents())
+
+        # 7) Finish final v2 run -> suite complete message, no crash or jump to v1.
+        sheet.get_by_role("radio").nth(5).click()
+        expect(sheet.locator(".ss-desc")).to_contain_text("v2 第二道人工题")
+        sheet.get_by_role("radio").nth(6).click()
+        expect(sheet.locator(".ss-done")).to_contain_text("当前套题已全部评完")
+        expect(banner).to_have_count(0)
+
         assert not unexpected_writes,unexpected_writes
         assert not errors,errors
-        print(json.dumps(dict(ok=True,task_rows=9,tiles=18,highest_score_and_tie=True,lazy_mount=True,interactive_iframes=True,tab_tree=True,repository_file_preview=True,score_dock=True,ten_levels=True,stage_tree=True,resize=True,run_bound_scoring=True,video_playback=True,race_safe_saves=True,narrow_drawer=True,unexpected_writes=unexpected_writes,page_errors=errors),ensure_ascii=True))
+        print(json.dumps(dict(ok=True,task_rows=9,tiles=18,highest_score_and_tie=True,lazy_mount=True,interactive_iframes=True,tab_tree=True,repository_file_preview=True,score_dock=True,ten_levels=True,stage_tree=True,resize=True,run_bound_scoring=True,video_playback=True,race_safe_saves=True,narrow_drawer=True,auto_advance_item=True,auto_advance_run=True,closed_sessions=len(closed_sessions),unexpected_writes=unexpected_writes,page_errors=errors),ensure_ascii=True))
         browser.close()
 finally:
     server.shutdown(); server.server_close()

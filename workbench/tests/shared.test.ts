@@ -11,6 +11,7 @@ import { activityOf, activityOfJob, isBusy, FAIL_WINDOW, parseProgress, petJobs 
 import type { JobInfo } from '../shared/types';
 import type { StoreRun, WorkspaceRun, SpecTask } from '../shared/types';
 import { bestArtifactRun, artifactTaskKeys, artifactChoices, workspaceForRun, choosePreview } from '../shared/artifact-selection';
+import { findNextHumanRun, hasPendingHuman } from '../shared/scoring-queue';
 
 test('产物对比：最高分、同分较早轮次、零分、未评分与 harness/变体隔离', () => {
   const run = (id: string, total: number | null, index: number, extra: Partial<StoreRun> = {}) => ({ run_id: id, entrant: 'M @ H', tkey: 'T03A', run_index: index, score: total == null ? null : { total }, ...extra } as StoreRun);
@@ -344,4 +345,76 @@ test('速度与价格：用时回退时间戳、超过 5 小时待核实、相�
   });
   assert.equal(q.get('q1')!.usd, 10); assert.equal(q.get('q2')!.usd, 10, '10% × $2/% 两次运行平分');
   assert.equal(q.get('q3')!.usd, 2, '重置后的一段单独计算');
+});
+
+test('人工评分自动流转队列：套题隔离、同模型从近到远回绕、跨模型按最新时间锚点从近到远', () => {
+  const tasks = [
+    { id: 'T01', suite: 'v1', variants: {} },
+    { id: 'V01', suite: 'v2', variants: {} },
+    { id: 'V02', suite: 'v2', variants: {} },
+    { id: 'V03', suite: 'v2', variants: {} },
+  ] as SpecTask[];
+  const mkItem = (pending: boolean) => ({ id: 'H1', dim: 'ui', tier: 'basic', method: 'human', weight: 1, desc: '', status: pending ? 'pending' : 'scored', s: pending ? null : 0.8 });
+  const mkRun = (id: string, vendor: string, model: string, task: string, ts: string, pending: boolean, harness = 'Codex CLI'): StoreRun => ({
+    run_id: id, vendor, model, harness, entrant: `${model} @ ${harness}`, task, variant: null, tkey: task,
+    run_index: 1, date: ts.slice(0, 10), alias: null, ws_ref: `${vendor}/${model}/${task}/${id}`,
+    started_at: ts, ended_at: ts, graded: true, usage: {}, manual: {}, artifacts: {}, notes: [], dir: '', has_final_message: true, synced_at: ts,
+    score: { gate_pass: true, gate_fail: [], total: 80, dims: {}, dim_weights: {}, tiers: {}, items: [mkItem(pending)] as any, na_ratio: 0, low_confidence: false, pending: pending ? ['H1'] : [], complete: !pending, passed: true },
+  });
+  const mkWs = (r: StoreRun): WorkspaceRun => ({
+    schema: 1, ref: r.ws_ref!, vendor: r.vendor!, model: r.model, task: r.task, variant: null, tkey: r.tkey,
+    index: 1, harness: r.harness, created_at: r.started_at!, started_at: r.started_at!, ended_at: r.ended_at!,
+    deliverable_dir: '', grader_run_id: r.run_id,
+  });
+
+  // Model A（当前模型，含 3 条 v2 运行 + 不同 harness + 1 条 v1 历史待评）
+  const aNew = mkRun('a-v03', 'OpenAI', 'ModelA', 'V03', '2026-11-20T10:00:00Z', true, 'Codex 桌面版');
+  const aMid = mkRun('a-v02', 'OpenAI', 'ModelA', 'V02', '2026-11-19T10:00:00Z', true, 'Codex CLI');
+  const aOld = mkRun('a-v01', 'OpenAI', 'ModelA', 'V01', '2026-11-18T10:00:00Z', true, 'Codex CLI');
+  const aV1 = mkRun('a-t01', 'OpenAI', 'ModelA', 'T01', '2026-11-21T10:00:00Z', true, 'Codex CLI');
+
+  // 其他模型（跨模型时间轴：Newest Nov 28 > ModelA Nov 20 > MidModel Nov 19 15:00 > OldModel Nov 15）
+  const newestM = mkRun('n-v02', 'ByteDance', 'Newest', 'V02', '2026-11-28T10:00:00Z', true);
+  const midMNew = mkRun('m-v02', 'Google', 'MidModel', 'V02', '2026-11-19T15:00:00Z', true);
+  const midMOld = mkRun('m-v01', 'Google', 'MidModel', 'V01', '2026-11-19T08:00:00Z', true);
+  const oldM = mkRun('o-v01', 'Zhipu', 'OldModel', 'V01', '2026-11-15T10:00:00Z', true);
+  const doneM = mkRun('d-v01', 'Anthropic', 'DoneModel', 'V01', '2026-11-25T10:00:00Z', false);
+
+  const runs = [aNew, aMid, aOld, aV1, newestM, midMNew, midMOld, oldM, doneM];
+  const wss = runs.map(mkWs);
+
+  assert.equal(hasPendingHuman(aNew), true);
+  assert.equal(hasPendingHuman(doneM), false);
+
+  // 1) 从中间运行 aMid 评完：继续往更早走 → aOld（忽略同模型但属于 v1 的 aV1）
+  const step1 = findNextHumanRun('a-v02', runs, wss, tasks)!;
+  assert.equal(step1.run.run_id, 'a-v01');
+  assert.equal(step1.reason, 'same-model');
+  assert.equal(step1.sameModelRemaining, 2);
+
+  // 2) aOld 评完（假定 aMid 已完成，仅剩更早切入前跳过的 aNew）：同模型回绕到 aNew（跨不同 harness 仍认作同一模型）
+  const afterMid = runs.map((r) => (r.run_id === 'a-v02' ? mkRun(r.run_id, r.vendor!, r.model, r.task, r.started_at!, false, r.harness) : r));
+  const step2 = findNextHumanRun('a-v01', afterMid, wss, tasks)!;
+  assert.equal(step2.run.run_id, 'a-v03');
+  assert.equal(step2.reason, 'same-model-wrap');
+
+  // 3) ModelA 全部 v2 运行均已评完（刚评完最旧的 a-v01）：ModelA 锚点仍为 Nov 20（a-v03），故跨模型切到 Nov 19 15:00 的 MidModel 最新项，且不跳入 v1 的 a-t01
+  const modelADone = runs.map((r) => (r.model === 'ModelA' && r.task.startsWith('V') ? mkRun(r.run_id, r.vendor!, r.model, r.task, r.started_at!, false, r.harness) : r));
+  const step3 = findNextHumanRun('a-v01', modelADone, wss, tasks)!;
+  assert.equal(step3.run.run_id, 'm-v02');
+  assert.equal(step3.reason, 'next-model');
+  assert.equal(step3.sameModelRemaining, 0);
+
+  // 4) 最旧模型 OldModel 评完后，回绕到最新的待评模型 Newest
+  const onlyNewestAndOld = [newestM, oldM];
+  const step4 = findNextHumanRun('o-v01', onlyNewestAndOld, onlyNewestAndOld.map(mkWs), tasks)!;
+  assert.equal(step4.run.run_id, 'n-v02');
+  assert.equal(step4.reason, 'next-model-wrap');
+
+  // 5) v1 运行套题隔离：仅剩 v1 自己时返回 null，不混入 v2
+  assert.equal(findNextHumanRun('a-t01', runs, wss, tasks), null);
+
+  // 6) 套题全部评完返回 null
+  const allDone = runs.map((r) => mkRun(r.run_id, r.vendor!, r.model, r.task, r.started_at!, false, r.harness));
+  assert.equal(findNextHumanRun('a-v01', allDone, wss, tasks), null);
 });

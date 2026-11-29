@@ -384,7 +384,8 @@
 .score-sheet { position: absolute; right: 14px; top: 64px; z-index: 30; width: 368px; max-height: calc(100% - 80px); display: flex; flex-direction: column; border-radius: var(--r-2xl); overflow: hidden; animation: drawer-in var(--t-slow) var(--ease) both; contain: layout paint; }
 .score-sheet.glass-thick { background: color-mix(in oklab, var(--g-solid) 94%, transparent); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
 .score-sheet.min { max-height: none; }
-.ss-h { display: flex; align-items: center; gap: 8px; padding: 8px 8px 6px 12px; }
+.ss-h { display: flex; align-items: center; gap: 6px; padding: 8px 8px 6px 12px; }
+.ss-h-acts { display: inline-flex; align-items: center; gap: 2px; flex: none; }
 .ss-ht { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .ss-ht b { font-size: 13px; }
 .ss-model { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text-3); }
@@ -401,7 +402,14 @@
 .ss-pill.done.s1 { background: var(--warn-soft); color: var(--warn); }
 .ss-pill.on { box-shadow: 0 0 0 2px var(--text); }
 .score-sheet.score-dock { position: static; right: auto; top: auto; width: auto; max-height: none; flex: 1; min-height: 0; border-radius: 16px; animation: none; z-index: 1; background: transparent; box-shadow: none; }
-.score-sheet.score-dock .ss-b { flex: 1; min-height: 0; }
+.score-sheet.score-dock.ss-run-enter { animation: ss-run-enter 240ms var(--ease-out) both; }
+.score-sheet.score-dock .ss-b { flex: 1; min-height: 0; overflow-x: hidden; }
+.ss-step { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ss-step-next { animation: ss-slide-next 220ms var(--ease-out) both; }
+.ss-step-prev { animation: ss-slide-prev 220ms var(--ease-out) both; }
+@keyframes ss-slide-next { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes ss-slide-prev { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@keyframes ss-run-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .ss-q { display: flex; flex-direction: column; gap: 4px; }
 .ss-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .ss-pair { font-size: 11px; font-weight: 650; color: var(--text-3); padding: 1px 6px; border-radius: 999px; background: var(--fill-2); }
@@ -452,6 +460,25 @@
 .ss-note-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border: 0; border-radius: var(--r-s, 8px); background: transparent; color: var(--text-3); font: inherit; font-size: 12px; cursor: pointer; }
 .ss-note-add:hover { background: var(--fill-1); color: var(--text-2); }
 .ss-done { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: var(--r-m); color: var(--ok); background: var(--ok-soft); }
+.ss-next-inline { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 24px; padding: 0 9px; border: 0; border-radius: var(--r-pill); cursor: pointer; font: inherit; font-size: 11.5px; font-weight: 650; color: var(--ok); background: color-mix(in oklab, var(--ok) 15%, var(--g-solid)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ok) 28%, transparent); transition: background var(--t-fast), transform var(--t-fast); }
+.ss-next-inline:hover { background: color-mix(in oklab, var(--ok) 24%, var(--g-solid)); }
+.ss-next-inline:active { transform: scale(.96); }
+.ss-next-inline:disabled { opacity: .5; cursor: default; }
+.ss-next-banner { display: flex; flex-direction: column; gap: 7px; padding: 9px 11px 8px; border-radius: var(--r-m); color: var(--ok); background: var(--ok-soft); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ok) 26%, transparent); animation: ss-run-enter 180ms var(--ease-out) both; }
+.ss-next-top { display: flex; align-items: flex-start; gap: 8px; }
+.ss-next-top svg { flex: none; margin-top: 2px; }
+.ss-next-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ss-next-text b { font-size: 12.5px; font-weight: 660; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ss-next-actions { display: flex; align-items: center; gap: 6px; }
+.ss-next-btn { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border: 0; border-radius: var(--r-pill); cursor: pointer; font: inherit; font-size: 11.5px; font-weight: 640; color: var(--text-2); background: var(--fill-2); transition: background var(--t-fast), color var(--t-fast), transform var(--t-fast); }
+.ss-next-btn:hover { background: var(--fill-3); color: var(--text); }
+.ss-next-btn.primary { color: #fff; background: var(--ok); box-shadow: 0 2px 8px -3px color-mix(in oklab, var(--ok) 65%, transparent); }
+.ss-next-btn.primary:hover { background: color-mix(in oklab, var(--ok) 88%, #000); color: #fff; }
+.ss-next-btn:active { transform: scale(.96); }
+.ss-next-btn:disabled { opacity: .5; cursor: default; }
+.ss-countdown-track { height: 3px; border-radius: 2px; background: color-mix(in oklab, var(--ok) 18%, transparent); overflow: hidden; }
+.ss-countdown-bar { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--ok); transform-origin: left center; animation: ss-countdown 1500ms linear forwards; }
+@keyframes ss-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .ss-keys { flex: none; display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 4px; padding: 7px 12px 8px; border-top: 1px solid var(--hair); color: var(--text-3); font-size: 11px; }
 .ss-keys span { display: inline-flex; align-items: center; gap: 3px; }
 .ss-keys .ss-agent-copy { margin-inline-start: auto; color: var(--accent-ink); }
@@ -481,7 +508,10 @@
   .ss-summary-number, .ss-summary-total .ss-summary-number { font-size: 19px; }
   .ss-summary-status { font-size: 10px; }
 }
-@media (prefers-reduced-motion: reduce) { .ss-opt.pop .ss-radio { animation: none; } .ss-opt:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ss-opt.pop .ss-radio, .ss-step-next, .ss-step-prev, .score-sheet.score-dock.ss-run-enter, .ss-next-banner, .ss-countdown-bar { animation: none; }
+  .ss-opt:active, .ss-next-btn:active, .ss-next-inline:active { transform: none; }
+}
 
 
 /* ============================================================ 运行卡片：更多按钮 / 拖拽 / 回收站 */

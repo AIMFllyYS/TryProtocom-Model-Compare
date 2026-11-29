@@ -42,6 +42,9 @@ export interface Wb {
   refresh: (what?: ('spec' | 'store' | 'agg' | 'jobs' | 'previews' | 'procs' | 'harness')[]) => Promise<void>;
   /** 用接口回执就地更新一次运行（不等全量刷新）；随后的 SSE 刷新会再校准一次 */
   patchRun: (runId: string, patch: Partial<StoreRun>) => void;
+  /** 就地写入/移除预览会话，避免等待 SSE 推送期间窗格短暂显示“已关闭” */
+  upsertPreview: (session: PreviewSession) => void;
+  removePreview: (id: string) => void;
   runJob: (body: Record<string, unknown>, label?: string) => Promise<JobInfo | null>;
   blind: boolean;
   setBlind: (b: boolean) => void;
@@ -116,6 +119,14 @@ export function WbProvider({ children, fallback }: { children: ReactNode; fallba
     setStore((s) => (s ? { ...s, runs: s.runs.map((r) => (r.run_id === runId ? { ...r, ...patch } : r)) } : s));
   }, []);
 
+  const upsertPreview = useCallback<Wb['upsertPreview']>((s) => {
+    setPreviews((ps) => [...ps.filter((p) => p.id !== s.id), s].sort((a, b) => a.created_at - b.created_at));
+  }, []);
+
+  const removePreview = useCallback<Wb['removePreview']>((id) => {
+    setPreviews((ps) => ps.filter((p) => p.id !== id));
+  }, []);
+
   const start = useCallback(() => {
     setErr(null);
     boot().then((s) => { setSession(s); return refresh(); }).catch((e) => setErr(e.message || String(e)));
@@ -183,8 +194,8 @@ export function WbProvider({ children, fallback }: { children: ReactNode; fallba
     } catch (e: any) { toast.error(e.message); return null; }
   }, []);
 
-  const value = useMemo<Wb | null>(() => session && { session, spec, store, agg, view, setView, jobs, previews, procs, conn, refresh, patchRun, runJob, blind, setBlind, harness, current, setCurrent },
-    [session, spec, store, agg, view, setView, jobs, previews, procs, conn, refresh, patchRun, runJob, blind, harness, current, setCurrent]);
+  const value = useMemo<Wb | null>(() => session && { session, spec, store, agg, view, setView, jobs, previews, procs, conn, refresh, patchRun, upsertPreview, removePreview, runJob, blind, setBlind, harness, current, setCurrent },
+    [session, spec, store, agg, view, setView, jobs, previews, procs, conn, refresh, patchRun, upsertPreview, removePreview, runJob, blind, harness, current, setCurrent]);
   if (!value) return <>{fallback(err, start)}</>;
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

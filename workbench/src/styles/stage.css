@@ -22,6 +22,8 @@
 .stage-grid.lay-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
 
 .pane { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-radius: var(--r-xl); overflow: hidden; background: var(--g-reg); -webkit-backdrop-filter: blur(var(--blur-reg)) saturate(var(--sat)); backdrop-filter: blur(var(--blur-reg)) saturate(var(--sat)); box-shadow: 0 0 0 .5px var(--edge), inset 0 1px 0 var(--rim-hi), var(--sh-2); transition: box-shadow var(--t); }
+.pane.pane-swap-in { animation: pane-swap-in 240ms var(--ease-out) both; }
+@keyframes pane-swap-in { from { opacity: .4; transform: scale(.992); } to { opacity: 1; transform: none; } }
 .pane.focused { box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--accent) 50%, transparent), inset 0 1px 0 var(--rim-hi), var(--sh-2); }
 .pane.is-full { border-radius: 0; background: var(--bg); }
 .pane-bar { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 6px 8px; border-bottom: 1px solid var(--hair); flex-wrap: wrap; }
@@ -217,3 +219,4 @@
 }
 
 @media (max-width: 680px) { .repository-explorer { grid-template-columns: minmax(160px, 42%) minmax(0, 1fr); } .explorer-caption { flex-wrap: wrap; gap: 4px; } .explorer-meta { max-width: 110px; overflow: hidden; text-overflow: ellipsis; } }
+@media (prefers-reduced-motion: reduce) { .pane.pane-swap-in { animation: none; } }

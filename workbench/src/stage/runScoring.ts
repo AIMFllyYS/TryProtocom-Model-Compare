@@ -1,11 +1,17 @@
 import type { BenchStore, StoreRun } from '../../shared/types';
 
+export interface StageScoreTransition {
+  fromRunId: string;
+  toRunId: string;
+}
+
 export interface StageSidebar {
   treeOpen: boolean;
   treeMount: HTMLDivElement | null;
   scoreId: string | null;
   toggleTree: () => void;
   openScore: (runId: string) => void;
+  registerScoreTransition: (handler: ((req: StageScoreTransition) => Promise<void>) | null) => void;
 }
 
 interface RunMatch { run?: StoreRun; ambiguous?: boolean }

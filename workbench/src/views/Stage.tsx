@@ -11,12 +11,12 @@ import { Badge, Btn, Empty, IconBtn, Seg, Select } from '../ui/kit';
 import { toast } from '../ui/toast';
 import { resolveArtifact } from '../components/artifact';
 import { useNamer } from '../components/common';
-import { Pane, type PaneState } from '../stage/Pane';
+import { Pane, type PaneSrc, type PaneState } from '../stage/Pane';
 import { OpenDialog } from '../stage/OpenDialog';
 import { ProcOutput } from '../stage/DevTools';
 import { StageTabMenu } from '../stage/StageTabMenu';
 import { ArtifactTree } from '../stage/ArtifactTree';
-import { hasHumanScore, stageRunLookup, type StageSidebar } from '../stage/runScoring';
+import { hasHumanScore, stageRunLookup, type StageScoreTransition, type StageSidebar } from '../stage/runScoring';
 import { workspaceForRun } from '../../shared/artifact-selection';
 
 type Layout = '1' | 'cols' | 'rows' | 'grid';
@@ -30,6 +30,9 @@ export default function Stage({ sidebar }: { sidebar: StageSidebar }) {
   const [layout, setLayout] = useLocal<Layout>('stage.layout', 'cols');
   const [sync, setSync] = useLocal('stage.sync', false);
   const [focus, setFocus] = useState<string | null>(null);
+  const [swappedId, setSwappedId] = useState<string | null>(null);
+  const swappedTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => clearTimeout(swappedTimer.current), []);
   const [openDlg, setOpenDlg] = useState(false);
   const [showProcs, setShowProcs] = useState(false);
   const [treeVisited, setTreeVisited] = useState(false);
@@ -46,6 +49,8 @@ export default function Stage({ sidebar }: { sidebar: StageSidebar }) {
     setPanes(next);
   };
   const matchRun = useMemo(() => stageRunLookup(wb.store, wb.session.root), [wb.store, wb.session.root]);
+  const liveRef = useRef({ wb, nm, sync, focus, matchRun });
+  liveRef.current = { wb, nm, sync, focus, matchRun };
 
   const addPane = (p: Omit<PaneState, 'id' | 'device' | 'zoom' | 'rotate' | 'devtools'> & Partial<PaneState>, replaceFocused = false) => {
     const existing = !replaceFocused && paneList.current.find(({ src }) => src.type === 'session' ? p.src.type === 'session' && p.src.sid === src.sid : p.src.type === 'video' && p.src.path === src.path);
@@ -105,13 +110,137 @@ export default function Stage({ sidebar }: { sidebar: StageSidebar }) {
     if (a.kind === 'video') addPane({ src: { type: 'video', path: a.path, label }, artifactRef: x });
     else if (a.kind === 'static') {
       opening.current.add(x);
-      try { openSession(await post<PreviewSession>('/api/preview', a.body), false, x); }
-      finally { opening.current.delete(x); }
+      try {
+        const s = await post<PreviewSession>('/api/preview', a.body);
+        wb.upsertPreview(s);
+        openSession(s, false, x);
+      } finally { opening.current.delete(x); }
     } else toast.warn(`${label}：${a.reason}`);
   }
   const openRefAction = useRef(openRef);
   openRefAction.current = openRef;
   const openFromTree = useCallback((ref: string) => void openRefAction.current(ref).catch((error) => toast.error(error.message)), []);
+
+  const transitionScorePane = useCallback(async ({ fromRunId, toRunId }: StageScoreTransition) => {
+    const paneRunId = (p: PaneState): string | undefined => {
+      const { wb: curWb, matchRun: curMatch } = liveRef.current;
+      const src = p.src;
+      const session = src.type === 'session' ? curWb.previews.find((s) => s.id === src.sid) : undefined;
+      const proc = session?.kind === 'proxy' ? curWb.procs.find((process) => process.id === session.proc_id || process.session_id === session.id) : undefined;
+      const path = src.type === 'video' ? src.path : session?.kind === 'static' && session.root ? `${session.root}/${session.entry || ''}` : proc?.cwd;
+      const match = src.type === 'video' || (session && session.kind !== 'url')
+        ? curMatch(p.artifactRef, path)
+        : p.artifactRef
+          ? curMatch(p.artifactRef, undefined)
+          : undefined;
+      return match?.run?.run_id;
+    };
+
+    const { wb: curWb, nm: curNm } = liveRef.current;
+    const store = curWb.store;
+    if (!store) return;
+
+    const toRun = store.runs.find((r) => r.run_id === toRunId);
+    const toWs = toRun ? workspaceForRun(toRun, store.workspaces) : undefined;
+    const artifactRef = toWs ? `ws:${toWs.ref}` : `run:${toRunId}`;
+    const label = toWs ? curNm.ref(toWs.ref) : toRun ? curNm.run(toRun) : toRunId;
+
+    const initialOldIds = new Set(paneList.current.filter((p) => paneRunId(p) === fromRunId).map((p) => p.id));
+    const alreadyOpen = paneList.current.find((p) => !initialOldIds.has(p.id) && (p.artifactRef === artifactRef || paneRunId(p) === toRunId));
+
+    let nextSrc: PaneSrc | null = null;
+    if (!alreadyOpen && toRun) {
+      const a = resolveArtifact(toWs, toRun, label);
+      if (a.kind === 'video') {
+        nextSrc = { type: 'video', path: a.path, label };
+      } else if (a.kind === 'static') {
+        try {
+          const s = await post<PreviewSession>('/api/preview', a.body);
+          liveRef.current.wb.upsertPreview(s);
+          nextSrc = { type: 'session', sid: s.id };
+        } catch (e: any) {
+          toast.error(`${label} 预览打开失败：${e?.message || e}`);
+        }
+      } else {
+        toast.warn(`${label}：${a.reason}`);
+      }
+    }
+
+    const oldPanes = paneList.current.filter((p) => paneRunId(p) === fromRunId);
+    const oldIds = new Set(oldPanes.map((p) => p.id));
+    const liveExisting = paneList.current.find((p) => !oldIds.has(p.id) && (
+      p.artifactRef === artifactRef
+      || paneRunId(p) === toRunId
+      || (nextSrc?.type === 'session' && p.src.type === 'session' && p.src.sid === nextSrc.sid)
+      || (nextSrc?.type === 'video' && p.src.type === 'video' && p.src.path === nextSrc.path)
+    ));
+
+    let nextFocusId: string | null = null;
+    let freshPaneId: string | null = null;
+
+    if (liveExisting) {
+      changePanes((current) => current.filter((p) => !oldIds.has(p.id)));
+      nextFocusId = liveExisting.id;
+    } else if (nextSrc) {
+      const firstOldIdx = paneList.current.findIndex((p) => oldIds.has(p.id));
+      const oldTemplate = firstOldIdx >= 0 ? paneList.current[firstOldIdx] : undefined;
+      const fallbackBase = paneList.current.find((x) => x.id === liveRef.current.focus) || paneList.current[0];
+      const np: PaneState = {
+        id: newId(),
+        src: nextSrc,
+        artifactRef,
+        device: oldTemplate ? oldTemplate.device : liveRef.current.sync && fallbackBase ? fallbackBase.device : 'fill',
+        zoom: oldTemplate ? oldTemplate.zoom : 'fit',
+        rotate: oldTemplate ? oldTemplate.rotate : false,
+        devtools: oldTemplate ? oldTemplate.devtools : false,
+        ...(oldTemplate?.custom ? { custom: oldTemplate.custom } : {}),
+      };
+      changePanes((current) => {
+        if (firstOldIdx < 0) return [...current.filter((p) => !oldIds.has(p.id)), np];
+        const out: PaneState[] = [];
+        let inserted = false;
+        for (const p of current) {
+          if (oldIds.has(p.id)) {
+            if (!inserted) { out.push(np); inserted = true; }
+          } else out.push(p);
+        }
+        if (!inserted) out.push(np);
+        return out;
+      });
+      nextFocusId = np.id;
+      freshPaneId = np.id;
+    } else if (oldIds.size) {
+      changePanes((current) => current.filter((p) => !oldIds.has(p.id)));
+    }
+
+    if (nextFocusId) setFocus(nextFocusId);
+    if (freshPaneId) {
+      clearTimeout(swappedTimer.current);
+      setSwappedId(freshPaneId);
+      swappedTimer.current = window.setTimeout(() => setSwappedId(null), 320);
+    }
+
+    // 仅回收已被关闭且无其他窗格引用的后端 static 预览会话，防止连评数十项后触及端口上限
+    if (oldPanes.length) {
+      const remainingSids = new Set(paneList.current.flatMap((p) => (p.src.type === 'session' ? [p.src.sid] : [])));
+      const closedStaticSids = new Set<string>();
+      for (const op of oldPanes) {
+        if (op.src.type !== 'session') continue;
+        const sid = op.src.sid;
+        if (remainingSids.has(sid)) continue;
+        const sess = liveRef.current.wb.previews.find((s) => s.id === sid);
+        if (sess?.kind === 'static') closedStaticSids.add(sess.id);
+      }
+      for (const sid of closedStaticSids) {
+        void del(`/api/preview/${encodeURIComponent(sid)}`).then(() => liveRef.current.wb.removePreview(sid), () => {});
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    sidebar.registerScoreTransition(transitionScorePane);
+    return () => sidebar.registerScoreTransition(null);
+  }, [sidebar.registerScoreTransition, transitionScorePane]);
 
   const update = (id: string, patch: Partial<PaneState>) => changePanes((ps) => ps.map((p) => {
     if (p.id === id) return { ...p, ...patch };
@@ -187,7 +316,7 @@ export default function Stage({ sidebar }: { sidebar: StageSidebar }) {
             const match = src.type === 'video' || (session && session.kind !== 'url') ? matchRun(p.artifactRef, path) : undefined;
             const scoreId = hasHumanScore(match?.run) ? match?.run?.run_id : undefined;
             const scoreUnavailable = match && !scoreId ? match.run?.score ? '这次运行没有可用的人工评分项' : '运行尚无评分结果，暂不可人工评分' : undefined;
-            return <Pane key={p.id} pane={p} session={session} focused={activeId === p.id} scoreId={scoreId} scoring={!!scoreId && scoreId === sidebar.scoreId}
+            return <Pane key={p.id} pane={p} session={session} focused={activeId === p.id} swapped={swappedId === p.id} scoreId={scoreId} scoring={!!scoreId && scoreId === sidebar.scoreId}
               scoreUnavailable={scoreUnavailable} onScore={(id) => { act.current.setFocus(p.id); act.current.openScore(id); }}
               onFocus={() => act.current.setFocus(p.id)} onChange={(patch) => act.current.update(p.id, patch)} onClose={() => act.current.close(p.id)} dtHeight={shown.length > 2 ? 200 : 280} />;
           })}

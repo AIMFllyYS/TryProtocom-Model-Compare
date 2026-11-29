@@ -1,5 +1,5 @@
 // 应用外壳：悬浮玻璃侧栏（分组导航 + 滑动指示）+ 顶部工具栏（面包屑、当前测评模型、搜索、任务托盘、盲评、主题）+ 视图区。
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronRight, CloudDownload, Command, EyeOff, Eye, Loader2, Moon, PanelLeftClose, PanelLeftOpen, PawPrint, Sun, Check, X, Clock3 } from 'lucide-react';
 import { NAV_GROUPS, SETTINGS_NAV, navOf } from './nav';
 import { useWb } from './state';
@@ -10,7 +10,7 @@ import { IconBtn, Popover, Spinner, Tip } from './ui/kit';
 import { ModelPicker } from './components/pickers';
 import { LaunchPadHost } from './components/LaunchPad';
 import { ScoreSheet } from './components/ScoreSheet';
-import { hasHumanScore, type StageSidebar } from './stage/runScoring';
+import { hasHumanScore, type StageScoreTransition, type StageSidebar } from './stage/runScoring';
 import { useStageSidebarResize } from './stage/useStageSidebarResize';
 import { toast } from './ui/toast';
 import { GithubIcon } from './ui/brand';
@@ -38,6 +38,12 @@ export function App() {
   const [showTree, setShowTree] = useState(false);
   const [treeMount, setTreeMount] = useState<HTMLDivElement | null>(null);
   const [boardTools, setBoardTools] = useState<HTMLDivElement | null>(null);
+  const [enteredByAdvance, setEnteredByAdvance] = useState<string | null>(null);
+  const scoreTransitionRef = useRef<((req: StageScoreTransition) => Promise<void>) | null>(null);
+  const advancingRef = useRef(false);
+  const registerScoreTransition = useCallback((handler: ((req: StageScoreTransition) => Promise<void>) | null) => {
+    scoreTransitionRef.current = handler;
+  }, []);
   const full = route.view === 'stage';
   const scoreId = full && hasHumanScore(wb.store?.runs.find((r) => r.run_id === scoreRun)) ? scoreRun : null;
   const mode = full && showTree ? 'artifacts' : scoreId && preferScore ? 'score' : 'nav';
@@ -46,12 +52,36 @@ export function App() {
   const openScore = (runId: string) => {
     const run = wb.store?.runs.find((r) => r.run_id === runId);
     if (!hasHumanScore(run)) { toast.warn(run ? '这次运行没有可用的人工评分项' : '找不到这次评分运行'); return; }
+    setEnteredByAdvance(null);
     setScoreRun(runId);
     setShowTree(false);
     setPreferScore(true);
   };
+  const advanceScore = async (fromRunId: string, toRunId: string, notice?: string) => {
+    if (advancingRef.current) return;
+    const run = wb.store?.runs.find((r) => r.run_id === toRunId);
+    if (!hasHumanScore(run)) { toast.warn(run ? '下一项没有可用的人工评分项' : '找不到下一待评运行'); return; }
+    advancingRef.current = true;
+    try {
+      if (scoreTransitionRef.current) await scoreTransitionRef.current({ fromRunId, toRunId });
+      setEnteredByAdvance(toRunId);
+      setScoreRun(toRunId);
+      setShowTree(false);
+      setPreferScore(true);
+      if (notice) toast.info(notice);
+    } finally {
+      advancingRef.current = false;
+    }
+  };
   const showNav = () => { setShowTree(false); setPreferScore(false); };
-  const stageSidebar: StageSidebar = { treeOpen: mode === 'artifacts', treeMount, scoreId: mode === 'score' ? scoreId : null, toggleTree: () => setShowTree((open) => !open), openScore };
+  const stageSidebar: StageSidebar = {
+    treeOpen: mode === 'artifacts',
+    treeMount,
+    scoreId: mode === 'score' ? scoreId : null,
+    toggleTree: () => setShowTree((open) => !open),
+    openScore,
+    registerScoreTransition,
+  };
   useEffect(() => { if (!full) setShowTree(false); }, [full]);
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
 
@@ -75,7 +105,7 @@ export function App() {
 
   return (
     <div className={cls('app', full && 'stage-shell', collapsed && !showPanel && 'side-collapsed', showPanel && 'side-stage-panel', sidebarResize.dragging && 'side-resizing')} style={sidebarResize.style}>
-      <Sidebar route={route} collapsed={collapsed} setCollapsed={setCollapsed} theme={theme} setTheme={setTheme} mode={mode} scoreId={scoreId} onNavigate={showNav} onScore={openScore} resize={sidebarResize.handle} setTreeMount={setTreeMount} />
+      <Sidebar route={route} collapsed={collapsed} setCollapsed={setCollapsed} theme={theme} setTheme={setTheme} mode={mode} scoreId={scoreId} enteredByAdvance={enteredByAdvance} onNavigate={showNav} onScore={openScore} onAdvanceScore={advanceScore} resize={sidebarResize.handle} setTreeMount={setTreeMount} />
       <div className="main">
         <header className="toolbar glass-thin">
           <Crumbs route={route} />
@@ -103,13 +133,14 @@ export function App() {
 type SidebarProps = {
   route: Route; collapsed: boolean; setCollapsed: (b: boolean) => void;
   theme: string; setTheme: (t: 'dark' | 'light') => void;
-  mode: 'nav' | 'score' | 'artifacts'; scoreId: string | null;
+  mode: 'nav' | 'score' | 'artifacts'; scoreId: string | null; enteredByAdvance: string | null;
   onNavigate: () => void; onScore: (id: string) => void;
+  onAdvanceScore: (fromRunId: string, toRunId: string, notice?: string) => Promise<void>;
   resize: ReturnType<typeof useStageSidebarResize>['handle'];
   setTreeMount: (node: HTMLDivElement | null) => void;
 };
 
-function Sidebar({ route, collapsed, setCollapsed, theme, setTheme, mode, scoreId, onNavigate, onScore, resize, setTreeMount }: SidebarProps) {
+function Sidebar({ route, collapsed, setCollapsed, theme, setTheme, mode, scoreId, enteredByAdvance, onNavigate, onScore, onAdvanceScore, resize, setTreeMount }: SidebarProps) {
   const wb = useWb();
   const box = useRef<HTMLDivElement>(null);
   const [thumb, setThumb] = useState<{ y: number; on: boolean }>({ y: 0, on: false });
@@ -163,7 +194,7 @@ function Sidebar({ route, collapsed, setCollapsed, theme, setTheme, mode, scoreI
         </div>
       </div>
       {scoreId && <div id="stage-score-panel" className="side-tool side-stage-view" hidden={mode !== 'score'}>
-        <ScoreSheet key={scoreId} runId={scoreId} active={mode === 'score'} />
+        <ScoreSheet key={scoreId} runId={scoreId} active={mode === 'score'} runEnter={enteredByAdvance === scoreId} onAdvanceRun={onAdvanceScore} />
       </div>}
       {route.view === 'stage' && <div id="stage-artifact-panel" className="side-tool side-artifacts side-stage-view" hidden={mode !== 'artifacts'} ref={setTreeMount} />}
       {mode !== 'nav' && <div className="side-resize" {...resize} />}
