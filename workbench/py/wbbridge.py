@@ -97,12 +97,25 @@ def cmd_spec(a):
     out(_clean(data))
 
 
-def _run_record(rd: Path, root: Path, preserve_auto: bool = False) -> dict:
+def _run_record(rd: Path, root: Path, persist: bool = False, preserve_auto: bool = False) -> dict:
+    """读取一次运行的完整记录。
+
+    persist=False（默认）时**绝不写盘**：snapshot / rescore 是只读路径，
+    以前它们会通过 rescore() 静默重写 score.json，改一次评分器就把全部历史分改一遍。
+    已有 score.json 时直接读文件，不重算 —— 历史分是当时那版评分器算出来的。
+    """
     from benchlib.common import bench_config, dump_json, load_json
     from benchlib.runs import rescore
     from benchlib.usage import resolve_usage
     meta = load_json(rd / "meta.json") or {}
-    sc = rescore(rd, persist=True, preserve_auto=preserve_auto) if (rd / "metrics.json").exists() or meta else None
+    graded = (rd / "metrics.json").exists()
+    sc = None
+    if graded:
+        stored = load_json(rd / "score.json")
+        if isinstance(stored, dict) and "total" in stored and not persist:
+            sc = stored
+        else:
+            sc = rescore(rd, persist=persist, mode="manual" if preserve_auto else "recompute", preserve_auto=preserve_auto)
     try:
         usage = resolve_usage(meta, bench_config())
     except Exception as e:  # noqa: BLE001
@@ -110,8 +123,8 @@ def _run_record(rd: Path, root: Path, preserve_auto: bool = False) -> dict:
     else:
         # 把解析结果回写 meta.json（原子写，与 review.usage_needed 的做法一致），让用量不再只活在
         # 本次进程的内存里：usage/usage-needed 这类后续步骤可以直接读它，不必为每次快照重算全部运行。
-        # 回写失败不影响本次返回：服务端仍拿到上面的 usage，只是这次没留下记录。
-        if usage != meta.get("usage_resolved"):
+        # 只读路径（persist=False）不回写：snapshot 遍历全部运行时不应该改动任何历史文件。
+        if persist and usage != meta.get("usage_resolved"):
             try:
                 meta["usage_resolved"] = usage
                 dump_json(rd / "meta.json", meta)
@@ -126,7 +139,6 @@ def _run_record(rd: Path, root: Path, preserve_auto: bool = False) -> dict:
                 arts[k] = pp.resolve().relative_to(root).as_posix()
             except ValueError:
                 arts[k] = str(pp)
-    graded = (rd / "metrics.json").exists()
     return {
         "run_id": meta.get("run_id", rd.name), "meta": {k: v for k, v in meta.items() if k != "usage_resolved"},
         "score": sc if graded else None, "usage": usage, "manual": load_json(rd / "manual_scores.json", {}) or {},
@@ -205,7 +217,75 @@ def cmd_set_manual(a):
                 ms[a.item] = keep_agent_score(prev, {"score": s, "note": note, "by": by, "at": at})
         dump_json(rd / "manual_scores.json", ms)
         root = Path(a.root).resolve() if a.root else data.resolve().parent
-        out(_clean(_run_record(rd, root, preserve_auto=True)))
+        # 人工/Agent 打分要落盘，但自动项沿用已归档的探针分，不因点选整份重算。
+        out(_clean(_run_record(rd, root, persist=True, preserve_auto=True)))
+
+
+def cmd_reset_agent_scores(a):
+    """让外部 Agent 复审前，清掉该运行的 agent 项分数（保留人工分与人工覆盖记录）。
+
+    只移除 by == "agent" 的条目；by == "human" 的一律保留，带 agent_score 的历史值也不动。
+    旧值整份写进 manual_scores.history.json，可追溯。
+    """
+    from benchlib.common import dump_json, load_json, file_lock
+    data = Path(a.data)
+    rd = data / "runs" / a.run
+    if not (rd / "meta.json").exists():
+        return out(error=f"运行不存在：{a.run}")
+    removed, kept = [], []
+    with file_lock(rd / '.manual-scores.lock'):
+        ms = load_json(rd / "manual_scores.json", {}) or {}
+        if ms:
+            hist_path = rd / "manual_scores.history.json"
+            hist = load_json(hist_path, {}) or {}
+            entries = hist.get("entries") or []
+            entries.append({"at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "reason": "reset-agent-scores",
+                            "scores": {k: v for k, v in ms.items() if (v or {}).get("by") == "agent"}})
+            dump_json(hist_path, {"entries": entries})
+        for iid, v in list(ms.items()):
+            if (v or {}).get("by") == "agent":
+                removed.append(iid)
+                ms.pop(iid, None)
+            else:
+                kept.append(iid)
+        dump_json(rd / "manual_scores.json", ms)
+        root = Path(a.root).resolve() if a.root else data.resolve().parent
+        rec = _run_record(rd, root, persist=True)
+    out(_clean({"run_id": a.run, "removed": sorted(removed), "kept": sorted(kept),
+                "pending": len((rec.get("score") or {}).get("pending") or []),
+                "score": rec.get("score")}))
+
+
+def cmd_score_history(a):
+    """列出一个运行的评分历史（scores/index.json），以及当前生效版本。"""
+    from benchlib.common import load_json
+    data = Path(a.data)
+    rd = data / "runs" / a.run
+    if not (rd / "meta.json").exists():
+        return out(error=f"运行不存在：{a.run}")
+    idx = load_json(rd / "scores" / "index.json", {}) or {}
+    cur = load_json(rd / "score.json", {}) or {}
+    out(_clean({"run_id": a.run, "current": {
+        "total": cur.get("total"), "computed_at": cur.get("computed_at"),
+        "scorer_version": cur.get("scorer_version"), "mode": cur.get("computed_mode"),
+        "capped": cur.get("capped"), "raw_total": cur.get("raw_total"),
+    }, "archives": idx.get("entries") or []}))
+
+
+def cmd_restore_score(a):
+    """把 scores/<file> 恢复成当前 score.json（当前版本先归档，保证可反悔）。"""
+    import shutil
+    from benchlib.common import load_json
+    from benchlib.runs import archive_score
+    data = Path(a.data)
+    rd = data / "runs" / a.run
+    src = rd / "scores" / a.file
+    if not src.exists():
+        return out(error=f"找不到归档：{a.file}")
+    archive_score(rd, "before-restore")
+    shutil.copyfile(src, rd / "score.json")
+    root = Path(a.root).resolve() if a.root else data.resolve().parent
+    out(_clean(_run_record(rd, root)))
 
 
 def cmd_probe_page(a):
@@ -269,6 +349,16 @@ def main():
     p.add_argument("--url", required=True); p.add_argument("--viewport"); p.add_argument("--wait", type=int); p.add_argument("--timeout", type=int)
     p.add_argument("--shot"); p.add_argument("--full", action="store_true"); p.add_argument("--mobile", action="store_true"); p.add_argument("--dpr", type=float)
     p.set_defaults(fn=cmd_probe_page)
+    p = sub.add_parser("reset-agent-scores")
+    p.add_argument("--data", required=True); p.add_argument("--root"); p.add_argument("--run", required=True)
+    p.set_defaults(fn=cmd_reset_agent_scores)
+    p = sub.add_parser("score-history")
+    p.add_argument("--data", required=True); p.add_argument("--run", required=True)
+    p.set_defaults(fn=cmd_score_history)
+    p = sub.add_parser("restore-score")
+    p.add_argument("--data", required=True); p.add_argument("--root"); p.add_argument("--run", required=True)
+    p.add_argument("--file", required=True)
+    p.set_defaults(fn=cmd_restore_score)
     a = ap.parse_args()
     try:
         a.fn(a)

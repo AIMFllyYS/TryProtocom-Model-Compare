@@ -13,7 +13,7 @@ Bench Workbench 是本仓库的本地评测工作台（网页 `http://127.0.0.1:
 ## 不可违反的规则
 
 1. **隐藏材料不外泄**：`skills/bench-grader/tasks/*/hidden/` 永远不能出现在被测模型的工作目录、提示词或对话里。`wb run new` 只复制 `materials/`，不要手动复制其他东西进 `rN/`。
-2. **不伪造分数**：人工项（`method=human`）只能来自用户；你只能给 **Agent 项**（`method=agent`）打分，且每一条都必须附证据（`--note "文件:行号 / 可复现现象"`）。看不到证据就保持待评。
+2. **不伪造分数**：常规 `method=agent` 审查会话**只能给 Agent 项打分**，不得跨界修改 `method=human`，且每条必须附证据（`--note "文件:行号 / 可复现现象"`）。仅当用户明确授权执行 **v2.0 端测人工评审任务** 时，端测多模态 Agent 才可严格按 `docs/agent-human-grading-sop.md` 实机观看/交互/F12 实测并写入 `method=human`（统一 `--by human --scale human-10`，`0..10` 整数，附 `[端测评审]` 证据，严禁脚本替代与改动 v1.0 冻结分）。看不到证据就保持待评。
 3. **被测与评测分离**：如果你本身就是被测模型，不要给自己打分，也不要读取 `hidden/`；只做被要求的那道题。
 4. **集中询问**：需要用户提供的东西（人工评分、缺失的用时/费用、T06 的值守回答）攒到一次问。
 5. **如实汇报**：区分“自动评分完成 / 待人工 / 待 Agent / N/A / 低可信 / 评分不完整”。
@@ -90,13 +90,30 @@ wb show <run_id> --json           # 单次运行：总分、门槛、维度、�
 ```
 探针崩溃按“缺失”计 0 分：先判断是否评测环境问题（缺 ffmpeg/Chromium/npm），环境问题应修环境后重评，而不是接受 0 分。
 
+### 3b. 重新评分（已完成评分的运行）
+
+三种模式，**都会先把旧分归档**到 `bench-data/runs/<id>/scores/`，可回滚。
+工作台里也可以右键已完成的卡片 → 重新评分，或点卡片/详情页的「评分历史」回滚。
+
+```bash
+wb regrade <run_id> --mode recompute   # 秒级：用已有探针结果重算（改了评分口径后用这个）
+wb regrade <run_id> --mode probe       # 分钟级：重跑全部探针后再评分（改了探针后用这个）
+wb regrade <run_id> --mode agent       # 清掉 Agent 项分数（保留人工分）并输出定向评审提示词
+wb score-history <run_id>              # 列出历次评分：时间、模式、评分器版本、总分
+wb score-restore <run_id> <归档文件>    # 回滚到某个版本（回滚前也会归档当前版本）
+```
+
+- **历史分冻结**：`aggregate` / `wb board` 默认读已有 `score.json`，不重算。改评分器不会自动改旧榜单。
+- `agent` 模式只清 `by == "agent"` 的项，**不动人工分**；旧值写进 `manual_scores.history.json`。
+- 口径变更后先跑 `python scripts/errata_v2_1.py --data bench-data` 看新旧对照（只写 `data/v2.1-errata.json`，不回写候选数据）。
+
 ### 4. Agent 审查项
 用户通常会把工作台生成的「AI 评审提示词」（`wb ai-prompt [run_id|ref]`）粘贴给你，里面写明了要处理的运行与下面的步骤。
 ```bash
 wb pending --method agent --json                                 # 待评 Agent 项：run_id、item_id、描述、依据、0–3 锚点、产出目录
 wb score <run_id> <item_id> <0-3> --note "src/app.ts:42 …" --by agent
 ```
-逐项阅读产出目录（`bench-data/runs/<run_id>/output/`）中的代码与文档，对照锚点给分。详细做法与证据格式见 `references/agent-review.md`。人工项（`--method human`）交给用户在工作台“评审”页盲评，或整理成一次性清单请用户给分。
+逐项阅读产出目录（`bench-data/runs/<run_id>/output/`）中的代码与文档，对照锚点给分。详细做法与证据格式见 `references/agent-review.md`。常规审查下人工项（`--method human`）留给用户在工作台盲评；若用户明确下达 v2.0 端测人工评审任务，则按 `docs/agent-human-grading-sop.md` 完成真机端测后以 `wb score <run_id> <item_id> <0-10> --by human --scale human-10 --note "[端测评审] ..."` 或 Batch HTTP API 入库。
 
 ### 5. 看页面效果与报错（F12）
 ```bash
@@ -134,4 +151,5 @@ wb store import bench-store.json   # 在另一台电脑合并（按运行 id，�
 - `references/cli.md` —— wb 命令全表、参数与 JSON 字段
 - `references/agent-review.md` —— Agent 审查项的取证方法与证据格式
 - `skills/bench-grader/references/run-protocol.md` —— 运行协议（提示词使用、A/C 组、T06 值守）
-- `skills/bench-grader/references/human-review.md` —— 人工评分收集方式
+- `skills/bench-grader/references/human-review.md` —— 人工评分收集方式与 v2.0 端测 Agent 人工模式
+- `docs/agent-human-grading-sop.md` —— Coding Bench v2.0 端测 Agent 人工评分完整 SOP 与主提示词模板

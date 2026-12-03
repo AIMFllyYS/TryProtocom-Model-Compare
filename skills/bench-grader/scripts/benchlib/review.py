@@ -35,7 +35,10 @@ def build_packet(data: Path, task: str | None = None) -> dict:
         if task and meta["task"] != task:
             continue
         rd = Path(meta["_dir"])
-        sc = rescore(rd)
+        # 只读路径：生成评分包不应该重写 score.json（改了评分器就改历史分的根因之一）
+        sc = load_json(rd / "score.json")
+        if not isinstance(sc, dict) or "items" not in sc:
+            sc = rescore(rd)
         rub = load_rubric(meta["task"])
         items = {it["id"]: it for it in rub.get("items", [])}
         metrics = load_json(rd / "metrics.json", {}) or {}
@@ -153,7 +156,7 @@ def ingest_scores(data: Path, csv_path: Path, by: str | None = None) -> int:
             dump_json(rd / "manual_scores.json", ms)
             n += 1
     for meta in all_meta(data):
-        rescore(Path(meta["_dir"]))
+        rescore(Path(meta["_dir"]), persist=True, mode="ingest")
     return n
 
 

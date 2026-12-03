@@ -5,7 +5,7 @@ import type { BoardRow, BoardView, Dimension, EffMetric, ModelProfile, RunEff, S
 import { QUOTA_UNITS } from '../../shared/quota';
 import { post } from '../api';
 import { useWb } from '../state';
-import { go } from '../lib/router';
+import { go, useLocal } from '../lib/router';
 import { modelImageLabel } from '../lib/modelImageLabel';
 import { EFFICIENCY_SECTION } from './EfficiencyExportTables';
 import { cls, fmt } from '../lib/format';
@@ -14,9 +14,26 @@ import { toast } from '../ui/toast';
 import { Score, useNamer } from './common';
 import { QuotaForm } from './LaunchPad';
 
-/** 雷达轴：质量维度（按视图）+ 成本 / 速度 */
-export const radarAxes = (dims: Dimension[] | undefined, view?: BoardView) =>
-  (dims || []).filter((d) => !d.only_views || !view || d.only_views.includes(view)).filter((d) => d.kind === 'quality' || d.kind === 'efficiency').map((d) => ({ id: d.id, label: d.name }));
+/** 雷达轴：质量维度（按视图）+ 可选的成本 / 速度 */
+export const radarAxes = (dims: Dimension[] | undefined, view?: BoardView, opt: { cost?: boolean; speed?: boolean } = { cost: true, speed: true }) =>
+  (dims || []).filter((d) => !d.only_views || !view || d.only_views.includes(view))
+    .filter((d) => d.kind === 'quality' || (d.kind === 'efficiency' && (d.id === 'cost' ? opt.cost : d.id === 'speed' ? opt.speed : true)))
+    .map((d) => ({ id: d.id, label: d.name }));
+
+/** 雷达是否纳入成本 / 速度（本机记住，所有雷达共用）。成本记录往往不全或是估算，默认不纳入 */
+export function useRadarAxes(view?: BoardView) {
+  const wb = useWb();
+  const [cost, setCost] = useLocal<boolean>('radar.cost', false);
+  const [speed, setSpeed] = useLocal<boolean>('radar.speed', true);
+  const axes = radarAxes(wb.spec?.dims, view ?? wb.view, { cost, speed });
+  const toggle = (
+    <span className="row gap-s xs" style={{ marginRight: 4 }}>
+      <label className="row gap-xs" title="每次测评的用时可以核实，默认纳入"><CheckBox checked={speed} onChange={() => setSpeed(!speed)} label="雷达纳入速度" />速度</label>
+      <label className="row gap-xs" title="费用常常未记录或是估算，默认不纳入"><CheckBox checked={cost} onChange={() => setCost(!cost)} label="雷达纳入成本" />成本</label>
+    </span>
+  );
+  return { axes, toggle, cost, speed };
+}
 
 const SRC_T: Record<string, string> = { corrected: '手动修正', active: '有效时间', log: '日志墙钟', timestamp: '开始→结束时刻', none: '无' };
 const SRC_C: Record<string, string> = { manual: '直接填写', quota: '额度差', ledger: '额度读数分摊', log: '日志', token: 'token × 单价', free: '免费', none: '未记录' };
@@ -56,7 +73,7 @@ export function EffTable({ rows, onExport }: { rows: BoardRow[]; onExport?: () =
       sub="平均值看量级，相对值看快慢：每题与该题各参赛者的中位数比，按题几何加权并向基线收缩；± 是相对不确定性"
       extra={<>
         {onExport && <Btn size="sm" onClick={onExport}>导出速度榜和价格榜</Btn>}
-        {pend > 0 && <Btn size="sm" tone="tinted" icon={<Hourglass size={13} />} onClick={() => document.getElementById('time-review')?.scrollIntoView({ behavior: 'smooth' })}>{pend} 次用时待核实</Btn>}
+        {pend > 0 && <Btn size="sm" tone="tinted" icon={<Hourglass size={13} />} onClick={() => go('usage')}>{pend} 次用时待核实</Btn>}
         <select className="input sm" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="排序"><option value="quality">按质量</option><option value="time">按速度</option><option value="cost">按价格</option></select>
       </>}>
       <div className="tbl-wrap"><table className="tbl">
@@ -116,12 +133,12 @@ export function TimeReviewList() {
   };
   const excludeAll = async () => {
     if (!(await confirmDialog({ title: `把 ${pending.length} 次待核实的运行都标为“不纳入时间统计”？`, body: '只影响速度统计（并计入相对不确定性），质量分不变；之后仍可逐条改回纳入。', ok: '全部不纳入' }))) return;
-    try { for (const f of pending) await post('/api/eff/time-review', { run_id: f.run_id, status: 'exclude', reason: '批量：超长用时' }); toast.ok('已标记'); await wb.refresh(['store', 'agg']); } catch (e: any) { toast.error(e.message); }
+    try { await post('/api/eff/time-review', { run_ids: pending.map((f) => f.run_id), status: 'exclude', reason: '批量：超长用时' }); toast.ok('已标记'); await wb.refresh(['store', 'agg']); } catch (e: any) { toast.error(e.message); }
   };
   const withSuggest = pending.filter((f) => f.suggest_min != null);
   const suggestAll = async () => {
     if (!(await confirmDialog({ title: `按交付时间修正 ${withSuggest.length} 次运行的用时？`, body: '用“开跑 → 模型写出 FINAL_MESSAGE.md”的时长代替记录值（结束时间多半是很晚登记或归档时补的）。没有交付证据的仍待核实；之后可逐条撤销。', ok: '全部按交付时间修正' }))) return;
-    try { for (const f of withSuggest) await post('/api/eff/time-review', { run_id: f.run_id, status: 'corrected', minutes: f.suggest_min, reason: '按 FINAL_MESSAGE.md 时间修正' }); toast.ok('已修正'); await wb.refresh(['store', 'agg']); } catch (e: any) { toast.error(e.message); }
+    try { await post('/api/eff/time-review', { run_ids: withSuggest.map((f) => f.run_id), status: 'corrected', minutes_by: Object.fromEntries(withSuggest.map((f) => [f.run_id, f.suggest_min])), reason: '按 FINAL_MESSAGE.md 时间修正' }); toast.ok('已修正'); await wb.refresh(['store', 'agg']); } catch (e: any) { toast.error(e.message); }
   };
   return (
     <Card title={<span id="time-review" className="row gap-s"><Hourglass size={15} />用时核实</span>} pad={false} className="mt-l"

@@ -1,0 +1,1 @@
+var e=[{id:`history`,label:`历史版`,hint:`v1.0 冻结口径，不再变动`},{id:`simple`,label:`v2 简化版`,hint:`每题取已测运行中的最高分，标注 n`},{id:`full`,label:`v2 完整版`,hint:`每道 v2 题都测满 3 次才入榜，含稳定性`}];export{e as t};

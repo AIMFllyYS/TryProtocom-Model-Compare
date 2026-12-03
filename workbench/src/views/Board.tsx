@@ -13,7 +13,8 @@ import { HarnessIcon, ModelAvatar } from '../ui/brand';
 import { HARNESS_GROUPS, harnessGroup } from '../../shared/vendors';
 import { toast } from '../ui/toast';
 import { Score, useNamer } from '../components/common';
-import { EffTable, radarAxes, TimeReviewList } from '../components/Efficiency';
+import { EffTable, useRadarAxes } from '../components/Efficiency';
+import { StatsCharts } from '../components/StatsCharts';
 import { BoardModelPicker } from '../components/BoardModelPicker';
 import { EFFICIENCY_SECTION, EfficiencyExportTables, USD_TO_CNY } from '../components/EfficiencyExportTables';
 import { boardModelIndex, modelKey, type ModelSelection } from '../lib/boardModels';
@@ -24,12 +25,12 @@ import { analyzeItems } from '../../shared/itemAnalysis';
 import { applyView, suiteOfRun } from '../../shared/v2';
 import '../styles/board.css';
 
-type Tab = 'board' | 'dims' | 'tasks' | 'eff' | 'items' | 'uplift' | 'fail';
+type Tab = 'board' | 'dims' | 'tasks' | 'eff' | 'charts' | 'items' | 'uplift' | 'fail';
 type SortK = 'rank' | 'quality' | 'pass' | 'cost' | 'time' | string;
 
 const TABS: { value: Tab; label: string }[] = [
   { value: 'board', label: '总榜' }, { value: 'dims', label: '维度' }, { value: 'tasks', label: '逐题' }, { value: 'eff', label: '效率' },
-  { value: 'items', label: '检查项分析' }, { value: 'uplift', label: 'Skill 增益' }, { value: 'fail', label: '失败归因' },
+  { value: 'charts', label: '统计图' }, { value: 'items', label: '检查项分析' }, { value: 'uplift', label: 'Skill 增益' }, { value: 'fail', label: '失败归因' },
 ];
 const tabName = (tab: Tab) => TABS.find((t) => t.value === tab)!.label;
 type ExportTarget = { tab: Tab; section?: string };
@@ -217,6 +218,7 @@ function BoardContents({ data, tab, sort, setSort, sel, toggle, exportEfficiency
 }) {
   const wb = useWb();
   const nm = useNamer();
+  const ra = useRadarAxes();
   const [hover, setHover] = useState<string | null>(null);
   const { agg, sorted: board } = data;
   const view = wb.view;
@@ -273,8 +275,8 @@ function BoardContents({ data, tab, sort, setSort, sel, toggle, exportEfficiency
           </div>
           <Excluded rows={agg.excluded} label={excludedLabel} modelLabel={excludedExport} />
           <div className="grid g-2 mt-l">
-            <ChartCard title="维度雷达" exportModels={radarSeries.map((s) => exportByEntrant(s.key))} sub={sel.length ? `已选 ${sel.length} 个参赛者` : '前 5 名'}>
-              <div className="center"><Radar axes={radarAxes(wb.spec?.dims, view)} series={radarSeries} focus={hover} onFocus={setHover} /></div>
+            <ChartCard title="维度雷达" exportModels={radarSeries.map((s) => exportByEntrant(s.key))} extra={ra.toggle} sub={sel.length ? `已选 ${sel.length} 个参赛者` : '前 5 名'}>
+              <div className="center"><Radar axes={ra.axes} series={radarSeries} focus={hover} onFocus={setHover} /></div>
               <Legend items={radarSeries.map((s) => ({ key: s.key, label: s.label, color: s.color }))} onHover={setHover} active={hover} />
             </ChartCard>
             <ChartCard title="质量总分与置信区间" exportModels={modelLabels} sub="点 = 均值，横线 = 95% CI">
@@ -282,7 +284,6 @@ function BoardContents({ data, tab, sort, setSort, sel, toggle, exportEfficiency
             </ChartCard>
           </div>
           <EffTable rows={board} onExport={exportEfficiency} />
-          {(agg.pending.time_review || 0) > 0 && <div data-board-no-export><TimeReviewList /></div>}
         </>
       )}
       {tab === 'dims' && (
@@ -306,7 +307,7 @@ function BoardContents({ data, tab, sort, setSort, sel, toggle, exportEfficiency
           <ChartCard title="用时 × 质量" exportModels={timeRows.map(exportRow)} sub="标准整套预计用时（按相对速度折算，分钟，对数）">
             <Pareto xLabel="标准整套预计用时（分钟，对数）" points={frontier(timeRows.map((b) => ({ key: b.entrant, label: nm.entrant(b.entrant), x: agg.eff![b.entrant].time.suite_est!, y: b.quality!, color: color(b.entrant) })))} />
           </ChartCard>
-          <div className="span-all"><EffTable rows={agg.board} onExport={exportEfficiency} /><div data-board-no-export><TimeReviewList /></div></div>
+          <div className="span-all"><EffTable rows={agg.board} onExport={exportEfficiency} /></div>
           <Card title="期望值明细" sub="期望 = 单次平均 ÷ 达标率（达标率为 0 时为无穷）" className="span-all" pad={false}>
             <div className="tbl-wrap"><table className="tbl">
               <thead><tr><th>参赛者</th><th className="num">质量</th><th className="num">达标率</th><th className="num">整套期望成本</th><th className="num">整套期望用时</th><th>成本覆盖</th></tr></thead>
@@ -315,6 +316,7 @@ function BoardContents({ data, tab, sort, setSort, sel, toggle, exportEfficiency
           </Card>
         </div>
       )}
+      {tab === 'charts' && <StatsCharts board={agg.board} color={color} />}
       {tab === 'items' && (
         <Card title="检查项分析" sub="用于迭代题库：天花板 / 地板 / 区分度低的检查项在下一版调整" className="mt" pad={false}>
           <div className="tbl-wrap" style={{ maxHeight: 620 }}><table className="tbl compact">

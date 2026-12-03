@@ -23,8 +23,11 @@
 | 评分 | `wb grade [run_id…] [--all] [--task T05] [--fast] [--skip-graded]` | 自动评分（后台任务，默认等待完成并输出） |
 | | `wb review [--task T05]` | 生成 bench-grader 评分包（review/index.html、human_sheet.csv、usage_needed.csv） |
 | | `wb pending [--method agent\|human] [--task T05]` | 待评项：`run_id alias task item_id method dim tier desc evidence anchors open ws_ref` |
-| | `wb score <run_id> <item_id> <0-3\|clear> --note "证据" [--by agent\|human]` | 写入人工/Agent 分数，返回重算后的 `score`（总分、剩余待评） |
+| | `wb score <run_id> <item_id> <0-3\|0-10\|clear> --note "证据" [--by agent\|human] [--scale human-10]` | 写入人工/Agent 分数，返回重算后的 `score`（总分、剩余待评）；`--scale human-10` 须配合 `--by human` 与 `0..10` 整数使用 |
 | | `wb show <run_id>` | 单次运行详情 |
+| | `wb regrade <run_id> --mode recompute\|probe\|agent` | 重新评分。**每次都先归档旧分**到 `runs/<id>/scores/`。`recompute` 用已有探针结果重算（秒级）；`probe` 重跑全部探针（分钟级）；`agent` 清掉 Agent 项分数（保留人工分）并输出定向评审提示词 |
+| | `wb score-history <run_id>` | 评分历史：当前版本 + 各归档版本（时间、模式、评分器版本、总分、是否封顶、待评数） |
+| | `wb score-restore <run_id> <归档文件>` | 回滚到某个归档版本（回滚前也会归档当前版本） |
 | | `wb sync` | 从 bench-data 与 model/ 重新同步存储文件 |
 | 结果 | `wb board` | 排行榜 |
 | | `wb compare <关键词>…` | 参赛者对比 |
@@ -68,4 +71,4 @@ wb context export --all --format json|csv
 
 ## HTTP API
 
-CLI 调用的是 `http://127.0.0.1:41873/api/*`：GET 为只读；POST/DELETE 需要请求头 `x-wb-token`（每次启动随机生成，写在 `workbench/.runtime/runtime.json`）。服务只监听本机并拒绝跨源请求。优先使用 CLI，而不是直接调 API。
+CLI 调用的是 `http://127.0.0.1:41873/api/*`：GET 为只读；POST/DELETE 需要请求头 `x-wb-token`（每次启动随机生成，写在 `workbench/.runtime/runtime.json`）。服务只监听本机并拒绝跨源请求。常规操作优先使用 CLI；整 run 批量提交 v2.0 `human-10` 人工分时可向 `POST /api/runs/<run_id>/manual` 发送 `{"by":"human","items":[{"item":"...","score":0..10,"scale":"human-10","note":"[端测评审] ..."}]}`（建议 `timeout >= 180s`，批量写盘期间禁止并发 `wb sync`）。

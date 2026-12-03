@@ -165,9 +165,9 @@ export function Heatmap({ rows, cols, value, text, onCell, cell = 54, rowW = 180
 // ------------------------------------------------------------ 帕累托
 export interface ScatterPt { key: string; label: string; x: number; y: number; color: string; frontier?: boolean }
 export function Pareto({ points: raw, xLabel = '整套期望成本（美元，对数）', yLabel = '质量总分', height = 320, log = true }: { points: ScatterPt[]; xLabel?: string; yLabel?: string; height?: number; log?: boolean }) {
+  const W = 640, H = height, L = 52, B = 42, T = 16, Rr = 24;
   // 汇总经 JSON 传输时 Infinity 会变成 'inf' / 'Infinity' 字符串：这类点画不出来，先剔除，别让整页崩掉
   const points = raw.filter((p) => Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)));
-  const W = 640, H = height, L = 52, B = 42, T = 16, Rr = 24;
   if (!points.length) return <div className="muted small pad">暂无同时具备成本与质量分的参赛者</div>;
   const tx = (v: number) => (log ? Math.log10(Math.max(v, 1e-4)) : v);
   const xs = points.map((p) => tx(p.x));
@@ -194,6 +194,47 @@ export function Pareto({ points: raw, xLabel = '整套期望成本（美元，�
           <text x={X(p.x) + 11} y={Y(p.y) - 9} className="pt-l">{p.label}</text>
         </g>
       ))}
+    </svg>
+  );
+}
+
+// ------------------------------------------------------------ 箱线图（横向，可对数）：箱 = 四分位，须 = 1.5 IQR 内的最值，点 = 每次运行
+export interface BoxRow { id: string; label: string; color: string; values: number[] }
+const quant = (v: number[], q: number) => { const p = (v.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return v[lo] + (v[hi] - v[lo]) * (p - lo); };
+export function BoxPlot({ rows, log = false, unit = '', xLabel, min, max, width = 680, fmtV }: { rows: BoxRow[]; log?: boolean; unit?: string; xLabel?: string; min?: number; max?: number; width?: number; fmtV?: (v: number) => string }) {
+  const data = rows.filter((r) => r.values.length);
+  if (!data.length) return <div className="muted small pad">暂无数据</div>;
+  const rh = 30, L = 190, Rr = 24, T = 8, B = 40, W = width, H = T + data.length * rh + B;
+  const f = (v: number) => (log ? Math.log10(Math.max(v, 1e-3)) : v);
+  const all = data.flatMap((r) => r.values);
+  let x0 = f(min ?? Math.min(...all)), x1 = f(max ?? Math.max(...all));
+  if (x1 - x0 < (log ? 0.3 : 1)) { x0 -= log ? 0.15 : 1; x1 += log ? 0.15 : 1; }
+  if (min == null || max == null) { const pad = (x1 - x0) * 0.05; if (min == null) x0 -= pad; if (max == null) x1 += pad; }
+  const X = (v: number) => L + ((f(v) - x0) / (x1 - x0)) * (W - L - Rr);
+  const show = fmtV || ((v: number) => `${v < 10 ? v.toFixed(1) : v.toFixed(0)}${unit}`);
+  const ticks: number[] = [];
+  if (log) { for (let e = Math.floor(x0); e <= Math.ceil(x1); e++) for (const m of [1, 2, 5]) { const v = m * 10 ** e; if (f(v) >= x0 && f(v) <= x1) ticks.push(v); } }
+  else for (let i = 0; i <= 5; i++) ticks.push(x0 + ((x1 - x0) * i) / 5);
+  return (
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="箱线图">
+      {ticks.map((v) => <g key={v}><line x1={X(v)} x2={X(v)} y1={T} y2={H - B} className="grid" /><text x={X(v)} y={H - B + 16} textAnchor="middle" className="tick">{show(v)}</text></g>)}
+      {xLabel && <text x={(L + W) / 2} y={H - 6} textAnchor="middle" className="axis-l">{xLabel}</text>}
+      {data.map((r, i) => {
+        const v = [...r.values].sort((a, b) => a - b);
+        const q1 = quant(v, 0.25), md = quant(v, 0.5), q3 = quant(v, 0.75), iqr = q3 - q1;
+        const lo = v.find((x) => x >= q1 - 1.5 * iqr) ?? v[0], hi = [...v].reverse().find((x) => x <= q3 + 1.5 * iqr) ?? v[v.length - 1];
+        const y = T + i * rh + rh / 2;
+        return (
+          <g key={r.id}>
+            <text x={L - 12} y={y} textAnchor="end" dominantBaseline="middle" className="tick b">{r.label.length > 26 ? r.label.slice(0, 25) + '…' : r.label}</text>
+            <line x1={X(lo)} x2={X(hi)} y1={y} y2={y} stroke={r.color} strokeWidth={1.5} opacity={0.7} />
+            <rect x={X(q1)} y={y - 8} width={Math.max(2, X(q3) - X(q1))} height={16} rx={4} fill={r.color} fillOpacity={0.22} stroke={r.color} strokeWidth={1.4} />
+            <line x1={X(md)} x2={X(md)} y1={y - 9} y2={y + 9} stroke={r.color} strokeWidth={2.6} />
+            {v.map((x, k) => <circle key={k} cx={X(x)} cy={y + ((k % 3) - 1) * 3} r={2.4} fill={r.color} opacity={0.75}><title>{`${r.label} · ${show(x)}`}</title></circle>)}
+            <title>{`${r.label}：中位 ${show(md)} · 四分位 ${show(q1)}–${show(q3)} · n=${v.length}`}</title>
+          </g>
+        );
+      })}
     </svg>
   );
 }

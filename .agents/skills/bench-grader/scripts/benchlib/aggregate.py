@@ -41,15 +41,24 @@ def _log_score(value: float | None, best: float, worst: float) -> float | None:
     return round(100 * max(0.0, min(1.0, s)), 1)
 
 
-def collect(data: Path, view: str = "history") -> dict:
-    """view: history（v1.0 冻结口径，默认）/ simple（v2 取最高）/ full（v2 测满 3 次 + 稳定性）。"""
+def collect(data: Path, view: str = "history", recompute: bool = False, persist: bool = False) -> dict:
+    """view: history（v1.0 冻结口径，默认）/ simple（v2 取最高）/ full（v2 测满 3 次 + 稳定性）。
+
+    默认**读已落盘的 score.json**，不重算：历史分是当时那版评分器算出来的，
+    改口径不应该让旧榜单跟着变。recompute=True 才重算（persist 决定是否写回）。
+    没有 score.json 的运行才现算一份（不写盘）。
+    """
     cfg = bench_config()
     dims = dimensions(view=view)
     qdims = [d for d in dims if d["kind"] == "quality"]
     runs = []
     for meta in all_meta(data):
         rd = Path(meta["_dir"])
-        sc = rescore(rd)
+        sc = None
+        if not recompute:
+            sc = load_json(rd / "score.json")
+        if not isinstance(sc, dict) or "total" not in sc:
+            sc = rescore(rd, persist=persist, mode="recompute")
         u = resolve_usage(meta, cfg)
         runs.append({"meta": meta, "score": sc, "usage": u, "entrant": entrant(meta), "tkey": task_key(meta)})
     runs, vinfo = v2lib.apply_view(runs, view, cfg)
@@ -75,6 +84,12 @@ def collect(data: Path, view: str = "history") -> dict:
             "gate_fail_runs": sum(1 for r in rs if not r["score"]["gate_pass"]),
             "complete": all(r["score"]["complete"] for r in rs),
             "low_confidence": any(r["score"]["low_confidence"] for r in rs),
+            # 待评覆盖率：pending 不进分母是对的，但不披露时“只评了 36.7% 权重的 90.9 分”
+            # 会和“评了 80% 权重的 40 分”并排进同一张榜。旧运行没有这个字段则留 None。
+            "pending_weight_ratio": _mean([r["score"].get("pending_weight_ratio") for r in rs]),
+            "incomplete": any(bool(r["score"].get("incomplete")) for r in rs),
+            "capped": any(bool(r["score"].get("capped")) for r in rs),
+            "tier0_fail_runs": sum(1 for r in rs if (r["score"].get("tier0_fail") or [])),
             "mean_cost_usd": round(mc, 4) if mc is not None else None,
             "mean_min": round(mm, 2) if mm is not None else None,
             "exp_cost_usd": (round(mc / pr, 4) if pr > 0 else math.inf) if mc is not None else None,
@@ -214,6 +229,19 @@ def collect(data: Path, view: str = "history") -> dict:
                 tags.append("无法运行")
             else:
                 tags.append("交付缺失")
+        # Tier0（可用性）不是“能力不足”：区分“能用但做得一般”和“打开就崩/白屏”。
+        # 之前这里只有一句笼统的「能力不足（未达标）」，把渲染崩溃和水平不够混为一谈。
+        t0 = sc.get("tier0_fail") or []
+        if t0:
+            ids = "、".join(g.get("id", "?") for g in t0)
+            descs = "；".join(str(g.get("desc") or "") for g in t0[:2])
+            tags.append(f"可用性失败（{ids}）")
+            if any("异常" in str(g.get("desc") or "") or "崩" in str(g.get("desc") or "") for g in t0):
+                tags.append("运行期崩溃")
+            if any("空白" in str(g.get("desc") or "") for g in t0):
+                tags.append("首屏空白")
+            if descs:
+                tags.append(f"T0说明：{descs[:60]}")
         if r["meta"].get("timed_out"):
             tags.append("超时")
         if not sc["gate_pass"] or not sc["passed"]:

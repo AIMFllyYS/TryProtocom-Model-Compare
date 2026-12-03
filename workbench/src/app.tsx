@@ -20,6 +20,7 @@ import Overview from './views/Overview';
 const Models = lazy(() => import('./views/Models'));
 const Tasks = lazy(() => import('./views/Tasks'));
 const Runs = lazy(() => import('./views/Runs'));
+const Usage = lazy(() => import('./views/Usage'));
 const Stage = lazy(() => import('./views/Stage'));
 const Board = lazy(() => import('./views/Board'));
 const Compare = lazy(() => import('./views/Compare'));
@@ -156,7 +157,8 @@ function Sidebar({ route, collapsed, setCollapsed, theme, setTheme, mode, scoreI
   }, [route.view, collapsed, mode]);
   const pend = (wb.agg?.pending.human || 0) + (wb.agg?.pending.agent || 0);
   const live = (wb.store?.workspaces || []).filter((w) => !w.grader_run_id && (w.started_at || w.detect?.dir_exists)).length;
-  const badge = (id: string) => id === 'runs' ? (live ? { n: live, c: 'live' } : pend ? { n: pend, c: '' } : null) : id === 'stage' && wb.previews.length ? { n: wb.previews.length, c: '' } : id === 'models' && wb.store ? null : null;
+  const tr = wb.agg?.pending.time_review || 0;
+  const badge = (id: string) => id === 'runs' ? (live ? { n: live, c: 'live' } : pend ? { n: pend, c: '' } : null) : id === 'usage' && tr ? { n: tr, c: '' } : id === 'stage' && wb.previews.length ? { n: wb.previews.length, c: '' } : id === 'models' && wb.store ? null : null;
   const gh = wb.session.github;
   return (
     <nav className="side glass-thin" aria-label="主导航" onKeyDown={(event) => {
@@ -282,6 +284,7 @@ function ViewSwitch({ route, boardTools }: { route: Route; boardTools: HTMLDivEl
     case 'models': return <Models />;
     case 'tasks': return <Tasks />;
     case 'runs': return <Runs />;
+    case 'usage': return <Usage />;
     case 'board': return <Board toolbar={boardTools} />;
     case 'compare': return <Compare />;
     case 'exports': return <Exports />;

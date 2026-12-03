@@ -280,6 +280,7 @@ function RunBoard({ rows }: { rows: Row[] }) {
         </Card>
       )}
       <TrashDock rows={rows} />
+      {acts.historyModal}
     </div>
   );
 }
@@ -417,6 +418,11 @@ function RunCard({ r, nm, acts }: { r: Row; nm: ReturnType<typeof useNamer>; act
         <span className="muted xs ellipsis grow">{w?.harness || r.run?.harness || '—'}</span>
         {w?.started_at && !r.run && <span className={cls('xs nowrap', lim && el > lim ? 'tone-text-bad' : 'muted')}>{new Date(w.started_at).toLocaleTimeString('zh-CN', { hour12: false, hour: '2-digit', minute: '2-digit' })} 开跑 · {fmt.min((w.ended_at ? Date.parse(w.ended_at) : Date.now()) / 60000 - Date.parse(w.started_at) / 60000)}</span>}
         {r.run?.score && !r.run.score.complete && !busy && <Badge tone="warn">待评 {r.run.score.pending.length}</Badge>}
+        {/* 卡片上的分数看起来是“能力分”，但 Tier0 封顶时它其实是封顶值：必须显式标出来。
+            卡片窄，徽章文字保持最短，完整说明放 title。 */}
+        {r.run?.score?.tier0_pass === false && (
+          <Badge tone="bad"><span title={`可用性未通过（${(r.run.score.tier0_fail || []).map((g) => g.id).join('、') || 'Tier0'}），总分已封顶${r.run.score.cap_value != null ? ` ${fmt.n(r.run.score.cap_value, 0)}` : ''}${r.run.score.raw_total != null && r.run.score.raw_total > r.run.score.total ? `；未封顶原值 ${fmt.n(r.run.score.raw_total, 2)}` : ''}`}>封顶</span></Badge>
+        )}
         {r.run && !r.run.graded && !act && <Badge tone="info">待自动评分</Badge>}
       </div>
       {act && <ActivityStrip a={act} />}
@@ -484,7 +490,8 @@ function RunDetail({ row }: { row: Row }) {
             仅有存储记录、没有工作区的运行（历史导入）同样可改 */}
         {(ws || run) && stage >= 3 && <Btn icon={<PencilLine size={14} />} onClick={() => setRevising(true)} tip="修订这次的用时与成本，保存后立即生效（不影响质量分）">修订</Btn>}
         <span className="grow" />
-        {run && <Btn size="sm" tone="ghost" icon={busy ? <Loader2 size={13} className="spin" /> : <RefreshCw size={13} />} disabled={busy} tip={busy ? '正在登记 / 评分，完成后再重新评分' : undefined} onClick={regrade}>{busy ? '评分中' : '重新评分'}</Btn>}
+        {/* 与右键菜单同一套三种重评模式，避免两处行为不一致 */}
+        {run && <Btn size="sm" tone="ghost" icon={busy ? <Loader2 size={13} className="spin" /> : <RefreshCw size={13} />} disabled={busy} tip={busy ? '正在登记 / 评分，完成后再重新评分' : '三种模式：仅重算 / 重跑探针 / 让 Agent 复审'} onClick={(e) => acts.open(e.currentTarget, row, { detail: true })}>{busy ? '评分中' : '重新评分'}</Btn>}
         <IconBtn label="更多操作：彻底停止 / 删除…" onClick={(e) => acts.open(e.currentTarget, row, { detail: true })}><Ellipsis size={16} /></IconBtn>
       </div>
 
@@ -525,6 +532,7 @@ function RunDetail({ row }: { row: Row }) {
         {tab === 'usage' && <>{run && <RunEffCard run={run} ws={ws} />}<div className="mt" /><UsagePanel ws={ws} run={run} /></>}
         {tab === 'raw' && <pre className="prompt">{JSON.stringify({ workspace: ws, run, metrics: detail?.metrics }, null, 2)}</pre>}
       </div>
+      {acts.historyModal}
       {revising && (ws || run) && <ReviseModal ws={ws} run={run} onClose={() => setRevising(false)} />}
     </div>
   );
@@ -676,13 +684,20 @@ function ScorePanel({ run, items, onPreview }: { run: StoreRun; items: SpecItem[
           <div className="grow stack s">
             <div className="row gap-s wrap">
               {s.gate_pass ? <Badge tone="ok" dot>门槛通过</Badge> : <Badge tone="bad" dot>门槛未过（记 0 分）</Badge>}
+              {/* Tier0：以前这里完全不显示，用户只看到“40 分 + 未达标”，
+                  读不出“这是可用性封顶值，真实加权是 92” */}
+              {s.tier0_pass === false && <Badge tone="bad" dot>可用性未通过 · 已封顶{s.cap_value != null ? ` ${fmt.n(s.cap_value, 0)}` : ''}</Badge>}
+              {s.capped && s.raw_total != null && s.raw_total > s.total + 0.01 && <Badge>原值 {fmt.n(s.raw_total, 2)}</Badge>}
               {s.passed ? <Badge tone="ok">达标</Badge> : <Badge tone="warn">未达标（&lt; {wb.spec?.cfg.pass_threshold}）</Badge>}
               {!s.complete && <Badge tone="warn">待评 {s.pending.length} 项</Badge>}
+              {s.incomplete && <Badge tone="warn">评分不完整 · 已评 {fmt.pct(1 - (s.pending_weight_ratio ?? 0))}</Badge>}
               {s.low_confidence && <Badge>低可信 · N/A {fmt.pct(s.na_ratio)}</Badge>}
             </div>
             {!s.gate_pass && <ul className="gates">{s.gate_fail.map((g) => <li key={g.id}><TriangleAlert size={14} /><span><b className="mono">{g.id}</b> {g.desc} <span className="muted">（{String(g.value)}）</span></span></li>)}</ul>}
+            {s.tier0_pass === false && (s.tier0_fail?.length ?? 0) > 0 && <ul className="gates">{s.tier0_fail!.map((g) => <li key={g.id}><TriangleAlert size={14} /><span><b className="mono">{g.id}</b> {g.desc} <span className="muted">（{String(g.value)}）</span></span></li>)}</ul>}
             <div className="chips">{Object.entries(s.dims).filter(([, v]) => v != null).map(([d, v]) => <span key={d} className="chip"><i className="dot" style={{ background: `var(--d-${d})` }} />{wb.spec?.dims.find((x) => x.id === d)?.name || d} <b className="mono">{fmt.n(v)}</b></span>)}</div>
             <div className="chips">{Object.entries(s.tiers).filter(([, v]) => v != null).map(([t, v]) => <span key={t} className="chip">{TIER_LABEL[t as keyof typeof TIER_LABEL] || t} <b className="mono">{fmt.n(v)}</b></span>)}</div>
+            {s.scorer_version && <div className="muted xs">评分器 {s.scorer_version}{s.computed_at ? ` · 算于 ${fmt.time(s.computed_at)}` : ''}</div>}
           </div>
           {humanPending > 0 && <Btn tone="primary" icon={<MonitorPlay size={15} />} onClick={onPreview}>预览并打 {humanPending} 个人工项</Btn>}
         </div>

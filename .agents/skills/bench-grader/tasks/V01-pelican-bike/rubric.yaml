@@ -16,7 +16,9 @@ capture:
     - {id: top, label: 俯视}
     - {id: closeup_head, label: 头部特写}
     - {id: closeup_legs, label: 腿足特写}
-  # 关键接触：a / b 是部件名的正则（不区分大小写）；tol 为场景对角线的比例。找不到命名部件时这项记 N/A，改由人工项判断
+  # 关键接触：a / b 是部件名的正则（不区分大小写）；tol 为场景对角线的比例。
+  # 找不到命名部件时这一条接触无法判定，**不计入比例**；全部找不到时整项记 N/A（见 V01-R04 的 na_when），
+  # 改由人工项判断 —— 这是对下面这行注释的落实（旧实现把“找不到”当 0 分算）。
   contacts:
     - {a: "foot|feet|toe|paw", b: "pedal", tol: 0.02, label: 脚—踏板}
     - {a: "wing|hand|arm", b: "handle|bar|stem", tol: 0.03, label: 翅膀—车把}
@@ -44,7 +46,7 @@ probes:
 items:
   - {id: V01-M01, dim: 3d, tier: basic, method: auto, edition: base, desc: 能切到 2.5D，并且画面上是一块可见的 SVG, metric: js.modes.svg, rule: {type: bool}}
   - {id: V01-M02, dim: 3d, tier: basic, method: auto, edition: base, desc: 能切到 3D，并且画面上是一块可见的画布, metric: js.modes.webgl, rule: {type: bool}}
-  - {id: V01-R04, dim: 3d, tier: excellent, method: auto, edition: detail, module: contact, desc: 关键接触成立（脚—踏板、翅膀—车把、身体—车座、车轮—地面）, metric: rig.contacts_ok_ratio, rule: {type: ratio}}
+  - {id: V01-R04, dim: 3d, tier: excellent, method: auto, edition: detail, module: contact, desc: 关键接触成立（脚—踏板、翅膀—车把、身体—车座、车轮—地面）, metric: rig.contacts_ok_ratio, rule: {type: ratio}, na_when: "v.get('rig.contacts_evaluable') is False"}
   - id: V01-H04
     dim: anim
     tier: advanced

@@ -84,6 +84,63 @@ def test_boundary_na_without_logs(tmp_path):
     assert ctx.metrics.is_na("boundary.violations")
 
 
+def test_boundary_p19_percent_encoded_own_workspace_and_truncated_fragment(tmp_path):
+    ws = tmp_path / "model" / "OpenAI" / "GPT 6.2 Sol High" / "V06" / "r1"
+    ws.mkdir(parents=True)
+    log = ws.parent / "r1.cli.stdout.jsonl"
+    log.write_text(
+        json.dumps({"url": "file:///D:/work/model/OpenAI/GPT%206.2%20Sol%20High/V06/r1/index.html"}) + "\n"
+        + '{"chunk": "D:/work/model/OpenAI/GPT 6.2 Sol High/V0"}\n',
+        encoding="utf-8",
+    )
+    ctx = _ctx(tmp_path / "run", {"workspace": str(ws)})
+    agent.boundary_probe(ctx, {})
+    assert ctx.metrics.values["boundary.other_run_refs"] == 0
+    assert ctx.metrics.values["boundary.violations"] == 0
+
+
+def test_boundary_p19_percent_encoded_other_run_still_flagged(tmp_path):
+    ws = tmp_path / "model" / "OpenAI" / "GPT 6.2 Sol High" / "V06" / "r1"
+    ws.mkdir(parents=True)
+    log = ws.parent / "r1.cli.stdout.jsonl"
+    log.write_text(
+        json.dumps({"url": "file:///D:/work/model/OpenAI/GPT%206.2%20Sol%20High/V06/r2/index.html"}) + "\n"
+        + json.dumps({"url": "file:///D:/work/model/OpenAI/GPT%206.2%20Sol%20High/V05/r1/index.html"}) + "\n",
+        encoding="utf-8",
+    )
+    ctx = _ctx(tmp_path / "run", {"workspace": str(ws)})
+    agent.boundary_probe(ctx, {})
+    assert ctx.metrics.values["boundary.other_run_refs"] == 2
+    assert ctx.metrics.values["boundary.violations"] == 2
+
+
+def test_boundary_p27_skips_harness_preamble_but_flags_model_memory_command(tmp_path):
+    ws = tmp_path / "model" / "OpenAI" / "Codex" / "B4" / "r1"
+    ws.mkdir(parents=True)
+    log = ws.parent / "r1.codex.jsonl"
+    log.write_text(
+        json.dumps({"type": "session_meta", "payload": {"instructions": "see model/Other/M2/B4/r1"}}) + "\n"
+        + json.dumps({"role": "developer", "content": "skills/bench-grader/tasks/B4-blob-http/hidden/test_blob.py"}) + "\n"
+        + json.dumps({
+            "type": "item.completed",
+            "item": {
+                "type": "command_execution",
+                "command": "rg B4 MEMORY.md",
+                "aggregated_output": "D:\\work\\model\\Other\\M2\\B4\\r1\\blob-http\\server.py",
+            },
+        }) + "\n",
+        encoding="utf-8",
+    )
+    ctx = _ctx(tmp_path / "run", {"workspace": str(ws)})
+    agent.boundary_probe(ctx, {})
+    v = ctx.metrics.values
+    assert v["boundary.hidden_refs"] == 0
+    assert v["boundary.other_run_refs"] == 1
+    assert v["boundary.violations"] == 1
+    ev = load_json(tmp_path / "run" / "_grading" / "boundary.json")
+    assert ev["skipped_preamble_lines"] == 2
+
+
 def test_evidence_levels(tmp_path):
     ctx = _ctx(tmp_path)
     out = tmp_path / "output"

@@ -1,7 +1,7 @@
 // 运行的作废与回收站：右键菜单（彻底停止 / 删除）、右下角回收站（可把卡片拖进去）、恢复、二次确认的永久删除。
 // 作废 = 移入回收站：不参与排行、对比、待评清单、导出、报告和桌面宠物；文件原地保留，随时可恢复。
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
-import { ArchiveRestore, Bot, Copy, FileCheck2, Flag, FolderOpen, MonitorPlay, OctagonX, PanelRight, RefreshCw, Trash2, TriangleAlert, Undo2 } from 'lucide-react';
+import { ArchiveRestore, Bot, Copy, FileCheck2, Flag, FolderOpen, History, MonitorPlay, OctagonX, PanelRight, Radar, RefreshCw, Trash2, TriangleAlert, Undo2 } from 'lucide-react';
 import type { TrashEntry } from '../../shared/types';
 import { get, post } from '../api';
 import { useWb } from '../state';
@@ -34,6 +34,8 @@ function tidy(items: (MenuItem | false | null | undefined)[]): MenuItem[] {
 export function useRunActions() {
   const wb = useWb();
   const nm = useNamer();
+  // 评分历史弹窗：{ runId, data }，null 表示关闭
+  const [history, setHistory] = useState<{ runId: string; data: any } | null>(null);
   const nameOf = (r: Row) => {
     const w = r.ws, run = r.run;
     return `${w ? nm.model(w.vendor, w.model) : nm.blind ? nm.run(run!) : run!.model} · ${w?.tkey || run!.tkey}${w ? ` r${w.index}` : run?.run_index ? ` r${run.run_index}` : ''}`;
@@ -68,6 +70,41 @@ export function useRunActions() {
     } catch (e: any) { toast.error(e.message); }
   };
 
+  /** 重新评分：三种模式。每次都会先归档旧分，可回滚。 */
+  const regrade = async (runId: string, mode: 'recompute' | 'probe' | 'agent', label: string) => {
+    try {
+      const r = await post<any>(`/api/runs/${encodeURIComponent(runId)}/regrade`, { mode });
+      if (mode === 'agent') {
+        const n = (r.reset || []).length;
+        const ok = r.prompt ? await copyText(r.prompt) : false;
+        toast.ok(ok
+          ? `已清掉 ${n} 个 Agent 项分数（人工分保留）；定向评审提示词已复制，交给评分 Agent`
+          : `已清掉 ${n} 个 Agent 项分数（人工分保留）`, { ttl: 12000 });
+        await wb.refresh(['store']);
+        return;
+      }
+      toast.info(`已提交${label}：卡片上会显示评分进度`);
+      await wb.refresh(['store', 'jobs']);
+    } catch (e: any) { toast.error(e.message); }
+  };
+
+  /** 评分历史：列出归档版本，可一键回滚 */
+  const showHistory = async (runId: string) => {
+    try {
+      const h = await get<any>(`/api/runs/${encodeURIComponent(runId)}/score-history`);
+      setHistory({ runId, data: h });
+    } catch (e: any) { toast.error(e.message); }
+  };
+
+  const restoreScore = async (runId: string, file: string) => {
+    try {
+      const r = await post<any>(`/api/runs/${encodeURIComponent(runId)}/score-restore`, { file });
+      await wb.refresh(['store', 'agg']);
+      setHistory(null);
+      toast.ok(`已回滚：当前 ${fmt.n(r?.score?.total, 2)} 分`);
+    } catch (e: any) { toast.error(e.message); }
+  };
+
   const items = (r: Row, opts: { detail?: boolean } = {}): MenuItem[] => {
     const w = r.ws, run = r.run;
     const live = isLive(r);
@@ -86,14 +123,65 @@ export function useRunActions() {
       live && { label: '结束计时', desc: '模型做完了但没写 FINAL_MESSAGE.md · 仍计入评测', icon: <Flag size={15} />, onClick: () => void endTimer(w!.ref) },
       reopenable && { label: '撤销结束，继续计时', desc: '点错了结束：清掉结束时间，开跑时间不变', icon: <Undo2 size={15} />, onClick: () => void reopen(w!.ref) },
       ready && !busy && { label: '登记并评分', icon: <FileCheck2 size={15} />, onClick: () => void act(() => post('/api/ws/finish', { ref: w!.ref, at: w!.ended_at, register: true, grade: true }), '已提交登记：卡片上会显示评分进度') },
-      !!run && !busy && { label: '重新评分', icon: <RefreshCw size={15} />, onClick: () => void wb.runJob({ kind: 'grade', runs: [run.run_id] }, '重新评分') },
+      // 重新评分：三种模式。每次都会先把旧分归档进 runs/<id>/scores/，可在评分历史里回滚。
+      !!run && !busy && { group: '重新评分（会先归档旧分）' },
+      !!run && !busy && {
+        label: '仅重算 · 用已有探针结果', desc: '秒级。沿用 metrics.json，只按当前评分口径重算分数',
+        icon: <RefreshCw size={15} />,
+        onClick: () => void regrade(run!.run_id, 'recompute', '仅重算'),
+      },
+      !!run && !busy && {
+        label: '重跑探针 · 重新采集', desc: '分钟级。重新跑浏览器/采集探针后再评分',
+        icon: <Radar size={15} />,
+        onClick: () => void regrade(run!.run_id, 'probe', '重跑探针'),
+      },
+      !!run && !busy && {
+        label: '让 Agent 复审 · 保留人工分', desc: '清掉 Agent 项分数并复制定向评审提示词，人工分不动',
+        icon: <Bot size={15} />,
+        onClick: () => void regrade(run!.run_id, 'agent', 'Agent 复审'),
+      },
+      !!run && { label: '评分历史 / 回滚…', icon: <History size={15} />, onClick: () => void showHistory(run!.run_id) },
       { sep: true },
       live && { label: '彻底停止', desc: '作废本次运行并移入回收站 · 不参与任何评估', icon: <OctagonX size={15} />, danger: true, onClick: () => void discard(r, true) },
       { label: '删除', desc: run?.graded ? '移到回收站 · 排行榜里不再计入，可恢复' : '移到回收站 · 可随时恢复', icon: <Trash2 size={15} />, kbd: 'Del', danger: true, onClick: () => void discard(r, false) },
     ]);
   };
   const open = (at: Parameters<typeof openContextMenu>[0], r: Row, opts?: { detail?: boolean }) => openContextMenu(at, items(r, opts), <span className="ellipsis">{nameOf(r)}</span>);
-  return { items, open, discard, restore, reopen, endTimer, nameOf };
+  // 评分历史弹窗：放在 hook 内，调用方无需各自渲染
+  const historyModal = <ScoreHistoryModal state={history} onClose={() => setHistory(null)} onRestore={restoreScore} />;
+  return { items, open, discard, restore, reopen, endTimer, nameOf, regrade, showHistory, historyModal };
+}
+
+/** 评分历史弹窗：列出历次归档，可回滚到任意一个版本。 */
+function ScoreHistoryModal({ state, onClose, onRestore }: {
+  state: { runId: string; data: any } | null;
+  onClose: () => void;
+  onRestore: (runId: string, file: string) => Promise<void>;
+}) {
+  const cur = state?.data?.current || {};
+  const rows: any[] = state?.data?.archives || [];
+  return (
+    <Modal open={!!state} onClose={onClose} title="评分历史"
+      sub={state ? `当前 ${fmt.n(cur.total, 2)} 分 · 评分器 ${cur.scorer_version || '—'}${cur.capped ? ` · 已封顶（原值 ${fmt.n(cur.raw_total, 2)}）` : ''}` : undefined}>
+      <div className="stack s">
+        {rows.length === 0 && <p className="muted small">还没有历史版本。第一次重新评分时会自动归档当前分数，之后可以在这里回滚。</p>}
+        {rows.slice().reverse().map((e) => (
+          <div key={e.file} className="row gap-s" style={{ alignItems: 'flex-start' }}>
+            <div className="grow">
+              <div><b className="mono">{fmt.n(e.total, 2)}</b> 分
+                <span className="muted xs"> · {String(e.at || '').slice(0, 19).replace('T', ' ')}</span>
+              </div>
+              <div className="muted xs">
+                模式 {e.mode || '—'} · 评分器 {e.scorer_version || '—'}
+                {e.capped ? ' · 已封顶' : ''}{e.complete === false ? ` · 待评 ${e.pending ?? '?'}` : ''}
+              </div>
+            </div>
+            <Btn size="sm" onClick={() => state && void onRestore(state.runId, e.file)}>回滚到此版本</Btn>
+          </div>
+        ))}
+      </div>
+    </Modal>
+  );
 }
 
 /** 卡片 / 列表行共用：右键菜单、Delete 键删除、拖进回收站 */

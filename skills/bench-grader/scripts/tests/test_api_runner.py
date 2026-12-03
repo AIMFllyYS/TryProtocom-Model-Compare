@@ -10,8 +10,20 @@ import urllib.request
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from benchlib.probes.api import Server, _own_tests_passed, _api_runtime_env, api_probe
-from benchlib.probes.api import _ensure_python3_alias, _interpreter_env_failure, _python3_resolves_to
+from benchlib.probes.api import (
+    EvaluatorEnvError,
+    Server,
+    _api_runtime_env,
+    _ensure_python3_alias,
+    _interpreter_env_failure,
+    _needs_python_runtime,
+    _own_tests_passed,
+    _post_reset,
+    _python3_resolves_to,
+    _resolve_health_target,
+    _resolve_python3_cmd,
+    api_probe,
+)
 from benchlib.common import Metrics, RunContext
 
 @pytest.mark.parametrize('output,count', [
@@ -156,3 +168,147 @@ def test_windows_server_stop_closes_shell_and_child(tmp_path):
             subprocess.run(['taskkill','/PID',str(server.proc.pid),'/T','/F'],capture_output=True,creationflags=subprocess.CREATE_NO_WINDOW)
             server.proc.wait(timeout=10)
         if not server.fh.closed:server.fh.close()
+
+
+@pytest.mark.parametrize('output,ok,count', [
+    ('ℹ tests 14\nℹ pass 14\nℹ fail 0\n', True, 14),
+    ('=== RUN   TestA\n--- PASS: TestA (0.01s)\n--- PASS: TestB (0.02s)\nPASS\n', True, 2),
+    ('12/12 integration tests passed\n', True, 12),
+    ('3/10 passed\n', False, 3),
+    ('ALL PASS - 16 checks\n', True, 16),
+    ('passed: 18, failed: 0\n', True, 18),
+    ('PASS=9\n', True, 9),
+    ('14 checks, 0 failures\n', True, 14),
+    ('done: 11 ok, 0 failed\n', True, 11),
+    ('全部测试通过 10 / 10\n', True, 10),
+    ('15/15 项测试通过\n', True, 15),
+    ('结果：42 个用例，PASS=42，FAIL=0，SKIP=0\n', True, 42),
+    ('................ [100%]\n', True, 16),
+    ('PASS create blob\nPASS range download\nPASS etag 304\n', True, 3),
+    # 负面反例：无数字单行总结、跨行端口号或失败输出绝不伪造通过数
+    ('Running ledger test suite against http://127.0.0.1:51973\nAll ledger tests passed successfully!\n', True, 0),
+    ('ALL PASS\n', True, 0),
+    ('未通过 3 项\n', False, 0),
+    ('FAIL test_a\nPASS test_b\nPASS test_c\n', False, 0),
+    ('3 failed, 0 passed in 0.4s\n', False, 0),
+])
+def test_p12_own_test_count_extended_formats(output, ok, count):
+    assert _own_tests_passed(output, ok=ok) == count
+
+
+@pytest.mark.parametrize('cmd,log,expected', [
+    ("python3 ledger/server.py", "C:\\venv\\python.exe: can't open file 'D:\\run\\api_project\\ledger\\server.py': [Errno 2] No such file or directory", False),
+    ("python3 app.py", "FileNotFoundError: [Errno 2] No such file or directory: 'schema.sql'", False),
+    ("python3 app.py", "/usr/bin/env: 'python3': No such file or directory", True),
+    ("python3 app.py", "/bin/sh: 1: python3: not found", True),
+])
+def test_p16_interpreter_env_failure_does_not_excuse_missing_model_file(tmp_path, cmd, log, expected):
+    p = tmp_path / 'server.log'
+    p.write_text(log, encoding='utf-8')
+    assert (_interpreter_env_failure(cmd, p) is not None) == expected
+
+
+def test_p16_resolve_python3_cmd_on_windows(monkeypatch):
+    if os.name != 'nt':
+        pytest.skip('Windows-only python3 alias rewrite')
+    monkeypatch.setattr('benchlib.probes.api.shutil.which', lambda name, path=None: (
+        r'C:\Users\u\AppData\Local\Microsoft\WindowsApps\python3.exe' if name == 'python3' else None
+    ))
+    rewritten = _resolve_python3_cmd('python3 app.py --port 8000', {'PATH': ''})
+    assert rewritten == f'"{sys.executable}" app.py --port 8000'
+
+
+def test_p22_node_service_skips_python_venv_and_pip_failure_marks_na(tmp_path, monkeypatch):
+    assert _needs_python_runtime({'start': 'node src/server.js', 'setup': '', 'test': 'node test/run.js', 'health': '/health'}) is False
+    assert _needs_python_runtime({'start': 'go run .', 'health': '/health'}) is False
+    assert _needs_python_runtime({'start': 'python3 app.py', 'health': '/health'}) is True
+    assert _needs_python_runtime({'start': 'node src/server.js', 'test': 'pytest tests', 'health': '/health'}) is True
+
+    import benchlib.probes.api as apimod
+    proj = tmp_path / 'run' / 'output' / 'proj'
+    proj.mkdir(parents=True)
+    (proj / 'bench.json').write_text('{"start": "python3 app.py", "health": "/health"}', encoding='utf-8')
+    (proj / 'app.py').write_text('', encoding='utf-8')
+    metrics = Metrics()
+    ctx = RunContext(run_dir=tmp_path / 'run', meta={}, rubric={'deliverable_dir': 'proj'}, cfg={'external': {'api_python': 'py'}}, metrics=metrics)
+    monkeypatch.setattr(apimod, '_api_runtime_env', lambda *a, **k: (_ for _ in ()).throw(EvaluatorEnvError('ProxyError: PyPI unreachable')))
+    apimod.api_probe(ctx, {})
+    assert not any(k.startswith('api.') for k in metrics.values)
+    assert metrics.is_na('api.started')
+    assert any('ProxyError' in n for n in metrics.notes)
+
+
+def test_p24_reset_supports_bodyless_and_json_servers_and_fails_404():
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    import threading
+    tasks_common = Path(__file__).resolve().parents[2] / 'tasks' / '_common' / 'hidden'
+    if str(tasks_common) not in sys.path:
+        sys.path.insert(0, str(tasks_common))
+    import bt
+
+    mode = {'kind': 'reject_body'}
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_POST(self):
+            n = int(self.headers.get('Content-Length') or 0)
+            body = self.rfile.read(n) if n else b''
+            if mode['kind'] == 'reject_body':
+                self.send_response(400 if body else 204)
+            elif mode['kind'] == 'require_json':
+                self.send_response(200 if body == b'{}' else 400)
+            else:
+                self.send_response(404)
+            self.end_headers()
+
+    srv = ThreadingHTTPServer(('127.0.0.1', 0), H)
+    port = srv.server_address[1]
+    th = threading.Thread(target=srv.serve_forever, daemon=True)
+    th.start()
+    base = f'http://127.0.0.1:{port}'
+    try:
+        mode['kind'] = 'reject_body'
+        bt.reset(base=base)
+        assert _post_reset(base) is True
+
+        mode['kind'] = 'require_json'
+        bt.reset(base=base)
+        assert _post_reset(base) is True
+
+        mode['kind'] = 'missing'
+        with pytest.raises(AssertionError):
+            bt.reset(base=base)
+        assert _post_reset(base) is False
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_p25_resolve_health_target_accepts_loopback_port_template_and_rejects_invalid(tmp_path):
+    base = 'http://127.0.0.1:43210'
+    assert _resolve_health_target(base, '/health') == ('url', 'http://127.0.0.1:43210/health', None)
+    assert _resolve_health_target(base, 'http://127.0.0.1:$PORT/health') == ('url', 'http://127.0.0.1:43210/health', None)
+    assert _resolve_health_target(base, 'http://localhost:${PORT}/api/health?ok=1') == ('url', 'http://127.0.0.1:43210/api/health?ok=1', None)
+    assert _resolve_health_target(base, 'http://127.0.0.1:%PORT%/health') == ('url', 'http://127.0.0.1:43210/health', None)
+
+    for bad in (
+        'http://example.com/health',
+        'http://127.0.0.1:8080/health',
+        'https://127.0.0.1:$PORT/health',
+        'http://127.0.0.1:$PORT/health extra',
+    ):
+        kind, _, reason = _resolve_health_target(base, bad)
+        assert kind == 'invalid' and reason
+
+    # 集成校验：非本机/错端口 health URL 立即标 health_format_error + started=False
+    proj = tmp_path / 'run' / 'output' / 'proj'
+    proj.mkdir(parents=True)
+    (proj / 'bench.json').write_text('{"start": "node srv.js", "health": "http://example.com/health"}', encoding='utf-8')
+    metrics = Metrics()
+    ctx = RunContext(run_dir=tmp_path / 'run', meta={}, rubric={'deliverable_dir': 'proj'}, cfg={}, metrics=metrics)
+    api_probe(ctx, {})
+    assert metrics.values.get('api.health_format_error') is True
+    assert metrics.values.get('api.started') is False
+

@@ -77,7 +77,7 @@ def cmd_grade(a):
         targets = [t for t in targets if load_json(t / "meta.json")["task"] == a.task]
     for rd in targets:
         if a.skip_graded and (rd / "metrics.json").exists():
-            sc = runs.rescore(rd)
+            sc = runs.rescore(rd, persist=True, mode="recompute")
         else:
             sc = runs.grade_run(rd, fast=a.fast, only=a.only.split(",") if a.only else None)
         meta = load_json(rd / "meta.json")
@@ -147,7 +147,9 @@ def cmd_ingest_usage(a):
 
 
 def cmd_aggregate(a):
-    agg = aggregate.collect(Path(a.data), a.view)
+    agg = aggregate.collect(Path(a.data), a.view,
+                            recompute=getattr(a, "recompute", False),
+                            persist=getattr(a, "persist", False))
     for b in agg["board"]:
         extra = ""
         if a.view == "simple":
@@ -356,6 +358,9 @@ def main():
     p = sub.add_parser("aggregate")
     p.add_argument("--view", choices=["history", "simple", "full"], default="history",
                    help="history=v1.0 冻结口径；simple=v2 取最高；full=v2 测满 3 次 + 稳定性")
+    # 默认读已落盘的 score.json：改评分器不应该让旧榜单跟着变
+    p.add_argument("--recompute", action="store_true", help="按当前评分器重算（默认读已有 score.json）")
+    p.add_argument("--persist", action="store_true", help="配合 --recompute：把重算结果写回 score.json（会归档旧分）")
     p.set_defaults(fn=cmd_aggregate)
     p = sub.add_parser("mark-incident")
     p.add_argument("run")

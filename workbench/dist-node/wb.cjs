@@ -191,7 +191,7 @@ Skills    wb skills sync   \u628A skills/ \u955C\u50CF\u5230 .agents/skills/\uFF
           wb run discard <ref|run_id> [--reason \u2026] | wb run restore <ref|run:run_id> | wb trash
           wb trash purge <id>\u2026 --yes | wb trash purge --all --yes   \u6C38\u4E45\u5220\u9664\uFF08\u4EC5\u56DE\u6536\u7AD9\u5185\u6761\u76EE\uFF0C\u65E0\u6CD5\u6062\u590D\uFF09
 \u8BC4\u5206      wb grade [run_id\u2026|--all] [--task T05] [--fast] [--skip-graded] | wb review [--task T05] | wb ingest <pairwise|scores> <\u6587\u4EF6> | wb ingest <exploration|sample|calibration>
-          wb pending [--method agent|human] [--task T05] | wb score <run_id> <item_id> <0-3> --note "\u8BC1\u636E" [--by agent]
+          wb pending [--method agent|human] [--task T05] | wb score <run_id> <item_id> <0-3|0-10|clear> --note "\u8BC1\u636E" [--by agent|human] [--scale human-10]
           wb show <run_id> | wb sync
 \u7ED3\u679C      wb board | wb compare <\u5173\u952E\u8BCD> <\u5173\u952E\u8BCD>\u2026 | wb report <\u4F9B\u5E94\u5546>/<\u6A21\u578B> | wb export [--formats csv,md,xlsx,png,html]
 \u9884\u89C8      wb preview <\u6587\u4EF6|\u76EE\u5F55|ref|URL> [--show] [--no-inject] | wb sessions | wb close <session>
@@ -342,6 +342,54 @@ Python ${s.python || "\u672A\u627E\u5230"}`);
       await maybeWait(await post("/api/jobs", { kind: "review", task: sub || str("task") }));
       return;
     }
+    case "regrade": {
+      if (!sub) die("\u7528\u6CD5\uFF1Awb regrade <run_id> [--mode recompute|probe|agent]");
+      const mode = str("mode") || "recompute";
+      if (!["recompute", "probe", "agent"].includes(mode)) die("--mode \u53EA\u80FD\u662F recompute / probe / agent");
+      const r = await post(`/api/runs/${encodeURIComponent(sub)}/regrade`, { mode });
+      if (mode === "agent") {
+        const n = (r.reset || []).length;
+        return out(r, () => {
+          console.log(`\u2714 \u5DF2\u6E05\u6389 ${n} \u4E2A Agent \u9879\u5206\u6570\uFF08\u4EBA\u5DE5\u5206\u4FDD\u7559 ${(r.kept || []).length} \u9879\uFF09`);
+          console.log(`  \u8BC4\u5206\u5386\u53F2\uFF1Awb score-history ${sub}`);
+          console.log(`
+\u628A\u4E0B\u9762\u7684\u63D0\u793A\u8BCD\u4EA4\u7ED9\u8BC4\u5206 Agent\uFF1A
+`);
+          console.log(r.prompt);
+        });
+      }
+      await maybeWait(r.job);
+      return;
+    }
+    case "score-history": {
+      if (!sub) die("\u7528\u6CD5\uFF1Awb score-history <run_id>");
+      const r = await get(`/api/runs/${encodeURIComponent(sub)}/score-history`);
+      return out(r, () => {
+        const c = r.current || {};
+        console.log(`\u5F53\u524D\uFF1A\u603B\u5206 ${fmt(c.total, 2)}  \u8BC4\u5206\u5668 ${c.scorer_version || "\u2014"}  ${c.capped ? `\u5DF2\u5C01\u9876\uFF08\u539F\u503C ${fmt(c.raw_total, 2)}\uFF09` : "\u672A\u5C01\u9876"}  \u4E8E ${c.computed_at || "\u2014"}`);
+        const a = r.archives || [];
+        if (!a.length) return console.log("\u8FD8\u6CA1\u6709\u5386\u53F2\u7248\u672C\uFF08\u7B2C\u4E00\u6B21\u91CD\u8BC4\u65F6\u4F1A\u5F52\u6863\u5F53\u524D\u5206\u6570\uFF09");
+        table([
+          ["\u5F52\u6863\u6587\u4EF6", "\u65F6\u95F4", "\u6A21\u5F0F", "\u603B\u5206", "\u8BC4\u5206\u5668", "\u5F85\u8BC4"],
+          ...a.map((e) => [
+            e.file,
+            String(e.at || "").slice(0, 19),
+            e.mode || "\u2014",
+            fmt(e.total, 2),
+            e.scorer_version || "\u2014",
+            e.pending ?? "\u2014"
+          ])
+        ]);
+        console.log(`
+\u56DE\u6EDA\uFF1Awb score-restore ${sub} <\u5F52\u6863\u6587\u4EF6>`);
+      });
+    }
+    case "score-restore": {
+      const [runId, file] = [sub, rest[0]];
+      if (!runId || !file) die("\u7528\u6CD5\uFF1Awb score-restore <run_id> <\u5F52\u6863\u6587\u4EF6>   \uFF08\u6587\u4EF6\u89C1 wb score-history\uFF09");
+      const r = await post(`/api/runs/${encodeURIComponent(runId)}/score-restore`, { file });
+      return out(r, () => console.log(`\u2714 \u5DF2\u56DE\u6EDA\u5230 ${file}\uFF1A\u603B\u5206 ${fmt(r.score?.total, 2)}`));
+    }
     case "ingest": {
       const file = rest[0] || str("file");
       if (["exploration", "sample", "calibration"].includes(sub || "")) {
@@ -388,16 +436,25 @@ Python ${s.python || "\u672A\u627E\u5230"}`);
     \u4EA7\u51FA ${r.open}
     \u951A\u70B9 ${(r.anchors || []).map((a, i) => `${i}=${a}`).join(" | ")}`);
         console.log(`
-\u5171 ${rows.length} \u9879\u3002\u6253\u5206\uFF1Awb score <run_id> <item_id> <0-3> --note "\u6587\u4EF6:\u884C\u53F7 / \u73B0\u8C61" --by agent`);
+\u5171 ${rows.length} \u9879\u3002\u6253\u5206\uFF1Awb score <run_id> <item_id> <0-3> --note "\u6587\u4EF6:\u884C\u53F7 / \u73B0\u8C61" --by agent\uFF08\u4EBA\u5DE5 0\u201310 \u6863\u52A0 --by human --scale human-10\uFF09`);
       });
     }
     case "score": {
       const [itemId, score] = rest;
-      if (!sub || !itemId || score == null) die('\u7528\u6CD5\uFF1Awb score <run_id> <item_id> <0-3|clear> --note "\u8BC1\u636E" [--by agent|human]');
+      if (!sub || !itemId || score == null) die('\u7528\u6CD5\uFF1Awb score <run_id> <item_id> <0-3|0-10|clear> --note "\u8BC1\u636E" [--by agent|human] [--scale human-10]');
       const by = str("by") || "agent";
+      const scale = str("scale") || "";
+      if (scale && scale !== "human-10") die("\u4E0D\u652F\u6301\u7684 --scale\uFF1A\u4EC5\u5141\u8BB8 human-10");
+      if (scale === "human-10" && by !== "human") die("--scale human-10 \u5FC5\u987B\u914D\u5408 --by human \u4F7F\u7528");
+      if (score !== "clear") {
+        const n = Number(score);
+        if (!Number.isFinite(n)) die(`\u5206\u6570\u65E0\u6CD5\u89E3\u6790\uFF1A${score}`);
+        if (scale === "human-10" && (!Number.isInteger(n) || n < 0 || n > 10)) die("\u4EBA\u5DE5 0\u201310 \u6863\u53EA\u63A5\u53D7 0 \u5230 10 \u7684\u6574\u6570");
+        if (!scale && (n < 0 || n > 3)) die("0\u20133 \u6863\u53EA\u63A5\u53D7 0 \u5230 3 \u7684\u6570\u503C\uFF1B\u4EBA\u5DE5 0\u201310 \u6863\u8BF7\u52A0 --by human --scale human-10");
+      }
       if (by === "agent" && !str("note") && score !== "clear") die('agent \u8BC4\u5206\u5FC5\u987B\u9644\u8BC1\u636E\uFF1A--note "\u6587\u4EF6:\u884C\u53F7 \u6216 \u53EF\u590D\u73B0\u7684\u73B0\u8C61"\uFF08bench-grader \u89C4\u5219 2\uFF09');
-      const r = await post(`/api/runs/${encodeURIComponent(sub)}/manual`, { item: itemId, score: score === "clear" ? "" : Number(score), note: str("note") || "", by });
-      return out(r, () => console.log(`\u2714 ${sub} ${itemId} = ${score}\uFF08by ${by}\uFF09\u2192 \u8FD0\u884C\u603B\u5206 ${fmt(r.score?.total, 2)}\uFF0C\u5269\u4F59\u5F85\u8BC4 ${r.score?.pending?.length ?? "?"}`));
+      const r = await post(`/api/runs/${encodeURIComponent(sub)}/manual`, { item: itemId, score: score === "clear" ? "" : Number(score), note: str("note") || "", by, ...scale ? { scale } : {} });
+      return out(r, () => console.log(`\u2714 ${sub} ${itemId} = ${score}\uFF08by ${by}${scale ? ` \xB7 ${scale}` : ""}\uFF09\u2192 \u8FD0\u884C\u603B\u5206 ${fmt(r.score?.total, 2)}\uFF0C\u5269\u4F59\u5F85\u8BC4 ${r.score?.pending?.length ?? "?"}`));
     }
     case "show": {
       if (!sub) die("\u7528\u6CD5\uFF1Awb show <run_id>");

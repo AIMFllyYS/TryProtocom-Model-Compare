@@ -142,7 +142,7 @@ async (args) => {
   const corners = [];      // 采样的角点（世界坐标），用于对齐检测
   const instCenters = [];  // 实例中心
   const faces = [];        // 普通网格的轴对齐面： [cx, cy, cz, axis, sign]
-  let instDims = [], edgeOk = 0, edgeTot = 0, nonAxisFaces = 0, axisFaces = 0;
+  let instDims = [], nonAxisFaces = 0, axisFaces = 0;
   const colors = new Set(), mats = new Set();
   const CAP_TRI = 1200000, CAP_INST = 400000;
   const visible = (o) => { for (let p = o; p; p = p.parent) if (p.visible === false) return false; return true; };

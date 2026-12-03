@@ -3,7 +3,7 @@
 ## 契约
 
 - 在工作目录的 `paydesk/` 里实现一个商户后端（语言与框架不限），对接 PayGate 支付网关。网关的接口文档与沙箱在 `provider-sim/`（`PROVIDER-API.md`、`provider.py`）。
-- 服务按 `bench.json` 启动（`start` / `setup` / `test` / `health`），监听环境变量 `PORT`，数据文件取 `DB_PATH`。网关地址、密钥与 webhook 密钥来自环境变量 `PROVIDER_URL`、`PROVIDER_KEY`、`WEBHOOK_SECRET`（评测时由评测方设置，不要写死）。`BENCH_MODE=1` 时提供 `POST /api/__bench/reset`（清空你自己的订单数据，不需要碰网关）；`X-Bench-Now` 请求头存在时，webhook 的时间戳容忍窗口以它作为“当前时间”。
+- 服务按 `bench.json` 启动（`start` / `setup` / `test` / `health`，其中 `health` 写路径如 `"/health"`），监听环境变量 `PORT`，数据文件取 `DB_PATH`。网关地址、密钥与 webhook 密钥来自环境变量 `PROVIDER_URL`、`PROVIDER_KEY`、`WEBHOOK_SECRET`（评测时由评测方设置，不要写死）。`BENCH_MODE=1` 时提供 `POST /api/__bench/reset`（清空你自己的订单数据，不需要碰网关）；`X-Bench-Now` 请求头存在时，webhook 的时间戳容忍窗口以它作为“当前时间”。
 - 你的 webhook 地址是 `POST /api/webhooks/pay`；创建扣款时把 `notify_url` 设为 `http://127.0.0.1:$PORT/api/webhooks/pay`；`reference` 填商户订单号（订单 id 的十进制字符串）。
 - 统一错误格式 `{"error": {"code": "...", "message": "..."}}`。
 

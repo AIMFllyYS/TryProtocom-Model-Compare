@@ -10,6 +10,8 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -19,21 +21,73 @@ from ..common import RunContext, env_with, free_port, load_json, run_cmd
 SOURCE_EXT = {".py", ".js", ".ts", ".mjs", ".cjs", ".go", ".md", ".rs", ".java", ".lock", ".toml", ".yaml", ".yml"}
 EVALUATOR_PYTHON_PACKAGES = {'pytest': '8.4.2', 'requests': '2.32.5', 'tzdata': '2025.2'}
 
+_FAIL_LINE_RE = re.compile(r"^\s*(?:FAIL|FAILED|ERROR|not ok|✗|✘|\[FAIL\])\b", re.I | re.M)
+_PASS_CASE_LINE_RE = re.compile(
+    r"^\s*(?:ok\s+\d+\b|(?:\[PASS\]|PASS|✓|✔|✅)\s+(?!(?:all|summary|done|total|tests?\s+passed)\b)\S|\S+.*?\s+\.\.\.\s+ok\s*$)",
+    re.M,
+)
+_PY_CMD_RE = re.compile(r"\b(?:python3?|py|pip3?|pytest|uvicorn|gunicorn|flask|fastapi|hypercorn|poetry|pipenv)\b|\.py\b", re.I)
+_NON_PY_START_RE = re.compile(r"^\s*(?:node|npm|npx|tsx|ts-node|deno|bun|go|cargo|java|dotnet|ruby|php)\b", re.I)
 
-def _own_tests_passed(output: str) -> int:
+
+class EvaluatorEnvError(RuntimeError):
+    """Raised when evaluator-side runtime setup (venv / pip / network) fails."""
+
+
+def _own_tests_passed(output: str, ok: bool | None = None) -> int:
     tap = re.search(r"^\s*# pass (\d+)\s*$", output, re.M)
-    if tap:return int(tap.group(1))
+    if tap:
+        return int(tap.group(1))
+    node_tap = re.search(r"^\s*[ℹi]\s*pass\s+(\d+)\s*$", output, re.M)
+    if node_tap:
+        return int(node_tap.group(1))
     jest = re.search(r"^\s*Tests:\s*(?:\d+ failed,\s*)?(\d+) passed", output, re.M)
-    if jest:return int(jest.group(1))
-    passed = sum(int(x) for x in re.findall(r"(\d+) passed", output))
-    if passed:
-        return passed
+    if jest:
+        return int(jest.group(1))
+    go_pass = len(re.findall(r"^\s*---\s+PASS:\s+\S+", output, re.M))
+    if go_pass:
+        return go_pass
+    ratio_passed = re.findall(
+        r"(?<![:/\d])(\d+)[ \t]*/[ \t]*\d+[ \t]+(?:[A-Za-z_-]+[ \t]+){0,3}(?:(?:tests?|checks?|assertions?|cases?|suites?|groups?|scenarios?|specs?)[ \t]+)?passed\b",
+        output,
+        re.I,
+    )
+    if ratio_passed:
+        return sum(int(x) for x in ratio_passed)
+    passed_matches = re.findall(r"(?<![:/\d])(\d+)[ \t]+passed\b", output, re.I)
+    if passed_matches:
+        return sum(int(x) for x in passed_matches)
     # unittest writes a Ran/OK summary rather than pytest's "N passed".
     ran = re.search(r"\bRan (\d+) tests? in [^\n]+", output)
-    summary = re.search(r"^OK(?: \(([^\n]+)\))?\s*$", output, re.M)
-    if ran and summary:
-        excluded = sum(int(n) for n in re.findall(r"(?:skipped|expected failures)=(\d+)", summary.group(1) or ""))
-        return max(0, int(ran.group(1)) - excluded)
+    if ran:
+        summary = re.search(r"^OK(?: \(([^\n]+)\))?\s*$", output, re.M)
+        if summary:
+            excluded = sum(int(n) for n in re.findall(r"(?:skipped|expected failures)=(\d+)", summary.group(1) or ""))
+            return max(0, int(ran.group(1)) - excluded)
+        return 0
+    for pat in (
+        r"\bALL[ \t]+PASS(?:ED)?\b[^\n\d]{0,20}(\d+)[ \t]+(?:[A-Za-z_-]+[ \t]+){0,2}(?:tests?|checks?|assertions?|cases?|suites?|groups?|scenarios?)\b",
+        r"(?:^|[\s,(，；、])(?:passed|PASS)[ \t]*[:=][ \t]*(\d+)\b",
+        r"(?<![:/\d])(\d+)[ \t]+(?:[A-Za-z_-]+[ \t]+){0,2}(?:tests?|checks?|assertions?|cases?|suites?|groups?|scenarios?)[ \t]+passed\b",
+        r"(?<![:/\d])(\d+)[ \t]+(?:[A-Za-z_-]+[ \t]+){0,2}(?:tests?|checks?|assertions?|cases?),[ \t]*0[ \t]+fail(?:ed|ures?)\b",
+        r"(?:^|[\s,(，；])(?:done|summary|result|ok)[ \t]*[:,]?[ \t]*(\d+)[ \t]+(?:ok|passed|checks?)\b",
+        r"(?<![未不])通过[ \t]*[:：]?[ \t]*(\d+)(?:[ \t]*/[ \t]*\d+)?",
+        r"(?<![:/\d])(\d+)(?:[ \t]*/[ \t]*\d+)?[ \t]*(?:项|个|条)?[ \t]*(?:测试|用例|检查)?[ \t]*(?<![未不])通过",
+    ):
+        hits = re.findall(pat, output, re.I | re.M)
+        if hits:
+            val = sum(int(x) for x in hits)
+            if val > 0:
+                return val
+    dot_lines = re.findall(r"^\s*([.sFxXE]+)\s+\[\s*\d+%\s*\]\s*$", output, re.M)
+    if dot_lines:
+        dots = sum(line.count(".") for line in dot_lines)
+        if dots > 0:
+            return dots
+    if ok is not False and not _FAIL_LINE_RE.search(output):
+        case_hits = _PASS_CASE_LINE_RE.findall(output)
+        if len(case_hits) >= 2:
+            return len(case_hits)
     return 0
 
 
@@ -82,11 +136,73 @@ class Server:
             self.fh.close()
 
 
-def _wait_health(base: str, path: str, timeout=60) -> float | None:
+def _resolve_health_target(base: str, raw: str | None, env: dict | None = None) -> tuple[str, str, str | None]:
+    """解析 bench.json 的 `health` 字段，返回 ('url'|'cmd'|'invalid', target, error_reason)。
+
+    合法写法：
+      1) 相对路径            → "/health"、"health"
+      2) 指向本机分配端口的 URL 模板 → "http://127.0.0.1:$PORT/health" / "${PORT}" / "%PORT%"（localhost 同理）
+      3) 健康检查命令         → python -c "..." / curl ... / tools/health.py
+    外部域名或硬编码错误端口的 URL 判定为 'invalid'，由调用方记录格式错误并判未启动，避免盲等 60s。
+    """
+    text = (raw or "").strip()
+    if not text:
+        return "url", base + "/health", None
+    if re.match(r"^https?://", text, re.I):
+        if re.search(r"\s", text):
+            return "invalid", text, f"health URL 包含空白字符: {text}"
+        bp = urllib.parse.urlparse(base)
+        port_str = str(bp.port or (env or {}).get("PORT") or "")
+        expanded = text
+        if port_str:
+            expanded = re.sub(r"\$\{PORT\}|\$PORT|%PORT%", port_str, expanded)
+        if re.search(r"\$\{?PORT\}?|%PORT%", expanded):
+            return "invalid", text, f"health URL 端口占位符未展开: {text}"
+        try:
+            p = urllib.parse.urlparse(expanded)
+            parsed_port = p.port
+        except ValueError:
+            return "invalid", text, f"health URL 无法解析: {text}"
+        host = (p.hostname or "").lower()
+        if p.scheme.lower() != "http" or host not in ("127.0.0.1", "localhost") or parsed_port != bp.port:
+            return "invalid", text, f"health URL 非本机分配端口 ({text})"
+        path = p.path or "/health"
+        if not path.startswith("/"):
+            path = "/" + path
+        url = base + path + (f"?{p.query}" if p.query else "")
+        return "url", url, None
+    is_cmd = not text.startswith("/") and (
+        " " in text or text.endswith((".py", ".sh", ".cmd", ".bat"))
+    )
+    if is_cmd:
+        return "cmd", text, None
+    if not text.startswith("/"):
+        text = "/" + text
+    return "url", base + text, None
+
+
+def _wait_health(base: str, path: str, timeout=60, cwd=None, env=None) -> float | None:
+    """等被测服务起来（支持相对路径、本机 $PORT URL 模板和命令式健康检查）。"""
+    kind, target, _ = _resolve_health_target(base, path, env)
+    if kind == "invalid":
+        return None
     t0 = time.time()
+    if kind == "cmd":
+        cmd = _resolve_python3_cmd(target, env or {})
+        flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+        while time.time() - t0 < timeout:
+            try:
+                cp = subprocess.run(cmd, cwd=str(cwd) if cwd else None, shell=True,
+                                    env=env, capture_output=True, timeout=30, creationflags=flags)
+                if cp.returncode == 0:
+                    return time.time() - t0
+            except Exception:  # noqa: BLE001
+                pass
+            time.sleep(0.3)
+        return None
     while time.time() - t0 < timeout:
         try:
-            with urllib.request.urlopen(base + path, timeout=2) as r:
+            with urllib.request.urlopen(target, timeout=2) as r:
                 if r.status < 500:
                     return time.time() - t0
         except Exception:  # noqa: BLE001
@@ -115,12 +231,12 @@ def _ensure_python3_alias(exe: Path) -> None:
     the G1 gate zeroes an otherwise complete run. The alias is a copy so it
     behaves exactly like the interpreter beside it.
     """
-    alias=exe.parent/('python3.exe' if os.name=='nt' else 'python3')
+    alias = exe.parent / ("python3.exe" if os.name == "nt" else "python3")
     if alias.exists():
         return
     try:
-        if os.name=='nt':
-            shutil.copy2(exe,alias)
+        if os.name == "nt":
+            shutil.copy2(exe, alias)
         else:
             alias.symlink_to(exe.name)
     except OSError:
@@ -136,52 +252,106 @@ def _python3_resolves_to(env: dict, expected: Path) -> bool:
     beside the interpreter, so file-level equality would always fail. What
     matters is that resolution does not fall through to the Store alias.
     """
-    found=shutil.which('python3',path=env.get('PATH'))
+    found = shutil.which("python3", path=env.get("PATH"))
     if not found:
         return False
     try:
-        return Path(found).resolve().parent==expected.resolve().parent
+        return Path(found).resolve().parent == expected.resolve().parent
     except OSError:
         return False
 
 
-def _api_runtime_env(ctx: RunContext) -> dict:
+def _is_usable_python3(path_str: str | None) -> bool:
+    if not path_str:
+        return False
+    if os.name == "nt" and "windowsapps" in path_str.lower():
+        return False
+    try:
+        return Path(path_str).stat().st_size > 0
+    except OSError:
+        return False
+
+
+def _resolve_python3_cmd(cmd: str, env: dict) -> str:
+    """On Windows, rewrite a leading `python3` token when PATH cannot resolve a real `python3`."""
+    if os.name != "nt" or not cmd:
+        return cmd
+    m = re.match(r"^(\s*)python3(?=\s|$)(.*)$", cmd, re.S)
+    if not m:
+        return cmd
+    if _is_usable_python3(shutil.which("python3", path=env.get("PATH"))):
+        return cmd
+    py = shutil.which("python", path=env.get("PATH"))
+    if not _is_usable_python3(py):
+        py = sys.executable
+    return f'{m.group(1)}"{py}"{m.group(2)}'
+
+
+def _needs_python_runtime(bj: dict) -> bool:
+    """Skip creating an isolated Python 3.11 venv for pure Node/Go/etc. services (P-22)."""
+    cmds = " ".join(str(bj.get(k) or "") for k in ("start", "setup", "test", "health"))
+    if _PY_CMD_RE.search(cmds):
+        return True
+    start = str(bj.get("start") or "")
+    if _NON_PY_START_RE.search(start):
+        return False
+    return True
+
+
+def _api_runtime_env(ctx: RunContext, *, need_python: bool = True) -> dict:
     """Use target-compatible runtimes and isolate Python dependencies per run."""
-    env=env_with()
-    external=ctx.cfg.get('external') or {}
-    py=external.get('api_python');node=external.get('api_node');prefix=[]
+    env = env_with()
+    external = ctx.cfg.get("external") or {}
+    py = external.get("api_python") if need_python else None
+    node = external.get("api_node")
+    prefix = []
+    exe = None
     if py:
-        runtime=(ctx.work_dir/'api-python311').resolve()
-        if runtime != ctx.run_dir.resolve()/'_grading/api-python311':
-            raise RuntimeError('API runtime directory resolves outside its intended scratch location')
-        exe=runtime/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
-        ready=runtime/'evaluator-ready.json'
+        runtime = (ctx.work_dir / "api-python311").resolve()
+        if runtime != ctx.run_dir.resolve() / "_grading/api-python311":
+            raise RuntimeError("API runtime directory resolves outside its intended scratch location")
+        exe = runtime / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        ready = runtime / "evaluator-ready.json"
+        setup_log = ctx.work_dir / "api-runtime-setup.log"
         if not exe.exists():
-            code,out,_=run_cmd([str(py),'-m','venv',str(runtime)],timeout=120)
-            (ctx.work_dir/'api-runtime-setup.log').write_text(out,encoding='utf-8')
-            if code:raise RuntimeError('Could not create isolated target Python environment')
+            code, out, _ = run_cmd([str(py), "-m", "venv", str(runtime)], timeout=120)
+            setup_log.write_text(out, encoding="utf-8")
+            if code:
+                raise EvaluatorEnvError("Could not create isolated target Python environment")
         # Windows has no system IANA database. Supply the same timezone data
         # available to zoneinfo on Linux, without changing the model artifact.
-        if load_json(ready,{}) != EVALUATOR_PYTHON_PACKAGES:
-            packages=[f'{name}=={version}' for name,version in EVALUATOR_PYTHON_PACKAGES.items()]
-            code,out,_=run_cmd([str(exe),'-m','pip','install',*packages],timeout=300)
-            with (ctx.work_dir/'api-runtime-setup.log').open('a',encoding='utf-8') as log:log.write(out)
-            if code:raise RuntimeError('Could not install evaluator test tools in target Python environment')
-            ready.write_text(json.dumps(EVALUATOR_PYTHON_PACKAGES),encoding='utf-8')
-        env['VIRTUAL_ENV']=str(runtime);prefix.append(str(exe.parent))
-        _,version,_=run_cmd([str(exe),'--version'],timeout=15)
-        ctx.metrics.set('api.runtime_python',version.strip())
+        if load_json(ready, {}) != EVALUATOR_PYTHON_PACKAGES:
+            packages = [f"{name}=={version}" for name, version in EVALUATOR_PYTHON_PACKAGES.items()]
+            wheelhouse = external.get("wheelhouse")
+            code, out = 1, ""
+            if wheelhouse and Path(wheelhouse).is_dir():
+                code, out, _ = run_cmd([str(exe), "-m", "pip", "install", "--no-index", "--find-links", str(wheelhouse), *packages], timeout=180)
+                with setup_log.open("a", encoding="utf-8") as log:
+                    log.write(out)
+            if code:
+                code, out, _ = run_cmd([str(exe), "-m", "pip", "install", "--prefer-binary", *packages], timeout=300)
+                with setup_log.open("a", encoding="utf-8") as log:
+                    log.write(out)
+            if code:
+                tail = next((ln.strip() for ln in reversed(out.splitlines()) if ln.strip()), "pip install failed")
+                raise EvaluatorEnvError(f"评测 Python 运行时依赖安装失败（网络/代理异常）: {tail[:160]}")
+            ready.write_text(json.dumps(EVALUATOR_PYTHON_PACKAGES), encoding="utf-8")
+        env["VIRTUAL_ENV"] = str(runtime)
+        prefix.append(str(exe.parent))
+        _, version, _ = run_cmd([str(exe), "--version"], timeout=15)
+        ctx.metrics.set("api.runtime_python", version.strip())
     if node:
         prefix.append(str(Path(node).parent))
-        _,version,_=run_cmd([str(node),'--version'],timeout=15)
-        ctx.metrics.set('api.runtime_node',version.strip())
-    if prefix:env['PATH']=os.pathsep.join(prefix+[env.get('PATH','')])
-    if py:
+        _, version, _ = run_cmd([str(node), "--version"], timeout=15)
+        ctx.metrics.set("api.runtime_node", version.strip())
+    if prefix:
+        env["PATH"] = os.pathsep.join(prefix + [env.get("PATH", "")])
+    if py and exe is not None:
         # The seed's `python3` must resolve to the evaluator interpreter, not the
         # Windows Store alias. Record the outcome so an environment defect is
         # visible in metrics.json instead of silently zeroing the run.
         _ensure_python3_alias(exe)
-        ctx.metrics.set('api.python3_ok',_python3_resolves_to(env,exe))
+        ctx.metrics.set("api.python3_ok", _python3_resolves_to(env, exe))
     return env
 
 
@@ -189,21 +359,27 @@ def _interpreter_env_failure(cmd: str, log: Path) -> str | None:
     """Return a reason when the service failed to start because the interpreter
     named in `bench.json` could not be resolved on this host.
 
-    A missing/aliased interpreter is an evaluator-environment defect, not a
-    model defect: the model's artifact was never executed. Treating it as a
-    scored failure would zero an otherwise complete run and misattribute it to
-    the model, so the caller marks the api metrics N/A instead.
+    Must NOT treat Python's own `can't open file ... [Errno 2] No such file or directory`
+    (a real model path/packaging bug) as a missing host interpreter (P-16).
     """
-    if not re.search(r'\bpython3\b', cmd):
+    if not re.search(r"\bpython3\b", cmd):
         return None
     try:
-        text = log.read_text(encoding='utf-8', errors='replace')
+        text = log.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return None
-    if 'Python was not found' in text:
-        return 'host `python3` is the Microsoft Store App Execution Alias, not an interpreter'
-    if re.search(r"'python3' is not recognized|python3: command not found|No such file or directory", text):
-        return 'host has no resolvable `python3` executable'
+    if "Python was not found" in text:
+        return "host `python3` is the Microsoft Store App Execution Alias, not an interpreter"
+    if re.search(
+        r"'python3' is not recognized"
+        r"|python3(?:\.exe)?:\s*command not found"
+        r"|(?:/usr/bin/)?env:\s*['\"]?python3['\"]?:\s*No such file or directory"
+        r"|(?:/usr/bin/|/bin/)\S*sh:\s*(?:\d+:\s*)?python3:\s*(?:not found|No such file or directory)"
+        r"|The system cannot find the file specified.*python3",
+        text,
+        re.I,
+    ):
+        return "host has no resolvable `python3` executable"
     return None
 
 
@@ -314,9 +490,9 @@ def _chaos(ctx: RunContext, m, spec_test: str, tdir: Path, bj: dict, wd: Path, e
         (ctx.work_dir / "chaos.log").write_text(out1, encoding="utf-8")
         return srv
     time.sleep(1)
-    srv = Server(bj["start"], wd, env, ctx.work_dir / "server.log")
+    srv = Server(_resolve_python3_cmd(bj["start"], env), wd, env, ctx.work_dir / "server.log")
     srv.start()
-    up = _wait_health(base, bj.get("health", "/health"), timeout=60) is not None
+    up = _wait_health(base, bj.get("health", "/health"), timeout=60, cwd=wd, env=env) is not None
     m.set("api.chaos_restart_ok", up)
     c2, out2, _ = run_cmd([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", name], cwd=tdir, timeout=180,
                           env=env_with(BASE_URL=base, PERSIST_PHASE="verify", PERSIST_STATE=st, **extra))
@@ -361,7 +537,8 @@ def apply_mutant(source: str, mutant: dict) -> str | None:
     return source.replace(find, repl, int(mutant.get("count", 1)))
 
 
-def _own_test_mutation(ctx: RunContext, m, spec: dict, bj: dict, wd: Path, extra: dict) -> None:
+def _own_test_mutation(ctx: RunContext, m, spec: dict, bj: dict, wd: Path, extra: dict,
+                       runtime_env: dict | None = None) -> None:
     """Mutation check of the model's OWN tests: they must pass on the correct reference service, and fail on each
     mutated (subtly wrong) copy of it. Needs the tests to honor BASE_URL (stated in the task contract)."""
     mutants = (load_json(ctx.task_dir / spec["mutants"]) or [])[: int(spec.get("limit", 12))]
@@ -384,7 +561,10 @@ def _own_test_mutation(ctx: RunContext, m, spec: dict, bj: dict, wd: Path, extra
         try:
             if _wait_health(base, spec.get("health", "/health"), timeout=30) is None:
                 return None
-            code, _, _ = run_cmd(bj["test"], cwd=wd, timeout=timeout, shell=True, env=env_with(BASE_URL=base, **{**extra, "SERVER_DB_PATH": str(d / "m.db"), "DB_PATH": str(d / "m.db")}))
+            test_env = dict(runtime_env) if runtime_env is not None else env_with()
+            test_env.update({k: str(v) for k, v in extra.items()})
+            test_env.update({"BASE_URL": base, "SERVER_DB_PATH": str(d / "m.db"), "DB_PATH": str(d / "m.db")})
+            code, _, _ = run_cmd(_resolve_python3_cmd(bj["test"], test_env), cwd=wd, timeout=timeout, shell=True, env=test_env)
             return code == 0
         finally:
             s.stop()
@@ -417,32 +597,41 @@ def _own_test_mutation(ctx: RunContext, m, spec: dict, bj: dict, wd: Path, extra
 def api_probe(ctx: RunContext, opts: dict) -> None:
     m = ctx.metrics
     # A failed re-run must not display a previous run's test/persistence results.
-    for bucket in (m.values,m.na):
-        for key in list(bucket):
-            if key.startswith('api.'):
-                del bucket[key]
+    m.clear_prefixes(("api.",))
     root = ctx.project_root()
     bj = load_json(root / "bench.json")
     m.set("api.bench_json", bool(bj and bj.get("start")))
     if not bj or not bj.get("start"):
         return
     wd = (ctx.work_dir / "api_project").resolve()
-    if wd != ctx.run_dir.resolve()/'_grading/api_project':
-        raise RuntimeError('API scratch directory resolves outside its intended location')
+    if wd != ctx.run_dir.resolve() / "_grading/api_project":
+        raise RuntimeError("API scratch directory resolves outside its intended location")
     if wd.exists():
         shutil.rmtree(wd)
     shutil.copytree(root, wd, ignore=shutil.ignore_patterns("node_modules", ".git", "__pycache__", "*.db", "*.sqlite", "*.sqlite3", ".venv", "venv"))
     log = ctx.work_dir / "server.log"
     log.write_text("", encoding="utf-8")
-    runtime_env=_api_runtime_env(ctx)
+    try:
+        runtime_env = _api_runtime_env(ctx, need_python=_needs_python_runtime(bj))
+    except EvaluatorEnvError as exc:
+        m.clear_prefixes(("api.",))
+        m.mark_na("api.*", str(exc))
+        m.notes.append(f"api probe skipped (env): {exc}")
+        return
     if bj.get("setup"):
-        code, out, _ = run_cmd(bj["setup"], cwd=wd, timeout=900, shell=True,env=runtime_env)
+        code, out, _ = run_cmd(_resolve_python3_cmd(bj["setup"], runtime_env), cwd=wd, timeout=900, shell=True, env=runtime_env)
         (ctx.work_dir / "setup.log").write_text(out, encoding="utf-8")
         m.set("api.setup_ok", code == 0)
     port = free_port()
     db_path = wd / "bench-data.db"
-    env = dict(runtime_env,PORT=str(port),BENCH_MODE='1',DB_PATH=str(db_path),NODE_ENV='production')
+    env = dict(runtime_env, PORT=str(port), BENCH_MODE="1", DB_PATH=str(db_path), NODE_ENV="production")
     base = f"http://127.0.0.1:{port}"
+    h_kind, _, h_err = _resolve_health_target(base, bj.get("health", "/health"), env)
+    if h_kind == "invalid":
+        m.set("api.health_format_error", True)
+        m.set("api.started", False)
+        m.notes.append(f"bench.json health 格式非法: {h_err}")
+        return
     # 评测方的测试可以读取服务的数据文件（例如检查密码是否被明文 / 弱哈希保存）；被测服务本身并不会收到这个变量
     extra: dict = {"SERVER_DB_PATH": str(db_path)}
     side = None
@@ -454,9 +643,10 @@ def api_probe(ctx: RunContext, opts: dict) -> None:
         extra[sc.get("env", "PROVIDER_URL")] = side_base
         extra.update({k: str(v) for k, v in (sc.get("extra_env") or {}).items()})
         env.update(extra)
-    srv = Server(bj["start"], wd, env, log)
+    start_cmd = _resolve_python3_cmd(bj["start"], env)
+    srv = Server(start_cmd, wd, env, log)
     srv.start()
-    up = _wait_health(base, bj.get("health", "/health"))
+    up = _wait_health(base, bj.get("health", "/health"), cwd=wd, env=env)
     m.set("api.started", up is not None)
     if up is None:
         if side:
@@ -467,11 +657,9 @@ def api_probe(ctx: RunContext, opts: dict) -> None:
             # Do not let an unusable evaluator host zero the run. The model's
             # artifact never executed, so every api-derived metric — including
             # the G1 gate — is unmeasurable and must be N/A rather than 0.
-            for key in list(m.values):
-                if key.startswith('api.'):
-                    del m.values[key]
-            m.mark_na('api.*', reason)
-            m.notes.append(f'api probe skipped: {reason}')
+            m.clear_prefixes(("api.",))
+            m.mark_na("api.*", reason)
+            m.notes.append(f"api probe skipped: {reason}")
         return
     m.set("api.startup_s", round(up, 2))
 
@@ -491,6 +679,9 @@ def api_probe(ctx: RunContext, opts: dict) -> None:
     code, out, secs = run_cmd([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--timeout=60" if _has_timeout_plugin() else "-q",
                                f"--junitxml={xml}", *main_tests], cwd=tdir, timeout=opts.get("tests_timeout", 900), env=env_with(BASE_URL=base, **extra))
     (ctx.work_dir / "hidden_tests.log").write_text(out, encoding="utf-8")
+    if "测试支持接口 /api/__bench/reset 不可用" in out:
+        m.set("api.reset_fixture_error", True)
+        m.notes.append("hidden tests 失败于测试支持接口 /api/__bench/reset 不可用（请区分契约/夹具问题与业务接口失败）")
     res = _junit(xml)
     m.set("api.tests_total", len(res))
     m.set("api.tests_passed", sum(res.values()))
@@ -544,12 +735,13 @@ def api_probe(ctx: RunContext, opts: dict) -> None:
         _differential(ctx, m, diff_spec, tdir, base, extra)
 
     if bj.get("test") and opts.get("own_tests", True):
-        code, out, secs = run_cmd(bj["test"], cwd=wd, timeout=900, shell=True, env=dict(env,BASE_URL=base))
+        test_env = dict(env, BASE_URL=base)
+        code, out, secs = run_cmd(_resolve_python3_cmd(bj["test"], test_env), cwd=wd, timeout=900, shell=True, env=test_env)
         (ctx.work_dir / "own_tests.log").write_text(out, encoding="utf-8")
         m.set("api.own_tests_ok", code == 0)
-        m.set("api.own_tests_passed", _own_tests_passed(out))
+        m.set("api.own_tests_passed", _own_tests_passed(out, ok=(code == 0)))
         if opts.get("own_test_mutation"):
-            _own_test_mutation(ctx, m, opts["own_test_mutation"], bj, wd, extra)
+            _own_test_mutation(ctx, m, opts["own_test_mutation"], bj, wd, extra, runtime_env=runtime_env)
 
     if opts.get("persist_test"):
         st = ctx.work_dir / "persist_state.json"
@@ -558,9 +750,9 @@ def api_probe(ctx: RunContext, opts: dict) -> None:
                             env=env_with(BASE_URL=base, PERSIST_PHASE="prepare", PERSIST_STATE=st, **extra))
         srv.stop()
         time.sleep(1)
-        srv = Server(bj["start"], wd, env, log)
+        srv = Server(start_cmd, wd, env, log)
         srv.start()
-        ok_up = _wait_health(base, bj.get("health", "/health")) is not None
+        ok_up = _wait_health(base, bj.get("health", "/health"), cwd=wd, env=env) is not None
         c2, o2, _ = run_cmd([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", pname], cwd=tdir, timeout=120,
                             env=env_with(BASE_URL=base, PERSIST_PHASE="verify", PERSIST_STATE=st, **extra))
         m.set("api.persist_ok", c1 == 0 and ok_up and c2 == 0)
@@ -594,12 +786,20 @@ def _has_timeout_plugin() -> bool:
 
 
 def _post_reset(base: str) -> bool:
-    try:
-        req = urllib.request.Request(base + "/api/__bench/reset", data=b"{}", method="POST", headers={"Content-Type": "application/json"})
-        urllib.request.urlopen(req, timeout=120).read()
-        return True
-    except Exception:  # noqa: BLE001
-        return False
+    for payload, headers in ((b"", {}), (b"{}", {"Content-Type": "application/json"})):
+        try:
+            req = urllib.request.Request(base + "/api/__bench/reset", data=payload, method="POST", headers=headers)
+            with urllib.request.urlopen(req, timeout=120) as r:
+                r.read()
+                if r.status in (200, 204):
+                    return True
+        except urllib.error.HTTPError as exc:
+            if exc.code in (400, 415) and payload == b"":
+                continue
+            return False
+        except Exception:  # noqa: BLE001
+            return False
+    return False
 
 
 def _load(base: str, perf: dict):

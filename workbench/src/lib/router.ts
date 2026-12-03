@@ -1,8 +1,8 @@
 // 基于 hash 的极简路由：#/<view>/<a>/<b>?k=v。可深链、可被 CLI（wb ui …）遥控。
 import { useEffect, useRef, useState } from 'react';
 
-export type View = 'overview' | 'models' | 'tasks' | 'runs' | 'stage' | 'board' | 'compare' | 'exports' | 'docs' | 'settings';
-export const VIEWS: View[] = ['overview', 'models', 'tasks', 'runs', 'stage', 'board', 'compare', 'exports', 'docs', 'settings'];
+export type View = 'overview' | 'models' | 'tasks' | 'runs' | 'usage' | 'stage' | 'board' | 'compare' | 'exports' | 'docs' | 'settings';
+export const VIEWS: View[] = ['overview', 'models', 'tasks', 'runs', 'usage', 'stage', 'board', 'compare', 'exports', 'docs', 'settings'];
 /** 旧视图名（v1 / CLI 文档）→ 新视图 */
 const ALIAS: Record<string, View> = { spec: 'tasks', review: 'runs', jobs: 'settings', system: 'settings', method: 'docs', methodology: 'docs', leaderboard: 'board' };
 export const normView = (v: string): View => (VIEWS.includes(v as View) ? (v as View) : ALIAS[v] || 'overview');

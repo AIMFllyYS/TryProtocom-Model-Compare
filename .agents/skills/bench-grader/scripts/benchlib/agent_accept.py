@@ -51,7 +51,7 @@ def ingest_exploration(data: Path, src: Path | None = None) -> dict:
             shutil.copy(md, rd / "explore.md")
         done.append(rid)
     for rid in done:
-        rescore(data / "runs" / rid)
+        rescore(data / "runs" / rid, persist=True, mode="ingest")
     return {"imported": done, "skipped": skipped}
 
 

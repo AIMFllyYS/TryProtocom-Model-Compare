@@ -211,6 +211,13 @@ class Metrics:
     def mark_na(self, key_or_prefix: str, reason: str) -> None:
         self.na[key_or_prefix] = reason
 
+    def clear_prefixes(self, prefixes: tuple[str, ...]) -> None:
+        """Clear probe-owned keys from both values and na before a (re-)probe."""
+        for bucket in (self.values, self.na):
+            for key in list(bucket):
+                if any(key == p or key.startswith(p) for p in prefixes):
+                    del bucket[key]
+
     def is_na(self, key: str) -> str | None:
         for k, reason in self.na.items():
             if key == k or key.startswith(k.rstrip("*")) and k.endswith("*"):
@@ -222,7 +229,14 @@ class Metrics:
 
     @classmethod
     def from_dict(cls, d: dict) -> "Metrics":
-        return cls(d.get("values", {}), d.get("na", {}), d.get("artifacts", {}), d.get("notes", []))
+        if not isinstance(d, dict):
+            return cls()
+        return cls(
+            dict(d.get("values") or {}),
+            dict(d.get("na") or {}),
+            dict(d.get("artifacts") or {}),
+            list(d.get("notes") or []),
+        )
 
 
 @dataclass

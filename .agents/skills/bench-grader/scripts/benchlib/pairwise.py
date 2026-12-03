@@ -110,5 +110,5 @@ def ingest(data: Path, path: Path, by: str = "pairwise") -> dict:
             dump_json(rd / "manual_scores.json", ms)
             written += 1
     for m in metas.values():
-        rescore(Path(m["_dir"]))
+        rescore(Path(m["_dir"]), persist=True, mode="ingest")
     return {"written": written, "skipped": skipped, "groups": report}

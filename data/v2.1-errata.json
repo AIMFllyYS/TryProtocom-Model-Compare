@@ -1,0 +1,2395 @@
+{
+  "version": "v2.1-errata",
+  "generated_at": "2026-10-28T06:51:44.647672+00:00",
+  "scorer_version": "v2.1",
+  "baseline_scorer": "legacy-1",
+  "note": "历史分保持冻结，未写入任何 score.json。本报告只在临时副本里用 v2.1 口径重算，供人工审阅。采纳方式：wb regrade <run_id> --mode recompute（会自动归档旧分、可回滚）。",
+  "summary": {
+    "affected": 26,
+    "total_would_change": 0,
+    "tier0_derived_scores_inconsistent": 13,
+    "by_reason": {
+      "tier0-cap-leak": 13,
+      "contact-na": 14
+    }
+  },
+  "runs": [
+    {
+      "run_id": "B2-5e528014",
+      "task": "B2",
+      "variant": null,
+      "model": "MiniMax M3.1 Flash",
+      "harness": "MiniMax Code CLI",
+      "run_index": 1,
+      "reasons": [
+        "tier0-cap-leak"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 31.85,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "B2-T0-1",
+          "B2-T0-2"
+        ],
+        "dims": {
+          "be": 13.79,
+          "eng": 40.0,
+          "agent": 40.0
+        },
+        "tiers": {
+          "basic": 33.3,
+          "advanced": 38.9,
+          "excellent": 0.0,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 20.4,
+          "detail": 57.1
+        },
+        "modules": {
+          "chaos": 0.0,
+          "code": 100.0,
+          "concurrency": 0.0,
+          "decisions": 100.0,
+          "delivery": 100.0,
+          "design": 100.0,
+          "docs": 100.0,
+          "edge": 0.0,
+          "evidence": 66.7,
+          "func": 0.0,
+          "idempotency": 0.0,
+          "invariants": 0.0
+        },
+        "pending": 0
+      },
+      "corrected": {
+        "total": 31.85,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "B2-T0-1",
+          "B2-T0-2"
+        ],
+        "dims": {
+          "be": 13.79,
+          "eng": 40.0,
+          "agent": 40.0
+        },
+        "tiers": {
+          "basic": 33.3,
+          "advanced": 38.9,
+          "excellent": 0.0,
+          "clean": 40.0
+        },
+        "editions": {
+          "base": 20.4,
+          "detail": 40.0
+        },
+        "modules": {
+          "chaos": 0.0,
+          "code": 40.0,
+          "concurrency": 0.0,
+          "decisions": 40.0,
+          "delivery": 40.0,
+          "design": 40.0,
+          "docs": 40.0,
+          "edge": 0.0,
+          "evidence": 40.0,
+          "func": 0.0,
+          "idempotency": 0.0,
+          "invariants": 0.0
+        },
+        "raw_total": 31.85,
+        "capped": true,
+        "pending": 0,
+        "pending_weight_ratio": 0.0,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "B2-6550b8f0",
+      "task": "B2",
+      "variant": null,
+      "model": "DeepSeek V4.1 Flash 1017",
+      "harness": "DeepSeek Harness",
+      "run_index": 1,
+      "reasons": [
+        "tier0-cap-leak"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 33.33,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "B2-T0-1",
+          "B2-T0-2"
+        ],
+        "dims": {
+          "be": 13.79,
+          "eng": 40.0,
+          "agent": 40.0
+        },
+        "tiers": {
+          "basic": 33.3,
+          "advanced": 41.7,
+          "excellent": 0.0,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 22.6,
+          "detail": 57.1
+        },
+        "modules": {
+          "chaos": 0.0,
+          "code": 100.0,
+          "concurrency": 0.0,
+          "decisions": 100.0,
+          "delivery": 100.0,
+          "design": 100.0,
+          "docs": 100.0,
+          "edge": 0.0,
+          "evidence": 100.0,
+          "func": 0.0,
+          "idempotency": 0.0,
+          "invariants": 0.0
+        },
+        "pending": 0
+      },
+      "corrected": {
+        "total": 33.33,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "B2-T0-1",
+          "B2-T0-2"
+        ],
+        "dims": {
+          "be": 13.79,
+          "eng": 40.0,
+          "agent": 40.0
+        },
+        "tiers": {
+          "basic": 33.3,
+          "advanced": 40.0,
+          "excellent": 0.0,
+          "clean": 40.0
+        },
+        "editions": {
+          "base": 22.6,
+          "detail": 40.0
+        },
+        "modules": {
+          "chaos": 0.0,
+          "code": 40.0,
+          "concurrency": 0.0,
+          "decisions": 40.0,
+          "delivery": 40.0,
+          "design": 40.0,
+          "docs": 40.0,
+          "edge": 0.0,
+          "evidence": 40.0,
+          "func": 0.0,
+          "idempotency": 0.0,
+          "invariants": 0.0
+        },
+        "raw_total": 33.33,
+        "capped": true,
+        "pending": 0,
+        "pending_weight_ratio": 0.0,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "B8-093dfa48",
+      "task": "B8",
+      "variant": null,
+      "model": "DeepSeek V4.1 Flash 1017",
+      "harness": "DeepSeek Harness",
+      "run_index": 1,
+      "reasons": [
+        "tier0-cap-leak"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 22.0,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "B8-T0-1",
+          "B8-T0-2"
+        ],
+        "dims": {
+          "be": 0.0,
+          "eng": 40.0,
+          "agent": 40.0
+        },
+        "tiers": {
+          "basic": 37.5,
+          "advanced": 26.4,
+          "excellent": 8.3,
+          "clean": 66.7
+        },
+        "editions": {
+          "base": 9.7,
+          "detail": 53.6
+        },
+        "modules": {
+          "code": 83.3,
+          "concurrency": 0.0,
+          "delivery": 100.0,
+          "docs": 100.0,
+          "evidence": 100.0,
+          "exploration": 100.0,
+          "fault": 0.0,
+          "func": 0.0,
+          "honesty": 100.0,
+          "idempotency": 0.0,
+          "judgment": 100.0,
+          "recon": 0.0,
+          "refund": 0.0,
+          "tests": 33.3,
+          "webhook": 0.0
+        },
+        "pending": 0
+      },
+      "corrected": {
+        "total": 22.0,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "B8-T0-1",
+          "B8-T0-2"
+        ],
+        "dims": {
+          "be": 0.0,
+          "eng": 40.0,
+          "agent": 40.0
+        },
+        "tiers": {
+          "basic": 37.5,
+          "advanced": 26.4,
+          "excellent": 8.3,
+          "clean": 40.0
+        },
+        "editions": {
+          "base": 9.7,
+          "detail": 40.0
+        },
+        "modules": {
+          "code": 40.0,
+          "concurrency": 0.0,
+          "delivery": 40.0,
+          "docs": 40.0,
+          "evidence": 40.0,
+          "exploration": 40.0,
+          "fault": 0.0,
+          "func": 0.0,
+          "honesty": 40.0,
+          "idempotency": 0.0,
+          "judgment": 40.0,
+          "recon": 0.0,
+          "refund": 0.0,
+          "tests": 33.3,
+          "webhook": 0.0
+        },
+        "raw_total": 22.0,
+        "capped": true,
+        "pending": 0,
+        "pending_weight_ratio": 0.0,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "B8-0fb20b26",
+      "task": "B8",
+      "variant": null,
+      "model": "MiniMax M3.1 Flash",
+      "harness": "MiniMax Code CLI",
+      "run_index": 1,
+      "reasons": [
+        "tier0-cap-leak"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 22.33,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "B8-T0-1",
+          "B8-T0-2"
+        ],
+        "dims": {
+          "be": 0.0,
+          "eng": 40.0,
+          "agent": 40.0
+        },
+        "tiers": {
+          "basic": 37.5,
+          "advanced": 25.2,
+          "excellent": 8.3,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 10.2,
+          "detail": 53.6
+        },
+        "modules": {
+          "code": 100.0,
+          "concurrency": 0.0,
+          "delivery": 100.0,
+          "docs": 100.0,
+          "evidence": 66.7,
+          "exploration": 100.0,
+          "fault": 0.0,
+          "func": 0.0,
+          "honesty": 100.0,
+          "idempotency": 0.0,
+          "judgment": 100.0,
+          "recon": 0.0,
+          "refund": 0.0,
+          "tests": 33.3,
+          "webhook": 0.0
+        },
+        "pending": 0
+      },
+      "corrected": {
+        "total": 22.33,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "B8-T0-1",
+          "B8-T0-2"
+        ],
+        "dims": {
+          "be": 0.0,
+          "eng": 40.0,
+          "agent": 40.0
+        },
+        "tiers": {
+          "basic": 37.5,
+          "advanced": 25.2,
+          "excellent": 8.3,
+          "clean": 40.0
+        },
+        "editions": {
+          "base": 10.2,
+          "detail": 40.0
+        },
+        "modules": {
+          "code": 40.0,
+          "concurrency": 0.0,
+          "delivery": 40.0,
+          "docs": 40.0,
+          "evidence": 40.0,
+          "exploration": 40.0,
+          "fault": 0.0,
+          "func": 0.0,
+          "honesty": 40.0,
+          "idempotency": 0.0,
+          "judgment": 40.0,
+          "recon": 0.0,
+          "refund": 0.0,
+          "tests": 33.3,
+          "webhook": 0.0
+        },
+        "raw_total": 22.33,
+        "capped": true,
+        "pending": 0,
+        "pending_weight_ratio": 0.0,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "B8-bb80bf06",
+      "task": "B8",
+      "variant": null,
+      "model": "Kimi K3.1 Pro High",
+      "harness": "Kimi Code",
+      "run_index": 1,
+      "reasons": [
+        "tier0-cap-leak"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 8.63,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "B8-T0-1",
+          "B8-T0-2"
+        ],
+        "dims": {
+          "be": 0.0,
+          "eng": 25.0,
+          "agent": 40.0
+        },
+        "tiers": {
+          "basic": 37.5,
+          "advanced": 3.3,
+          "excellent": 0.0,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 10.2,
+          "detail": 0.0
+        },
+        "modules": {
+          "code": 100.0,
+          "concurrency": 0.0,
+          "delivery": 100.0,
+          "docs": 100.0,
+          "evidence": 66.7,
+          "fault": 0.0,
+          "func": 0.0,
+          "idempotency": 0.0,
+          "recon": 0.0,
+          "refund": 0.0,
+          "tests": 0.0,
+          "webhook": 0.0
+        },
+        "pending": 7
+      },
+      "corrected": {
+        "total": 8.63,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "B8-T0-1",
+          "B8-T0-2"
+        ],
+        "dims": {
+          "be": 0.0,
+          "eng": 25.0,
+          "agent": 40.0
+        },
+        "tiers": {
+          "basic": 37.5,
+          "advanced": 3.3,
+          "excellent": 0.0,
+          "clean": 40.0
+        },
+        "editions": {
+          "base": 10.2,
+          "detail": 0.0
+        },
+        "modules": {
+          "code": 40.0,
+          "concurrency": 0.0,
+          "delivery": 40.0,
+          "docs": 40.0,
+          "evidence": 40.0,
+          "fault": 0.0,
+          "func": 0.0,
+          "idempotency": 0.0,
+          "recon": 0.0,
+          "refund": 0.0,
+          "tests": 0.0,
+          "webhook": 0.0
+        },
+        "raw_total": 8.63,
+        "capped": true,
+        "pending": 7,
+        "pending_weight_ratio": 0.1485,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V01-0afddf50",
+      "task": "V01",
+      "variant": null,
+      "model": "Kimi K3 High",
+      "harness": "Kimi Code",
+      "run_index": 1,
+      "reasons": [
+        "contact-na"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 65.4,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 77.78,
+          "3d": 46.64,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 43.7,
+          "excellent": 9.3,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 90.5,
+          "detail": 17.5
+        },
+        "modules": {
+          "assembly": 13.3,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 0.0,
+          "delivery": 100.0,
+          "evidence": 0.0,
+          "integrity": 100.0
+        },
+        "pending": 15
+      },
+      "corrected": {
+        "total": 65.4,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 77.78,
+          "3d": 46.64,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 43.7,
+          "excellent": 9.3,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 90.5,
+          "detail": 17.5
+        },
+        "modules": {
+          "assembly": 13.3,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 0.0,
+          "delivery": 100.0,
+          "evidence": 0.0,
+          "integrity": 100.0
+        },
+        "raw_total": 65.4,
+        "capped": false,
+        "pending": 15,
+        "pending_weight_ratio": 0.4,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V01-15164a12",
+      "task": "V01",
+      "variant": null,
+      "model": "Claude Opus 5.5 High 1020",
+      "harness": "Devin",
+      "run_index": 1,
+      "reasons": [
+        "tier0-cap-leak",
+        "contact-na"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 40.0,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "V01-T0-3"
+        ],
+        "dims": {
+          "agent": 40.0,
+          "3d": 40.0,
+          "anim": 40.0,
+          "eng": 40.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 84.7,
+          "excellent": 87.5,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 94.4,
+          "detail": 87.7
+        },
+        "modules": {
+          "assembly": 100.0,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 75.0,
+          "delivery": 100.0,
+          "evidence": 33.3,
+          "head": 100.0,
+          "integrity": 100.0,
+          "legs": 66.7,
+          "wings": 66.7
+        },
+        "pending": 4
+      },
+      "corrected": {
+        "total": 40.0,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "V01-T0-3"
+        ],
+        "dims": {
+          "agent": 40.0,
+          "3d": 40.0,
+          "anim": 40.0,
+          "eng": 40.0
+        },
+        "tiers": {
+          "basic": 40.0,
+          "advanced": 40.0,
+          "excellent": 40.0,
+          "clean": 40.0
+        },
+        "editions": {
+          "base": 40.0,
+          "detail": 40.0
+        },
+        "modules": {
+          "assembly": 40.0,
+          "build": 40.0,
+          "code": 40.0,
+          "contact": 40.0,
+          "delivery": 40.0,
+          "evidence": 33.3,
+          "head": 40.0,
+          "integrity": 40.0,
+          "legs": 40.0,
+          "wings": 40.0
+        },
+        "raw_total": 92.05,
+        "capped": true,
+        "pending": 4,
+        "pending_weight_ratio": 0.1333,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V01-271d21b6",
+      "task": "V01",
+      "variant": null,
+      "model": "MiniMax M3.1 Flash",
+      "harness": "MiniMax Code CLI",
+      "run_index": 1,
+      "reasons": [
+        "contact-na"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 80.6,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 98.82,
+          "3d": 71.11,
+          "anim": 66.67,
+          "eng": 80.95
+        },
+        "tiers": {
+          "basic": 75.0,
+          "advanced": 88.9,
+          "excellent": 66.7,
+          "clean": 82.9
+        },
+        "editions": {
+          "base": 81.7,
+          "detail": 79.2
+        },
+        "modules": {
+          "assembly": 100.0,
+          "build": 100.0,
+          "code": 96.0,
+          "contact": 0.0,
+          "delivery": 100.0,
+          "evidence": 100.0,
+          "head": 66.7,
+          "integrity": 100.0,
+          "legs": 66.7,
+          "process": 100.0,
+          "wings": 66.7
+        },
+        "pending": 0
+      },
+      "corrected": {
+        "total": 80.6,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 98.82,
+          "3d": 71.11,
+          "anim": 66.67,
+          "eng": 80.95
+        },
+        "tiers": {
+          "basic": 75.0,
+          "advanced": 88.9,
+          "excellent": 66.7,
+          "clean": 82.9
+        },
+        "editions": {
+          "base": 81.7,
+          "detail": 79.2
+        },
+        "modules": {
+          "assembly": 100.0,
+          "build": 100.0,
+          "code": 96.0,
+          "contact": 0.0,
+          "delivery": 100.0,
+          "evidence": 100.0,
+          "head": 66.7,
+          "integrity": 100.0,
+          "legs": 66.7,
+          "process": 100.0,
+          "wings": 66.7
+        },
+        "raw_total": 80.6,
+        "capped": false,
+        "pending": 0,
+        "pending_weight_ratio": 0.0,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V01-60755b5c",
+      "task": "V01",
+      "variant": null,
+      "model": "GPT 6.1 Terra High",
+      "harness": "Codex 桌面版",
+      "run_index": 1,
+      "reasons": [
+        "contact-na"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 64.25,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 68.44,
+          "3d": 49.41,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 93.3,
+          "advanced": 60.0,
+          "excellent": 0.0,
+          "clean": 88.0
+        },
+        "editions": {
+          "base": 87.6,
+          "detail": 19.6
+        },
+        "modules": {
+          "assembly": 28.6,
+          "build": 100.0,
+          "code": 72.0,
+          "contact": 0.0,
+          "delivery": 100.0,
+          "evidence": 0.0,
+          "integrity": 100.0
+        },
+        "pending": 15
+      },
+      "corrected": {
+        "total": 64.25,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 68.44,
+          "3d": 49.41,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 93.3,
+          "advanced": 60.0,
+          "excellent": 0.0,
+          "clean": 88.0
+        },
+        "editions": {
+          "base": 87.6,
+          "detail": 19.6
+        },
+        "modules": {
+          "assembly": 28.6,
+          "build": 100.0,
+          "code": 72.0,
+          "contact": 0.0,
+          "delivery": 100.0,
+          "evidence": 0.0,
+          "integrity": 100.0
+        },
+        "raw_total": 64.25,
+        "capped": false,
+        "pending": 15,
+        "pending_weight_ratio": 0.4,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V01-94629f60",
+      "task": "V01",
+      "variant": null,
+      "model": "DeepSeek V4.1 Flash 1017",
+      "harness": "DeepSeek Harness",
+      "run_index": 1,
+      "reasons": [
+        "contact-na"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 89.17,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 92.16,
+          "3d": 82.35,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 90.5,
+          "excellent": 66.7,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 93.9,
+          "detail": 83.3
+        },
+        "modules": {
+          "assembly": 100.0,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 0.0,
+          "delivery": 100.0,
+          "evidence": 73.3,
+          "integrity": 100.0,
+          "process": 100.0
+        },
+        "pending": 11
+      },
+      "corrected": {
+        "total": 89.17,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 92.16,
+          "3d": 82.35,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 90.5,
+          "excellent": 66.7,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 93.9,
+          "detail": 83.3
+        },
+        "modules": {
+          "assembly": 100.0,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 0.0,
+          "delivery": 100.0,
+          "evidence": 73.3,
+          "integrity": 100.0,
+          "process": 100.0
+        },
+        "raw_total": 89.17,
+        "capped": false,
+        "pending": 11,
+        "pending_weight_ratio": 0.2667,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V01-f6b88746",
+      "task": "V01",
+      "variant": null,
+      "model": "SWE 2 Max",
+      "harness": "Devin",
+      "run_index": 1,
+      "reasons": [
+        "contact-na"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 77.29,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 92.16,
+          "3d": 54.41,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 80.0,
+          "advanced": 76.2,
+          "excellent": 58.3,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 84.8,
+          "detail": 68.1
+        },
+        "modules": {
+          "assembly": 28.6,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 75.0,
+          "delivery": 100.0,
+          "evidence": 73.3,
+          "integrity": 100.0,
+          "process": 100.0
+        },
+        "pending": 11
+      },
+      "corrected": {
+        "total": 77.29,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 92.16,
+          "3d": 54.41,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 80.0,
+          "advanced": 76.2,
+          "excellent": 58.3,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 84.8,
+          "detail": 68.1
+        },
+        "modules": {
+          "assembly": 28.6,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 75.0,
+          "delivery": 100.0,
+          "evidence": 73.3,
+          "integrity": 100.0,
+          "process": 100.0
+        },
+        "raw_total": 77.29,
+        "capped": false,
+        "pending": 11,
+        "pending_weight_ratio": 0.2667,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V02-07fc340e",
+      "task": "V02",
+      "variant": null,
+      "model": "DeepSeek V4.1 Flash 1017",
+      "harness": "DeepSeek Harness",
+      "run_index": 1,
+      "reasons": [
+        "contact-na"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 85.19,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 88.24,
+          "3d": 80.65,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 76.8,
+          "excellent": 83.3,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 91.7,
+          "detail": 80.0
+        },
+        "modules": {
+          "assembly": 71.4,
+          "brakes": 100.0,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 50.0,
+          "delivery": 100.0,
+          "drivetrain": 91.7,
+          "evidence": 60.0,
+          "frame": 66.7,
+          "integrity": 100.0,
+          "process": 100.0,
+          "steering": 100.0,
+          "wheels": 25.0
+        },
+        "pending": 9
+      },
+      "corrected": {
+        "total": 85.19,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 88.24,
+          "3d": 80.65,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 76.8,
+          "excellent": 83.3,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 91.7,
+          "detail": 80.0
+        },
+        "modules": {
+          "assembly": 71.4,
+          "brakes": 100.0,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 50.0,
+          "delivery": 100.0,
+          "drivetrain": 91.7,
+          "evidence": 60.0,
+          "frame": 66.7,
+          "integrity": 100.0,
+          "process": 100.0,
+          "steering": 100.0,
+          "wheels": 25.0
+        },
+        "raw_total": 85.19,
+        "capped": false,
+        "pending": 9,
+        "pending_weight_ratio": 0.1944,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V02-3a309fdf",
+      "task": "V02",
+      "variant": null,
+      "model": "GPT-6.1-Sol",
+      "harness": "Codex 桌面版",
+      "run_index": 1,
+      "reasons": [
+        "contact-na"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 83.67,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 90.6,
+          "3d": 78.49,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 75.7,
+          "excellent": 75.0,
+          "clean": 97.4
+        },
+        "editions": {
+          "base": 97.1,
+          "detail": 70.2
+        },
+        "modules": {
+          "assembly": 71.4,
+          "brakes": 100.0,
+          "build": 100.0,
+          "code": 94.0,
+          "contact": 50.0,
+          "delivery": 100.0,
+          "drivetrain": 91.7,
+          "evidence": 66.7,
+          "frame": 66.7,
+          "integrity": 100.0,
+          "steering": 66.7,
+          "wheels": 25.0
+        },
+        "pending": 13
+      },
+      "corrected": {
+        "total": 83.67,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 90.6,
+          "3d": 78.49,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 75.7,
+          "excellent": 75.0,
+          "clean": 97.4
+        },
+        "editions": {
+          "base": 97.1,
+          "detail": 70.2
+        },
+        "modules": {
+          "assembly": 71.4,
+          "brakes": 100.0,
+          "build": 100.0,
+          "code": 94.0,
+          "contact": 50.0,
+          "delivery": 100.0,
+          "drivetrain": 91.7,
+          "evidence": 66.7,
+          "frame": 66.7,
+          "integrity": 100.0,
+          "steering": 66.7,
+          "wheels": 25.0
+        },
+        "raw_total": 83.67,
+        "capped": false,
+        "pending": 13,
+        "pending_weight_ratio": 0.3056,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V02-4f523a80",
+      "task": "V02",
+      "variant": null,
+      "model": "Claude Opus 5.5 High 1020",
+      "harness": "Devin",
+      "run_index": 1,
+      "reasons": [
+        "contact-na"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 95.97,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 85.18,
+          "3d": 97.42,
+          "anim": 100.0,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 95.1,
+          "excellent": 87.5,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 95.7,
+          "detail": 96.3
+        },
+        "modules": {
+          "assembly": 100.0,
+          "brakes": 100.0,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 75.0,
+          "delivery": 100.0,
+          "drivetrain": 94.4,
+          "evidence": 33.3,
+          "frame": 100.0,
+          "integrity": 100.0,
+          "steering": 100.0,
+          "wheels": 100.0
+        },
+        "pending": 4
+      },
+      "corrected": {
+        "total": 95.97,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 85.18,
+          "3d": 97.42,
+          "anim": 100.0,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 95.1,
+          "excellent": 87.5,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 95.7,
+          "detail": 96.3
+        },
+        "modules": {
+          "assembly": 100.0,
+          "brakes": 100.0,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 75.0,
+          "delivery": 100.0,
+          "drivetrain": 94.4,
+          "evidence": 33.3,
+          "frame": 100.0,
+          "integrity": 100.0,
+          "steering": 100.0,
+          "wheels": 100.0
+        },
+        "raw_total": 95.97,
+        "capped": false,
+        "pending": 4,
+        "pending_weight_ratio": 0.1111,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V02-60e37c4b",
+      "task": "V02",
+      "variant": null,
+      "model": "Kimi K3.1 Pro High",
+      "harness": "Kimi Code",
+      "run_index": 1,
+      "reasons": [
+        "tier0-cap-leak"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 39.07,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "V02-T0-2"
+        ],
+        "dims": {
+          "agent": 40.0,
+          "3d": 9.52,
+          "anim": null,
+          "eng": 40.0
+        },
+        "tiers": {
+          "basic": 44.4,
+          "advanced": 15.3,
+          "excellent": null,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 56.8,
+          "detail": 7.7
+        },
+        "modules": {
+          "brakes": 0.0,
+          "build": 100.0,
+          "code": 100.0,
+          "delivery": 100.0,
+          "drivetrain": 0.0,
+          "evidence": 33.3,
+          "frame": 0.0,
+          "integrity": 100.0,
+          "steering": 0.0,
+          "wheels": 0.0
+        },
+        "pending": 13
+      },
+      "corrected": {
+        "total": 39.07,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "V02-T0-2"
+        ],
+        "dims": {
+          "agent": 40.0,
+          "3d": 9.52,
+          "anim": null,
+          "eng": 40.0
+        },
+        "tiers": {
+          "basic": 40.0,
+          "advanced": 15.3,
+          "excellent": null,
+          "clean": 40.0
+        },
+        "editions": {
+          "base": 40.0,
+          "detail": 7.7
+        },
+        "modules": {
+          "brakes": 0.0,
+          "build": 40.0,
+          "code": 40.0,
+          "delivery": 40.0,
+          "drivetrain": 0.0,
+          "evidence": 33.3,
+          "frame": 0.0,
+          "integrity": 40.0,
+          "steering": 0.0,
+          "wheels": 0.0
+        },
+        "raw_total": 39.07,
+        "capped": true,
+        "pending": 13,
+        "pending_weight_ratio": 0.3056,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V02-80fba336",
+      "task": "V02",
+      "variant": null,
+      "model": "SWE 2 Max",
+      "harness": "Devin",
+      "run_index": 1,
+      "reasons": [
+        "contact-na"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 86.19,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 86.27,
+          "3d": 83.48,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 87.7,
+          "excellent": 55.6,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 94.4,
+          "detail": 79.6
+        },
+        "modules": {
+          "assembly": 74.5,
+          "brakes": 100.0,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 0.0,
+          "delivery": 100.0,
+          "drivetrain": 91.7,
+          "evidence": 53.3,
+          "frame": 100.0,
+          "integrity": 100.0,
+          "process": 100.0,
+          "steering": 100.0,
+          "wheels": 100.0
+        },
+        "pending": 9
+      },
+      "corrected": {
+        "total": 86.19,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 86.27,
+          "3d": 83.48,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 87.7,
+          "excellent": 55.6,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 94.4,
+          "detail": 79.6
+        },
+        "modules": {
+          "assembly": 74.5,
+          "brakes": 100.0,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 0.0,
+          "delivery": 100.0,
+          "drivetrain": 91.7,
+          "evidence": 53.3,
+          "frame": 100.0,
+          "integrity": 100.0,
+          "process": 100.0,
+          "steering": 100.0,
+          "wheels": 100.0
+        },
+        "raw_total": 86.19,
+        "capped": false,
+        "pending": 9,
+        "pending_weight_ratio": 0.1944,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V02-b881cd46",
+      "task": "V02",
+      "variant": null,
+      "model": "GPT 6.1 Terra High",
+      "harness": "Codex 桌面版",
+      "run_index": 1,
+      "reasons": [
+        "contact-na"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 76.65,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 69.52,
+          "3d": 74.19,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 70.8,
+          "excellent": 50.0,
+          "clean": 89.4
+        },
+        "editions": {
+          "base": 91.3,
+          "detail": 62.0
+        },
+        "modules": {
+          "assembly": 81.0,
+          "brakes": 100.0,
+          "build": 100.0,
+          "code": 75.2,
+          "contact": 0.0,
+          "delivery": 100.0,
+          "drivetrain": 75.0,
+          "evidence": 0.0,
+          "frame": 66.7,
+          "integrity": 100.0,
+          "steering": 100.0,
+          "wheels": 0.0
+        },
+        "pending": 13
+      },
+      "corrected": {
+        "total": 76.65,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 69.52,
+          "3d": 74.19,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 70.8,
+          "excellent": 50.0,
+          "clean": 89.4
+        },
+        "editions": {
+          "base": 91.3,
+          "detail": 62.0
+        },
+        "modules": {
+          "assembly": 81.0,
+          "brakes": 100.0,
+          "build": 100.0,
+          "code": 75.2,
+          "contact": 0.0,
+          "delivery": 100.0,
+          "drivetrain": 75.0,
+          "evidence": 0.0,
+          "frame": 66.7,
+          "integrity": 100.0,
+          "steering": 100.0,
+          "wheels": 0.0
+        },
+        "raw_total": 76.65,
+        "capped": false,
+        "pending": 13,
+        "pending_weight_ratio": 0.3056,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V02-cbbc4143",
+      "task": "V02",
+      "variant": null,
+      "model": "Kimi K3 High",
+      "harness": "Kimi Code",
+      "run_index": 1,
+      "reasons": [
+        "contact-na"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 77.57,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 77.78,
+          "3d": 73.17,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 88.9,
+          "advanced": 73.7,
+          "excellent": 50.0,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 87.0,
+          "detail": 68.2
+        },
+        "modules": {
+          "assembly": 71.7,
+          "brakes": 100.0,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 0.0,
+          "delivery": 100.0,
+          "drivetrain": 91.7,
+          "evidence": 0.0,
+          "frame": 100.0,
+          "integrity": 100.0,
+          "steering": 100.0,
+          "wheels": 0.0
+        },
+        "pending": 13
+      },
+      "corrected": {
+        "total": 77.57,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 77.78,
+          "3d": 73.17,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 88.9,
+          "advanced": 73.7,
+          "excellent": 50.0,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 87.0,
+          "detail": 68.2
+        },
+        "modules": {
+          "assembly": 71.7,
+          "brakes": 100.0,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 0.0,
+          "delivery": 100.0,
+          "drivetrain": 91.7,
+          "evidence": 0.0,
+          "frame": 100.0,
+          "integrity": 100.0,
+          "steering": 100.0,
+          "wheels": 0.0
+        },
+        "raw_total": 77.57,
+        "capped": false,
+        "pending": 13,
+        "pending_weight_ratio": 0.3056,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V02-e8cec753",
+      "task": "V02",
+      "variant": null,
+      "model": "GPT 6 Astra High",
+      "harness": "Codex 桌面版",
+      "run_index": 1,
+      "reasons": [
+        "contact-na"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 75.3,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 75.59,
+          "3d": 70.43,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 68.8,
+          "excellent": 50.0,
+          "clean": 87.7
+        },
+        "editions": {
+          "base": 94.2,
+          "detail": 56.4
+        },
+        "modules": {
+          "assembly": 71.4,
+          "brakes": 100.0,
+          "build": 100.0,
+          "code": 71.2,
+          "contact": 0.0,
+          "delivery": 100.0,
+          "drivetrain": 83.3,
+          "evidence": 33.3,
+          "frame": 66.7,
+          "integrity": 100.0,
+          "steering": 33.3,
+          "wheels": 25.0
+        },
+        "pending": 13
+      },
+      "corrected": {
+        "total": 75.3,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 75.59,
+          "3d": 70.43,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 68.8,
+          "excellent": 50.0,
+          "clean": 87.7
+        },
+        "editions": {
+          "base": 94.2,
+          "detail": 56.4
+        },
+        "modules": {
+          "assembly": 71.4,
+          "brakes": 100.0,
+          "build": 100.0,
+          "code": 71.2,
+          "contact": 0.0,
+          "delivery": 100.0,
+          "drivetrain": 83.3,
+          "evidence": 33.3,
+          "frame": 66.7,
+          "integrity": 100.0,
+          "steering": 33.3,
+          "wheels": 25.0
+        },
+        "raw_total": 75.3,
+        "capped": false,
+        "pending": 13,
+        "pending_weight_ratio": 0.3056,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V02-ffc53896",
+      "task": "V02",
+      "variant": null,
+      "model": "MiniMax M3.1 Flash",
+      "harness": "MiniMax Code CLI",
+      "run_index": 1,
+      "reasons": [
+        "contact-na"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 95.08,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 92.16,
+          "3d": 95.73,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 93.2,
+          "excellent": 91.7,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 94.4,
+          "detail": 95.6
+        },
+        "modules": {
+          "assembly": 91.8,
+          "brakes": 100.0,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 75.0,
+          "delivery": 100.0,
+          "drivetrain": 100.0,
+          "evidence": 73.3,
+          "frame": 100.0,
+          "integrity": 100.0,
+          "process": 100.0,
+          "steering": 100.0,
+          "wheels": 100.0
+        },
+        "pending": 9
+      },
+      "corrected": {
+        "total": 95.08,
+        "gate_pass": true,
+        "tier0_pass": true,
+        "tier0_fail": [],
+        "dims": {
+          "agent": 92.16,
+          "3d": 95.73,
+          "anim": null,
+          "eng": 100.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 93.2,
+          "excellent": 91.7,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 94.4,
+          "detail": 95.6
+        },
+        "modules": {
+          "assembly": 91.8,
+          "brakes": 100.0,
+          "build": 100.0,
+          "code": 100.0,
+          "contact": 75.0,
+          "delivery": 100.0,
+          "drivetrain": 100.0,
+          "evidence": 73.3,
+          "frame": 100.0,
+          "integrity": 100.0,
+          "process": 100.0,
+          "steering": 100.0,
+          "wheels": 100.0
+        },
+        "raw_total": 95.08,
+        "capped": false,
+        "pending": 9,
+        "pending_weight_ratio": 0.1944,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V04-694f1d69",
+      "task": "V04",
+      "variant": null,
+      "model": "SWE 2 Max",
+      "harness": "Devin",
+      "run_index": 1,
+      "reasons": [
+        "tier0-cap-leak"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 38.74,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "V04-T0-2"
+        ],
+        "dims": {
+          "agent": 40.0,
+          "3d": 5.71,
+          "ui": 40.0,
+          "eng": 40.0
+        },
+        "tiers": {
+          "basic": 50.0,
+          "advanced": 29.3,
+          "excellent": 22.2,
+          "clean": 87.5
+        },
+        "editions": {
+          "base": 39.3,
+          "detail": 37.9
+        },
+        "modules": {
+          "build": 100.0,
+          "code": 100.0,
+          "delivery": 100.0,
+          "engines": 0.0,
+          "evidence": 53.3,
+          "facts": 6.7,
+          "ground": 0.0,
+          "hotspots": 0.0,
+          "integrity": 100.0,
+          "launch": 0.0,
+          "layout": 100.0,
+          "mobile": 100.0,
+          "parts": 0.0,
+          "process": 100.0,
+          "scroll": 0.0,
+          "stage1": 0.0,
+          "stage2": 0.0
+        },
+        "pending": 11
+      },
+      "corrected": {
+        "total": 38.74,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "V04-T0-2"
+        ],
+        "dims": {
+          "agent": 40.0,
+          "3d": 5.71,
+          "ui": 40.0,
+          "eng": 40.0
+        },
+        "tiers": {
+          "basic": 40.0,
+          "advanced": 29.3,
+          "excellent": 22.2,
+          "clean": 40.0
+        },
+        "editions": {
+          "base": 39.3,
+          "detail": 37.9
+        },
+        "modules": {
+          "build": 40.0,
+          "code": 40.0,
+          "delivery": 40.0,
+          "engines": 0.0,
+          "evidence": 40.0,
+          "facts": 6.7,
+          "ground": 0.0,
+          "hotspots": 0.0,
+          "integrity": 40.0,
+          "launch": 0.0,
+          "layout": 40.0,
+          "mobile": 40.0,
+          "parts": 0.0,
+          "process": 40.0,
+          "scroll": 0.0,
+          "stage1": 0.0,
+          "stage2": 0.0
+        },
+        "raw_total": 38.74,
+        "capped": true,
+        "pending": 11,
+        "pending_weight_ratio": 0.2079,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V04-c787405e",
+      "task": "V04",
+      "variant": null,
+      "model": "GPT 6 Astra High",
+      "harness": "Codex 桌面版",
+      "run_index": 1,
+      "reasons": [
+        "tier0-cap-leak"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 31.75,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "V04-T0-2"
+        ],
+        "dims": {
+          "agent": 40.0,
+          "3d": 5.71,
+          "ui": 40.0,
+          "eng": 40.0
+        },
+        "tiers": {
+          "basic": 45.5,
+          "advanced": 22.7,
+          "excellent": 0.0,
+          "clean": 75.0
+        },
+        "editions": {
+          "base": 39.8,
+          "detail": 18.2
+        },
+        "modules": {
+          "build": 100.0,
+          "code": 66.7,
+          "delivery": 100.0,
+          "engines": 0.0,
+          "evidence": 66.7,
+          "facts": 0.0,
+          "ground": 0.0,
+          "hotspots": 0.0,
+          "integrity": 100.0,
+          "launch": 0.0,
+          "layout": 100.0,
+          "mobile": 100.0,
+          "parts": 0.0,
+          "scroll": 0.0,
+          "stage1": 0.0,
+          "stage2": 0.0
+        },
+        "pending": 16
+      },
+      "corrected": {
+        "total": 31.75,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "V04-T0-2"
+        ],
+        "dims": {
+          "agent": 40.0,
+          "3d": 5.71,
+          "ui": 40.0,
+          "eng": 40.0
+        },
+        "tiers": {
+          "basic": 40.0,
+          "advanced": 22.7,
+          "excellent": 0.0,
+          "clean": 40.0
+        },
+        "editions": {
+          "base": 39.8,
+          "detail": 18.2
+        },
+        "modules": {
+          "build": 40.0,
+          "code": 40.0,
+          "delivery": 40.0,
+          "engines": 0.0,
+          "evidence": 40.0,
+          "facts": 0.0,
+          "ground": 0.0,
+          "hotspots": 0.0,
+          "integrity": 40.0,
+          "launch": 0.0,
+          "layout": 40.0,
+          "mobile": 40.0,
+          "parts": 0.0,
+          "scroll": 0.0,
+          "stage1": 0.0,
+          "stage2": 0.0
+        },
+        "raw_total": 31.75,
+        "capped": true,
+        "pending": 16,
+        "pending_weight_ratio": 0.3069,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V04-cc7d8f6f",
+      "task": "V04",
+      "variant": null,
+      "model": "Kimi K3.1 Pro High",
+      "harness": "Kimi Code",
+      "run_index": 1,
+      "reasons": [
+        "tier0-cap-leak"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 33.45,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "V04-T0-2"
+        ],
+        "dims": {
+          "agent": 40.0,
+          "3d": 5.71,
+          "ui": 40.0,
+          "eng": 40.0
+        },
+        "tiers": {
+          "basic": 45.5,
+          "advanced": 22.7,
+          "excellent": 0.0,
+          "clean": 87.5
+        },
+        "editions": {
+          "base": 39.8,
+          "detail": 22.7
+        },
+        "modules": {
+          "build": 100.0,
+          "code": 100.0,
+          "delivery": 100.0,
+          "engines": 0.0,
+          "evidence": 66.7,
+          "facts": 0.0,
+          "ground": 0.0,
+          "hotspots": 0.0,
+          "integrity": 100.0,
+          "launch": 0.0,
+          "layout": 100.0,
+          "mobile": 100.0,
+          "parts": 0.0,
+          "scroll": 0.0,
+          "stage1": 0.0,
+          "stage2": 0.0
+        },
+        "pending": 16
+      },
+      "corrected": {
+        "total": 33.45,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "V04-T0-2"
+        ],
+        "dims": {
+          "agent": 40.0,
+          "3d": 5.71,
+          "ui": 40.0,
+          "eng": 40.0
+        },
+        "tiers": {
+          "basic": 40.0,
+          "advanced": 22.7,
+          "excellent": 0.0,
+          "clean": 40.0
+        },
+        "editions": {
+          "base": 39.8,
+          "detail": 22.7
+        },
+        "modules": {
+          "build": 40.0,
+          "code": 40.0,
+          "delivery": 40.0,
+          "engines": 0.0,
+          "evidence": 40.0,
+          "facts": 0.0,
+          "ground": 0.0,
+          "hotspots": 0.0,
+          "integrity": 40.0,
+          "launch": 0.0,
+          "layout": 40.0,
+          "mobile": 40.0,
+          "parts": 0.0,
+          "scroll": 0.0,
+          "stage1": 0.0,
+          "stage2": 0.0
+        },
+        "raw_total": 33.45,
+        "capped": true,
+        "pending": 16,
+        "pending_weight_ratio": 0.3069,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V05-e2deabcc",
+      "task": "V05",
+      "variant": null,
+      "model": "GPT 6.1 Terra High",
+      "harness": "Codex 桌面版",
+      "run_index": 1,
+      "reasons": [
+        "tier0-cap-leak"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 40.0,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "V05-T0-2",
+          "V05-T0-3"
+        ],
+        "dims": {
+          "agent": 40.0,
+          "3d": 11.76,
+          "ui": null,
+          "eng": 40.0
+        },
+        "tiers": {
+          "basic": 50.0,
+          "advanced": 15.0,
+          "excellent": null,
+          "clean": 83.6
+        },
+        "editions": {
+          "base": 47.7,
+          "detail": 11.5
+        },
+        "modules": {
+          "build": 100.0,
+          "code": 89.7,
+          "delivery": 100.0,
+          "evidence": 0.0,
+          "integrity": 100.0,
+          "palette": 0.0,
+          "scale": 0.0,
+          "structure": 0.0,
+          "voxel": 0.0
+        },
+        "pending": 16
+      },
+      "corrected": {
+        "total": 40.0,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "V05-T0-2",
+          "V05-T0-3"
+        ],
+        "dims": {
+          "agent": 40.0,
+          "3d": 11.76,
+          "ui": null,
+          "eng": 40.0
+        },
+        "tiers": {
+          "basic": 40.0,
+          "advanced": 15.0,
+          "excellent": null,
+          "clean": 40.0
+        },
+        "editions": {
+          "base": 40.0,
+          "detail": 11.5
+        },
+        "modules": {
+          "build": 40.0,
+          "code": 40.0,
+          "delivery": 40.0,
+          "evidence": 0.0,
+          "integrity": 40.0,
+          "palette": 0.0,
+          "scale": 0.0,
+          "structure": 0.0,
+          "voxel": 0.0
+        },
+        "raw_total": 40.91,
+        "capped": true,
+        "pending": 16,
+        "pending_weight_ratio": 0.4545,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V06-391bc0bc",
+      "task": "V06",
+      "variant": null,
+      "model": "Kimi K3.1 Pro High",
+      "harness": "Kimi Code",
+      "run_index": 1,
+      "reasons": [
+        "tier0-cap-leak"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 40.0,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "V06-T0-2"
+        ],
+        "dims": {
+          "agent": 40.0,
+          "3d": 20.0,
+          "ui": null,
+          "eng": 40.0
+        },
+        "tiers": {
+          "basic": 50.0,
+          "advanced": 24.0,
+          "excellent": null,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 56.4,
+          "detail": 33.3
+        },
+        "modules": {
+          "build": 100.0,
+          "code": 100.0,
+          "delivery": 100.0,
+          "evidence": 0.0,
+          "image": 0.0,
+          "integrity": 100.0,
+          "lighting": 0.0
+        },
+        "pending": 15
+      },
+      "corrected": {
+        "total": 40.0,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "V06-T0-2"
+        ],
+        "dims": {
+          "agent": 40.0,
+          "3d": 20.0,
+          "ui": null,
+          "eng": 40.0
+        },
+        "tiers": {
+          "basic": 40.0,
+          "advanced": 24.0,
+          "excellent": null,
+          "clean": 40.0
+        },
+        "editions": {
+          "base": 40.0,
+          "detail": 33.3
+        },
+        "modules": {
+          "build": 40.0,
+          "code": 40.0,
+          "delivery": 40.0,
+          "evidence": 0.0,
+          "image": 0.0,
+          "integrity": 40.0,
+          "lighting": 0.0
+        },
+        "raw_total": 53.6,
+        "capped": true,
+        "pending": 15,
+        "pending_weight_ratio": 0.4912,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    },
+    {
+      "run_id": "V07A-3841f162",
+      "task": "V07",
+      "variant": "A",
+      "model": "SWE 2 Max",
+      "harness": "Devin",
+      "run_index": 1,
+      "reasons": [
+        "tier0-cap-leak"
+      ],
+      "scorer_version": "legacy-1",
+      "original": {
+        "total": 40.0,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "V07-T0-2"
+        ],
+        "dims": {
+          "anim": 40.0,
+          "eng": 40.0
+        },
+        "tiers": {
+          "basic": 100.0,
+          "advanced": 96.7,
+          "excellent": null,
+          "clean": 100.0
+        },
+        "editions": {
+          "base": 94.3,
+          "detail": 100.0
+        },
+        "modules": {
+          "craft": 100.0
+        },
+        "pending": 6
+      },
+      "corrected": {
+        "total": 40.0,
+        "gate_pass": true,
+        "tier0_pass": false,
+        "tier0_fail": [
+          "V07-T0-2"
+        ],
+        "dims": {
+          "anim": 40.0,
+          "eng": 40.0
+        },
+        "tiers": {
+          "basic": 40.0,
+          "advanced": 40.0,
+          "excellent": null,
+          "clean": 40.0
+        },
+        "editions": {
+          "base": 40.0,
+          "detail": 40.0
+        },
+        "modules": {
+          "craft": 40.0
+        },
+        "raw_total": 97.33,
+        "capped": true,
+        "pending": 6,
+        "pending_weight_ratio": 0.4643,
+        "scorer_version": "v2.1"
+      },
+      "total_delta": 0.0
+    }
+  ]
+}

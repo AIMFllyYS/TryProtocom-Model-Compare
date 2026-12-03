@@ -197,6 +197,16 @@ export function aggregate(allRuns: StoreRun[], spec: Pick<SpecData, 'dims' | 'co
       else if (/启动|加载|seek/.test(g.desc)) tags.push('无法运行');
       else tags.push('交付缺失');
     }
+    // Tier0（可用性）不是“能力不足”：要区分“能用但做得一般”和“打开就崩/白屏”。
+    // 与 bench-grader 的 aggregate.py 保持同一口径。
+    const t0 = sc.tier0_fail ?? [];
+    if (t0.length) {
+      tags.push(`可用性失败（${t0.map((g) => g.id).join('、')}）`);
+      if (t0.some((g) => /异常|崩/.test(String(g.desc ?? '')))) tags.push('运行期崩溃');
+      if (t0.some((g) => /空白/.test(String(g.desc ?? '')))) tags.push('首屏空白');
+      const d = t0.map((g) => String(g.desc ?? '')).filter(Boolean).join('；');
+      if (d) tags.push(`T0说明：${d.slice(0, 60)}`);
+    }
     if (r.timed_out) tags.push('超时');
     if (!sc.gate_pass || !sc.passed) failures.push({ entrant: r.entrant, task: r.tkey, run_id: r.run_id, total: sc.total, tags: [...new Set(tags)].join('|') || '能力不足（未达标）' });
   }

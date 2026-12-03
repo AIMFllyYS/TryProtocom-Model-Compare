@@ -695,6 +695,14 @@ function aggregate(allRuns, spec, opts = {}) {
       else if (/启动|加载|seek/.test(g.desc)) tags.push("\u65E0\u6CD5\u8FD0\u884C");
       else tags.push("\u4EA4\u4ED8\u7F3A\u5931");
     }
+    const t0 = sc.tier0_fail ?? [];
+    if (t0.length) {
+      tags.push(`\u53EF\u7528\u6027\u5931\u8D25\uFF08${t0.map((g) => g.id).join("\u3001")}\uFF09`);
+      if (t0.some((g) => /异常|崩/.test(String(g.desc ?? "")))) tags.push("\u8FD0\u884C\u671F\u5D29\u6E83");
+      if (t0.some((g) => /空白/.test(String(g.desc ?? "")))) tags.push("\u9996\u5C4F\u7A7A\u767D");
+      const d = t0.map((g) => String(g.desc ?? "")).filter(Boolean).join("\uFF1B");
+      if (d) tags.push(`T0\u8BF4\u660E\uFF1A${d.slice(0, 60)}`);
+    }
     if (r.timed_out) tags.push("\u8D85\u65F6");
     if (!sc.gate_pass || !sc.passed) failures.push({ entrant: r.entrant, task: r.tkey, run_id: r.run_id, total: sc.total, tags: [...new Set(tags)].join("|") || "\u80FD\u529B\u4E0D\u8DB3\uFF08\u672A\u8FBE\u6807\uFF09" });
   }
@@ -4151,35 +4159,47 @@ async function startServer(over = {}) {
     if (!store.data.runs.some((r) => r.run_id === rid)) throw new HttpError(404, `\u6CA1\u6709\u8FD9\u6B21\u8FD0\u884C\uFF1A${rid}`);
     return rid;
   };
+  const runIdsOf = (b) => (Array.isArray(b.run_ids) ? b.run_ids.slice(0, 500) : [b.run_id]).map(knownRun);
   R.post("/api/eff/time-review", async (req) => {
     const b = await readJson(req);
-    const rid = knownRun(b.run_id);
+    const ids = runIdsOf(b);
     const e = effStore();
     e.time_review ??= {};
     const st = String(b.status || "");
-    if (st === "clear") delete e.time_review[rid];
-    else if (st === "exclude" || st === "include") e.time_review[rid] = { status: st, reason: b.reason ? String(b.reason).slice(0, 300) : void 0, at: (/* @__PURE__ */ new Date()).toISOString() };
-    else if (st === "corrected") {
-      const m = Number(b.minutes);
-      if (!Number.isFinite(m) || m <= 0 || m > 10080) throw new HttpError(400, "\u4FEE\u6B63\u7528\u65F6\u9700\u8981 0\u201310080 \u4E4B\u95F4\u7684\u5206\u949F\u6570");
-      e.time_review[rid] = { status: "corrected", minutes: m, reason: b.reason ? String(b.reason).slice(0, 300) : void 0, at: (/* @__PURE__ */ new Date()).toISOString() };
-    } else throw new HttpError(400, "status \u53EA\u80FD\u662F exclude / include / corrected / clear");
-    effSaved("time-review", `${rid} \u2192 ${st}`);
-    return e.time_review[rid] ?? null;
+    const reason = b.reason ? String(b.reason).slice(0, 300) : void 0;
+    const at = (/* @__PURE__ */ new Date()).toISOString();
+    if (st === "corrected") {
+      if (!b.minutes_by) {
+        const m = Number(b.minutes);
+        if (!Number.isFinite(m) || m <= 0 || m > 10080) throw new HttpError(400, "\u4FEE\u6B63\u7528\u65F6\u9700\u8981 0\u201310080 \u4E4B\u95F4\u7684\u5206\u949F\u6570");
+      }
+    } else if (!["clear", "exclude", "include"].includes(st)) throw new HttpError(400, "status \u53EA\u80FD\u662F exclude / include / corrected / clear");
+    for (const rid of ids) {
+      if (st === "clear") delete e.time_review[rid];
+      else if (st === "corrected") {
+        const m = Number(b.minutes_by?.[rid] ?? b.minutes);
+        if (!Number.isFinite(m) || m <= 0 || m > 10080) throw new HttpError(400, `${rid} \u7684\u4FEE\u6B63\u7528\u65F6\u4E0D\u5408\u6CD5`);
+        e.time_review[rid] = { status: "corrected", minutes: m, reason, at };
+      } else e.time_review[rid] = { status: st, reason, at };
+    }
+    effSaved("time-review", `${ids.length > 1 ? `${ids.length} \u6B21\u8FD0\u884C` : ids[0]} \u2192 ${st}`);
+    return ids.length === 1 ? e.time_review[ids[0]] ?? null : { updated: ids.length };
   });
   R.post("/api/eff/cost", async (req) => {
     const b = await readJson(req);
-    const rid = knownRun(b.run_id);
+    const ids = runIdsOf(b);
     const e = effStore();
     e.cost ??= {};
-    if (b.cost_usd === null || b.cost_usd === "") delete e.cost[rid];
-    else {
-      const v = Number(b.cost_usd);
-      if (!Number.isFinite(v) || v < 0 || v > 1e5) throw new HttpError(400, "\u8D39\u7528\u9700\u8981 0\u2013100000 \u4E4B\u95F4\u7684\u7F8E\u5143\u6570");
-      e.cost[rid] = { cost_usd: v, note: b.note ? String(b.note).slice(0, 300) : void 0, at: (/* @__PURE__ */ new Date()).toISOString() };
+    const clear = b.cost_usd === null || b.cost_usd === "";
+    const v = Number(b.cost_usd);
+    if (!clear && (!Number.isFinite(v) || v < 0 || v > 1e5)) throw new HttpError(400, "\u8D39\u7528\u9700\u8981 0\u2013100000 \u4E4B\u95F4\u7684\u7F8E\u5143\u6570");
+    const at = (/* @__PURE__ */ new Date()).toISOString();
+    for (const rid of ids) {
+      if (clear) delete e.cost[rid];
+      else e.cost[rid] = { cost_usd: v, note: b.note ? String(b.note).slice(0, 300) : void 0, at };
     }
-    effSaved("cost", `${rid} \u2192 ${b.cost_usd ?? "\u6E05\u9664"}`);
-    return e.cost[rid] ?? null;
+    effSaved("cost", `${ids.length > 1 ? `${ids.length} \u6B21\u8FD0\u884C` : ids[0]} \u2192 ${clear ? "\u6E05\u9664" : v}`);
+    return ids.length === 1 ? e.cost[ids[0]] ?? null : { updated: ids.length };
   });
   R.post("/api/eff/quota-log", async (req) => {
     const b = await readJson(req);
@@ -4453,6 +4473,74 @@ async function startServer(over = {}) {
       hub.emit({ type: "store", updated_at: store.data.updated_at });
     }
     return { ok: true, score: last?.score, manual: last?.manual };
+  });
+  R.post("/api/runs/:id/regrade", async (req) => {
+    const b = await readJson(req);
+    const rid = req.params.id;
+    const run = store.data.runs.find((r) => r.run_id === rid);
+    if (!run) throw new HttpError(404, "\u8FD0\u884C\u4E0D\u5B58\u5728");
+    const rd = import_node_path11.default.join(cfg.benchData, "runs", rid);
+    if (!import_node_fs12.default.existsSync(rd)) throw new HttpError(404, `\u672C\u673A\u6CA1\u6709\u8FD9\u6B21\u8FD0\u884C\u7684\u8BC4\u5206\u76EE\u5F55\uFF1A${rid}`);
+    const mode = String(b.mode || "recompute");
+    if (mode === "agent") {
+      const res = await callBridge(cfg, [
+        "reset-agent-scores",
+        "--data",
+        cfg.benchData,
+        "--root",
+        cfg.root,
+        "--run",
+        rid
+      ], 12e4);
+      const cur = store.data.runs.find((r) => r.run_id === rid);
+      if (cur && res?.score) {
+        store.updateRun({ ...cur, score: res.score, graded: true, synced_at: (/* @__PURE__ */ new Date()).toISOString() });
+        store.save();
+        hub.emit({ type: "store", updated_at: store.data.updated_at });
+      }
+      const s = await loadSpec();
+      const task = s.tasks.find((t) => t.id === run.task);
+      const text = reviewPrompt({
+        root: cfg.root,
+        bench: `${s.cfg.name} ${s.cfg.version}`,
+        scope: { run_id: rid, ref: run.ws_ref, task: run.task, taskName: task?.name }
+      });
+      return { mode, reset: res?.removed || [], kept: res?.kept || [], prompt: text, score: res?.score };
+    }
+    const job = gradeRuns([rd], { skip: mode === "recompute", refs: run.ws_ref ? [run.ws_ref] : [] });
+    return { mode, job };
+  });
+  R.get("/api/runs/:id/score-history", async (req) => {
+    const rid = req.params.id;
+    const rd = import_node_path11.default.join(cfg.benchData, "runs", rid);
+    if (!import_node_fs12.default.existsSync(rd)) throw new HttpError(404, `\u672C\u673A\u6CA1\u6709\u8FD9\u6B21\u8FD0\u884C\u7684\u8BC4\u5206\u76EE\u5F55\uFF1A${rid}`);
+    const res = await callBridge(cfg, ["score-history", "--data", cfg.benchData, "--run", rid], 6e4);
+    return res;
+  });
+  R.post("/api/runs/:id/score-restore", async (req) => {
+    const b = await readJson(req);
+    const rid = req.params.id;
+    if (!b.file) throw new HttpError(400, "\u9700\u8981 file\uFF08\u5F52\u6863\u6587\u4EF6\u540D\uFF0C\u89C1\u8BC4\u5206\u5386\u53F2\uFF09");
+    const rd = import_node_path11.default.join(cfg.benchData, "runs", rid);
+    if (!import_node_fs12.default.existsSync(rd)) throw new HttpError(404, `\u672C\u673A\u6CA1\u6709\u8FD9\u6B21\u8FD0\u884C\u7684\u8BC4\u5206\u76EE\u5F55\uFF1A${rid}`);
+    const rec = await callBridge(cfg, [
+      "restore-score",
+      "--data",
+      cfg.benchData,
+      "--root",
+      cfg.root,
+      "--run",
+      rid,
+      "--file",
+      String(b.file)
+    ], 12e4);
+    const cur = store.data.runs.find((r) => r.run_id === rid);
+    if (cur && rec?.score) {
+      store.updateRun({ ...cur, score: rec.score, graded: true, synced_at: (/* @__PURE__ */ new Date()).toISOString() });
+      store.save();
+      hub.emit({ type: "store", updated_at: store.data.updated_at });
+    }
+    return { ok: true, score: rec?.score };
   });
   R.get("/api/jobs", () => jobs.list.map((j) => jobs.info(j)));
   R.get("/api/jobs/:id", (req) => {

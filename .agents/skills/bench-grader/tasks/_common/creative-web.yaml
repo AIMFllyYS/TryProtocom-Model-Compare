@@ -18,6 +18,17 @@ probes:
       allowed_hosts: [cdn.jsdelivr.net, unpkg.com, cdnjs.cloudflare.com, esm.sh, cdn.skypack.dev, ajax.googleapis.com, threejs.org]
       wait_ms: 4000
       mobile: true
+      # 运行期驻留 + 多视口：创作类页面的崩溃常是“2.5D 跑到某个内部时刻才炸”。
+      # 实测同一份 V01 产物（崩溃点：2.5D 下每帧投影路灯头，某段内部时刻投影为 null）：
+      #   旧探针只停留 ~900ms            → 重评 4 次得 40 / 92.88 / 92.88 / 40（命中 50%）
+      #   持续停 2.5D 6s → 1/4，10s → 1/4，16s → 3/4
+      #   每 1.5s / 4s 切一次模式停 16s   → 0/4（崩溃那帧被挪到了 3D 模式下）
+      #   停 22s + 2 个视口              → 4/4
+      # 所以采样口径是“切到 2.5D 后保持不动、停够久”，不是把短探测重复几遍。
+      # page_errors 取各次最大值 → 任一次崩即 Tier0 失败；其余指标仍只统计主采样。
+      samples: 2
+      dwell_ms: 22000
+      sample_viewports: [[390, 844]]
 
 # Tier0：能不能用。失败不清零，但总分封顶（v2.tier0_cap），并计入稳定性的“可用率”
 tier0:

@@ -75,7 +75,19 @@ export interface RunScore {
   items: ItemScore[]; na_ratio: number; low_confidence: boolean; pending: string[]; complete: boolean; passed: boolean;
   tier0_pass?: boolean | null; tier0_fail?: { id: string; desc: string; value: unknown }[];
   editions?: Record<string, number | null>; modules?: Record<string, { score: number | null; items: string[] }>;
+  /** v2.1：封顶只作用于 total/dims 会让同一份评分自相矛盾（总分 40、基础项 100），
+   *  现在 tiers/editions/modules 一并封顶，并保留未封顶原值。旧评分（legacy-1）没有这些字段。 */
+  raw_total?: number | null; raw_dims?: Record<string, number | null>;
+  raw_tiers?: Record<string, number | null>; raw_editions?: Record<string, number | null>;
+  raw_modules?: Record<string, { score: number | null; items: string[] }>;
   capped?: boolean; cap_value?: number | null;
+  /** 旧版评分器只封了 total/dims —— 历史分的事实标记，读取方据此解释 tiers 为何可能 > total */
+  capped_core_only?: boolean;
+  /** 待评项占的权重比例。pending 不进分母是对的，但不披露覆盖率就没法横向比较 */
+  pending_weight_ratio?: number; scored_weight_ratio?: number;
+  incomplete?: boolean | null;
+  scorer_version?: string | null; rubric_hash?: string | null;
+  computed_at?: string | null; computed_mode?: string | null;
 }
 export interface Usage {
   wall_min?: number; active_min?: number; input_tokens?: number; output_tokens?: number;

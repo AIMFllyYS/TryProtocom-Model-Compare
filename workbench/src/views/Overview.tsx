@@ -9,7 +9,7 @@ import { Btn, Card, Empty, Ring, Stat } from '../ui/kit';
 import { HarnessIcon, ModelAvatar } from '../ui/brand';
 import { Legend, Radar } from '../ui/charts';
 import { Score, useNamer } from '../components/common';
-import { radarAxes } from '../components/Efficiency';
+import { useRadarAxes } from '../components/Efficiency';
 import { ModelPicker } from '../components/pickers';
 import { launch } from '../components/LaunchPad';
 import { colOf, useRows } from './Runs';
@@ -17,6 +17,7 @@ import { colOf, useRows } from './Runs';
 export default function Overview() {
   const wb = useWb();
   const nm = useNamer();
+  const ra = useRadarAxes();
   const rows = useRows();
   const tasks = wb.spec?.tasks || [];
   const need = wb.spec?.cfg.runs_per_task || 3;
@@ -53,7 +54,7 @@ export default function Overview() {
   else if (!prof) cta = { icon: Boxes, title: '选择当前测评模型', sub: '右上角或下方选择；题目页复制的提示词会写入它的工作目录', label: '去模型页', run: () => go('models') };
   else if (delivered.length) cta = { icon: FileCheck2, title: `${delivered.length} 次运行已交付`, sub: '检测到 FINAL_MESSAGE.md，登记后自动评分', label: '去登记评分', run: () => go('runs') };
   else if (humanRun) cta = { icon: MonitorPlay, title: `还有 ${pend?.human || 0} 个人工项待评`, sub: '预览时题目在左侧栏，键盘 1–9，0 是 10 分', label: '预览并打分', run: () => go('stage', [], { open: humanRun.ws ? 'ws:' + humanRun.ws.ref : 'run:' + humanRun.run!.run_id, score: humanRun.run!.run_id }) };
-  else if (pend?.time_review) cta = { icon: Hourglass, title: `${pend.time_review} 次运行用时超过 5 小时，待核实`, sub: '可能断线、忘了结束或很晚才开跑；核实后可不纳入时间统计（记为不确定）', label: '去核实', run: () => { localStorage.setItem('wb.board.tab', JSON.stringify('eff')); go('board'); } };
+  else if (pend?.time_review) cta = { icon: Hourglass, title: `${pend.time_review} 次运行用时超过 5 小时，待核实`, sub: '可能断线、忘了结束或很晚才开跑；核实后可不纳入时间统计（记为不确定）', label: '去核实', run: () => go('usage') };
   else if (running.length) cta = { icon: Hourglass, title: `${running.length} 个运行进行中`, sub: '模型完成后工作台会自动检测交付', label: '查看运行', run: () => go('runs') };
   else if (nextTask) cta = { icon: ClipboardCopy, title: `下一题：${nextTask.t.id} ${nextTask.t.name}`, sub: `${nextTask.t.short}`, label: '打开发车台', run: () => launch(`${prof.vendor}/${prof.name}`, nextTask.t.id) };
   else cta = { icon: Trophy, title: '这个模型的全部题目都已完成', sub: '去排行榜查看名次，或对比其他模型', label: '查看排行榜', run: () => go('board') };
@@ -134,7 +135,7 @@ export default function Overview() {
           )}
         </Card>
         <Card title="维度对比" sub="前三名">
-          {top.length ? <><div className="center"><Radar size={340} axes={radarAxes(wb.spec?.dims, wb.view)} series={top.slice(0, 3).map((b, i) => ({ key: b.entrant, label: nm.entrant(b.entrant), color: colors[i], values: b.dims }))} /></div>
+          {top.length ? <><div className="center"><Radar size={340} axes={ra.axes} series={top.slice(0, 3).map((b, i) => ({ key: b.entrant, label: nm.entrant(b.entrant), color: colors[i], values: b.dims }))} /></div>
             <Legend items={top.slice(0, 3).map((b, i) => ({ key: b.entrant, label: nm.entrant(b.entrant), color: colors[i] }))} /></> : <Empty title="暂无数据" />}
         </Card>
         <Card title="最近动态">

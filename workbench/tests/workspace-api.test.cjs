@@ -195,3 +195,76 @@ raise SystemExit(23)
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('wb score CLI 支持 --scale human-10（0-10 整数、clear 与非法参数校验）', { timeout: 30000 }, async () => {
+  const { spawn } = require('node:child_process');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wb-cli-score-'));
+  let server;
+  try {
+    const graderDir = path.join(root, 'skills', 'bench-grader');
+    fs.mkdirSync(graderDir, { recursive: true });
+    fs.writeFileSync(path.join(graderDir, 'SKILL.md'), '# fixture\n', 'utf8');
+    fs.mkdirSync(path.join(root, '.agents', 'skills'), { recursive: true });
+    const runtimeDir = path.join(root, 'workbench', '.runtime');
+    fs.mkdirSync(runtimeDir, { recursive: true });
+
+    const bridgePy = path.join(root, 'bridge.py');
+    fs.writeFileSync(bridgePy, `
+import json, sys
+from pathlib import Path
+args = sys.argv[1:]
+log = Path(__file__).parent / 'bridge-calls.jsonl'
+with log.open('a', encoding='utf-8') as f:
+    f.write(json.dumps(args) + '\\n')
+if args[0] == 'spec':
+    data = {'tasks': [], 'cfg': {'name': 'fixture', 'version': 'v2.0', 'runs_per_task': 1, 'pass_threshold': 60, 'efficiency': {'cost': {'best': 0, 'worst': 1}, 'speed': {'best': 0, 'worst': 1}}}, 'config_full': {}, 'dims': [], 'relations': [], 'materials_state': {}}
+elif args[0] == 'set-manual':
+    data = {'score': {'total': 80, 'pending': []}, 'manual': {}, 'graded': True}
+else:
+    data = {'runs': []}
+print('\\n@@WB@@' + json.dumps({'ok': True, 'data': data}))
+`, 'utf8');
+
+    const storeFile = path.join(root, 'store.json');
+    fs.writeFileSync(storeFile, JSON.stringify({ schema: 'bench-store/1', settings: {}, models: [], runs: [{ run_id: 'V05-test1234', task: 'V05', tkey: 'V05', model: 'M', harness: 'H', entrant: 'M @ H', graded: true, score: { total: 50, pending: ['V05-H01'], items: [] } }], workspaces: [] }));
+    const python = process.env.WB_PYTHON || 'python';
+    server = await startServer({ root, modelDir: path.join(root, 'model'), storeFile, port: 0, python, bridgePy, runtimeDir, scratchDir: path.join(root, 'scratch'), benchData: path.join(root, 'bench-data'), graderDir });
+    const port = server.server.address().port;
+    fs.writeFileSync(path.join(runtimeDir, 'runtime.json'), JSON.stringify({ url: `http://127.0.0.1:${port}`, token: server.cfg.token }));
+
+    const wbCjs = path.resolve(__dirname, '../dist-node/wb.cjs');
+    const runWb = (args) => new Promise((resolve) => {
+      const child = spawn(process.execPath, [wbCjs, ...args], { env: { ...process.env, WB_ROOT: root, WB_PORT: String(port) } });
+      let stdout = '', stderr = '';
+      child.stdout.on('data', (d) => { stdout += d; });
+      child.stderr.on('data', (d) => { stderr += d; });
+      child.on('close', (status) => resolve({ status, stdout, stderr }));
+    });
+
+    const okZero = await runWb(['score', 'V05-test1234', 'V05-H01', '0', '--by', 'human', '--scale', 'human-10', '--note', '[端测评审] 真零分', '--json']);
+    assert.equal(okZero.status, 0, okZero.stdout + okZero.stderr);
+    const okEight = await runWb(['score', 'V05-test1234', 'V05-H01', '8', '--by', 'human', '--scale', 'human-10', '--note', '[端测评审] 8分', '--json']);
+    assert.equal(okEight.status, 0, okEight.stdout + okEight.stderr);
+    const okClear = await runWb(['score', 'V05-test1234', 'V05-H01', 'clear', '--by', 'human', '--scale', 'human-10', '--json']);
+    assert.equal(okClear.status, 0, okClear.stdout + okClear.stderr);
+
+    const badBy = await runWb(['score', 'V05-test1234', 'V05-H01', '8', '--by', 'agent', '--scale', 'human-10', '--note', 'x', '--json']);
+    assert.notEqual(badBy.status, 0);
+    const badFloat = await runWb(['score', 'V05-test1234', 'V05-H01', '7.5', '--by', 'human', '--scale', 'human-10', '--note', 'x', '--json']);
+    assert.notEqual(badFloat.status, 0);
+    const badRange = await runWb(['score', 'V05-test1234', 'V05-H01', '11', '--by', 'human', '--scale', 'human-10', '--note', 'x', '--json']);
+    assert.notEqual(badRange.status, 0);
+    const badDefault = await runWb(['score', 'V05-test1234', 'V05-H01', '8', '--by', 'human', '--note', 'x', '--json']);
+    assert.notEqual(badDefault.status, 0);
+
+    const logged = fs.readFileSync(path.join(root, 'bridge-calls.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((a) => a[0] === 'set-manual');
+    assert.equal(logged.length, 3);
+    assert.equal(logged[0][logged[0].indexOf('--scale') + 1], 'human-10');
+    assert.equal(logged[0][logged[0].indexOf('--score') + 1], '0');
+    assert.equal(logged[1][logged[1].indexOf('--score') + 1], '8');
+    assert.equal(logged[2][logged[2].indexOf('--score') + 1], '');
+  } finally {
+    if (server) await server.close();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

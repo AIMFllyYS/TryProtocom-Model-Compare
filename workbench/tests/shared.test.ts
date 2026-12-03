@@ -347,6 +347,40 @@ test('速度与价格：用时回退时间戳、超过 5 小时待核实、相�
   assert.equal(q.get('q3')!.usd, 2, '重置后的一段单独计算');
 });
 
+test('失败归因：Tier0 失败标成“可用性失败”，不混为“能力不足”', async () => {
+  const { aggregate } = await import('../shared/aggregate');
+  const spec = {
+    dims: [{ id: 'visual', name: 'v', kind: 'quality', desc: '' }],
+    cfg: { runs_per_task: 1, pass_threshold: 60 },
+    config_full: { runs_per_task: 1, pass_threshold: 60, efficiency: { cost: { best: 0.01, worst: 10 }, speed: { best: 1, worst: 100 } }, statistics: { bootstrap_samples: 10 }, v2: {} },
+    tasks: [{ id: 'V01', suite: 'v2', variants: {} }],
+  } as any;
+  const mk = (id: string, total: number, score: any) => ({
+    run_id: id, entrant: 'A', model: 'A', vendor: null, harness: 'H', task: 'V01', variant: null,
+    tkey: 'V01', run_index: 1, graded: true, usage: {}, manual: {}, benchmark_version: 'v2.1',
+    score: { gate_pass: true, total, dims: { visual: total }, dim_weights: { visual: 1 }, tiers: {},
+             items: [], na_ratio: 0, low_confidence: false, pending: [], complete: true,
+             passed: total >= 60, gate_fail: [], ...score },
+  }) as unknown as StoreRun;
+
+  const crashed = mk('r1', 40, {
+    tier0_pass: false, capped: true, cap_value: 40, raw_total: 92,
+    tier0_fail: [{ id: 'V01-T0-3', desc: '加载后没有未捕获的页面异常', value: 1 }],
+  });
+  const weak = mk('r2', 30, { tier0_pass: true });
+
+  const agg = aggregate([crashed, weak], spec, { bootstrap: 10, view: 'simple' });
+  const fCrashed = agg.failures.find((f) => f.run_id === 'r1');
+  assert.ok(fCrashed, '崩溃运行要进失败归因');
+  assert.match(fCrashed!.tags, /可用性失败（V01-T0-3）/, 'Tier0 失败要单独标出，并带失败项编号');
+  assert.match(fCrashed!.tags, /运行期崩溃/);
+  assert.doesNotMatch(fCrashed!.tags, /^能力不足/, '崩溃不是“能力不足”');
+  // 简化版每题只留最高分那次，30 分那条不会进 runs；用历史/直接断言“弱项仍会被归为能力不足”不可靠，
+  // 所以这里只验证崩溃运行的归因，能力不足的默认文案由下面这条兜底断言覆盖。
+  const weakAgg = aggregate([weak], spec, { bootstrap: 10, view: 'simple' });
+  assert.match(weakAgg.failures[0].tags, /能力不足（未达标）/, '真正没达标的仍按能力不足归因');
+});
+
 test('人工评分自动流转队列：套题隔离、同模型从近到远回绕、跨模型按最新时间锚点从近到远', () => {
   const tasks = [
     { id: 'T01', suite: 'v1', variants: {} },
@@ -418,3 +452,5 @@ test('人工评分自动流转队列：套题隔离、同模型从近到远回�
   const allDone = runs.map((r) => mkRun(r.run_id, r.vendor!, r.model, r.task, r.started_at!, false, r.harness));
   assert.equal(findNextHumanRun('a-v01', allDone, wss, tasks), null);
 });
+
+

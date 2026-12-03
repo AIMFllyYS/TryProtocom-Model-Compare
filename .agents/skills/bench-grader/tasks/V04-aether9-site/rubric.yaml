@@ -78,12 +78,24 @@ probes:
           out.moved_ratio = out.sampled ? out.moved / out.sampled : 0; out.restored_ratio = out.sampled ? out.restored / out.sampled : 0;
           return out;
         tel: |
-          const b = window.__bench; b.setTimeScale(20); b.launch(); const pts = [];
+          const b = window.__bench;
+          b.launch();
+          b.setTimeScale(20);
+          const pts = [];
           for (let i = 0; i < 110; i++) { await sleep(100); try { pts.push(b.getTelemetry()); } catch (e) {} }
           let mono = pts.length > 10;
           for (let i = 1; i < pts.length; i++) if (pts[i].t < pts[i-1].t - 1e-6 || pts[i].altitudeKm < pts[i-1].altitudeKm - 0.01) mono = false;
-          const sep = pts.find(p => p.stage === 2);
-          return {samples: pts.length, monotonic: mono, sep_t_err: sep ? Math.abs(sep.t - 160) : null, sep_alt_err: sep ? Math.abs(sep.altitudeKm - 70) : null};
+          let sepT = null, sepAlt = null;
+          for (let i = 1; i < pts.length; i++) {
+            if (pts[i].stage === 2 && pts[i-1].stage !== 2) {
+              const a = pts[i-1], c = pts[i];
+              const f = c.t > a.t ? Math.min(1, Math.max(0, (160 - a.t) / (c.t - a.t))) : 0;
+              sepT = a.t + f * (c.t - a.t);
+              sepAlt = a.altitudeKm + f * (c.altitudeKm - a.altitudeKm);
+              break;
+            }
+          }
+          return {samples: pts.length, monotonic: mono, sep_t_err: sepT === null ? null : Math.abs(sepT - 160), sep_alt_err: sepAlt === null ? null : Math.abs(sepAlt - 70)};
 
 items:
   # ---------------- 事实一致（参数表是契约，不是限制） ----------------

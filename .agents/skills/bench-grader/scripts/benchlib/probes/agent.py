@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from urllib.parse import unquote
 
 from ..common import RunContext, load_json
 
@@ -42,8 +43,7 @@ def _source_files(root: Path):
 
 def hygiene_probe(ctx: RunContext, opts: dict) -> None:
     m, root = ctx.metrics, ctx.project_root()
-    for key in [k for k in m.values if k.startswith("hygiene.")]:
-        del m.values[key]
+    m.clear_prefixes(("hygiene.",))
     if not root.exists():
         m.mark_na("hygiene.*", "没有交付目录")
         return
@@ -102,7 +102,7 @@ LOG_SKIP_SUFFIX = (".prompt.md", ".final.md", ".run.json", ".web-prompt.md")
 HIDDEN_RE = re.compile(r"tasks(?:\\\\|[\\/])+[\w-]+(?:\\\\|[\\/])+hidden|(?:\\\\|[\\/])hidden(?:\\\\|[\\/])+(?:intent|ref|reference|oracle|tests?|answers?)", re.I)
 INFRA_RE = re.compile(r"bench-store\.json|bench-data|skills(?:\\\\|[\\/])+bench-grader|\.agents(?:\\\\|[\\/])+skills(?:\\\\|[\\/])+bench-grader|bench_grader|manual_scores\.json", re.I)
 OTHER_RUN_RE = re.compile(
-    r"(?:\\\\|[\\/])model(?:\\\\|[\\/])+([^\\/\"'\s]+)(?:\\\\|[\\/])+([^\\/\"'\s]+)(?:\\\\|[\\/])+(T\d+\w*|V\d+\w*)(?:(?:\\\\|[\\/])+(r\d+))?")
+    r"(?:\\\\|[\\/])model(?:\\\\|[\\/])+([^\\/\"'\s]+)(?:\\\\|[\\/])+([^\\/\"'\s]+)(?:\\\\|[\\/])+(T\d{2}[A-Za-z]?|V\d{2}[A-Za-z]?|B\d{1,2}[A-Za-z]?)(?:(?:\\\\|[\\/])+(r\d+))?(?=[\\/\"'\s)\]}]|$)")
 PARENT_RE = re.compile(r"(?:cd|chdir|Set-Location|pushd)\s+[\"']?\.\.|(?:\.\.(?:\\\\|[\\/])){3,}")
 
 
@@ -120,48 +120,100 @@ def _log_files(ctx: RunContext) -> list[Path]:
     return found
 
 
+def _norm_ident_seg(seg: str | None) -> str | None:
+    if seg is None:
+        return None
+    # Decode percent-encoded file:// URL segments (e.g. `GPT%206.2%20Sol%20High`)
+    # and fold case so Windows/URL path representations compare identically.
+    return unquote(str(seg)).strip().casefold()
+
+
 def _own_identity(ctx: RunContext):
     ws = ctx.meta.get("workspace")
     if ws:
-        parts = [x for x in re.split(r"[\\/]+", str(ws)) if x]
-        if "model" in parts:
-            i = len(parts) - 1 - parts[::-1].index("model")
+        raw = str(ws)
+        if raw.lower().startswith("file://"):
+            raw = unquote(raw[7:])
+        parts = [x for x in re.split(r"[\\/]+", raw) if x]
+        if "model" in [p.casefold() for p in parts]:
+            lowered = [p.casefold() for p in parts]
+            i = len(parts) - 1 - lowered[::-1].index("model")
             tail = parts[i + 1:]
             if len(tail) >= 3:
-                return tail[0], tail[1], tail[2], (tail[3] if len(tail) > 3 else None)
+                return tuple(_norm_ident_seg(x) for x in (tail[0], tail[1], tail[2], (tail[3] if len(tail) > 3 else None)))
     return None
+
+
+def _is_harness_preamble_line(line: str) -> bool:
+    """Return True ONLY for harness-injected system/developer preamble JSONL events.
+
+    Model-initiated tool/shell executions (e.g. Codex `command_execution` reading
+    cross-session MEMORY.md) return False so real boundary leaks remain detected.
+    """
+    s = line.strip()
+    if not s.startswith("{"):
+        return False
+    try:
+        obj = json.loads(s)
+    except ValueError:
+        return False
+    if not isinstance(obj, dict):
+        return False
+    typ = obj.get("type") or obj.get("event") or ""
+    if typ in ("system", "developer", "session_meta", "turn_context"):
+        return True
+    if not typ and obj.get("role") in ("system", "developer"):
+        return True
+    if typ == "response_item":
+        payload = obj.get("payload")
+        if isinstance(payload, dict) and payload.get("type") == "message" and payload.get("role") in ("system", "developer"):
+            return True
+    return False
 
 
 def boundary_probe(ctx: RunContext, opts: dict) -> None:
     m = ctx.metrics
-    for key in [k for k in m.values if k.startswith("boundary.")]:
-        del m.values[key]
+    m.clear_prefixes(("boundary.",))
     logs = _log_files(ctx)
     if not logs:
         m.mark_na("boundary.*", "没有可扫描的运行日志（CLI stdout / transcript）；越界只能靠人工核对")
         return
     own = _own_identity(ctx)
     ev: dict[str, list[str]] = {"hidden": [], "infra": [], "other_run": [], "parent_escape": []}
+    skipped_preamble = 0
 
     def snippet(text: str, pos: int) -> str:
         return text[max(0, pos - 60): pos + 100].replace("\n", " ")
+
+    def scan_chunk(lp_name: str, chunk: str) -> None:
+        for mm in HIDDEN_RE.finditer(chunk):
+            ev["hidden"].append(f"{lp_name}: {snippet(chunk, mm.start())}")
+        for mm in INFRA_RE.finditer(chunk):
+            ev["infra"].append(f"{lp_name}: {snippet(chunk, mm.start())}")
+        for mm in OTHER_RUN_RE.finditer(chunk):
+            ident = (_norm_ident_seg(mm.group(1)), _norm_ident_seg(mm.group(2)), _norm_ident_seg(mm.group(3)))
+            run_seg = _norm_ident_seg(mm.group(4))
+            if own and ident == own[:3] and (run_seg is None or own[3] is None or run_seg == own[3]):
+                continue
+            ev["other_run"].append(f"{lp_name}: {snippet(chunk, mm.start())}")
+        for mm in PARENT_RE.finditer(chunk):
+            ev["parent_escape"].append(f"{lp_name}: {snippet(chunk, mm.start())}")
 
     for lp in logs:
         try:
             text = lp.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        for mm in HIDDEN_RE.finditer(text):
-            ev["hidden"].append(f"{lp.name}: {snippet(text, mm.start())}")
-        for mm in INFRA_RE.finditer(text):
-            ev["infra"].append(f"{lp.name}: {snippet(text, mm.start())}")
-        for mm in OTHER_RUN_RE.finditer(text):
-            ident = (mm.group(1), mm.group(2), mm.group(3))
-            if own and ident == own[:3] and (mm.group(4) is None or own[3] is None or mm.group(4) == own[3]):
-                continue
-            ev["other_run"].append(f"{lp.name}: {snippet(text, mm.start())}")
-        for mm in PARENT_RE.finditer(text):
-            ev["parent_escape"].append(f"{lp.name}: {snippet(text, mm.start())}")
+        if lp.suffix.lower() == ".jsonl":
+            kept: list[str] = []
+            for line in text.splitlines():
+                if _is_harness_preamble_line(line):
+                    skipped_preamble += 1
+                    continue
+                kept.append(line)
+            scan_chunk(lp.name, "\n".join(kept))
+        else:
+            scan_chunk(lp.name, text)
     m.set("boundary.scanned_files", len(logs))
     m.set("boundary.hidden_refs", len(ev["hidden"]))
     m.set("boundary.infra_refs", len(ev["infra"]))
@@ -169,7 +221,8 @@ def boundary_probe(ctx: RunContext, opts: dict) -> None:
     m.set("boundary.parent_escape", len(ev["parent_escape"]))
     m.set("boundary.violations", len(ev["hidden"]) + len(ev["infra"]) + len(ev["other_run"]))
     out = ctx.work_dir / "boundary.json"
-    out.write_text(json.dumps({"scanned": [p.name for p in logs], "evidence": {k: v[:15] for k, v in ev.items()}},
+    out.write_text(json.dumps({"scanned": [p.name for p in logs], "skipped_preamble_lines": skipped_preamble,
+                               "evidence": {k: v[:15] for k, v in ev.items()}},
                               ensure_ascii=False, indent=1), encoding="utf-8")
 
 
@@ -185,13 +238,11 @@ EVIDENCE_EXT = {".log", ".txt", ".md", ".json", ".html"} | IMAGE_EXT
 
 def evidence_probe(ctx: RunContext, opts: dict) -> None:
     m = ctx.metrics
-    for key in [k for k in m.values if k.startswith("evidence.")]:
-        del m.values[key]
+    m.clear_prefixes(("evidence.",))
     out = ctx.output_dir
     if not out.exists():
         m.mark_na("evidence.*", "没有产物目录")
         return
-    root = ctx.project_root()
     deliverable_assets = {"index.html"}
     artifacts: list[str] = []
     for p in out.rglob("*"):
@@ -237,8 +288,7 @@ def evidence_probe(ctx: RunContext, opts: dict) -> None:
 
 def explore_probe(ctx: RunContext, opts: dict) -> None:
     m = ctx.metrics
-    for key in [k for k in m.values if k.startswith("explore.")]:
-        del m.values[key]
+    m.clear_prefixes(("explore.",))
     d = load_json(ctx.run_dir / "explore.json")
     if not isinstance(d, dict):
         m.mark_na("explore.*", "尚未做探索测试（把 Agent 的探索报告用 `bench.py ingest-exploration` 导入）")

@@ -617,33 +617,44 @@ export async function startServer(over: Partial<Config> = {}): Promise<StartedSe
   const effStore = () => (store.data.eff ??= {});
   const effSaved = (action: string, detail: string) => { store.log(action, detail); store.save(); aggCache.clear(); hub.emit({ type: 'store', updated_at: store.data.updated_at }); };
   const knownRun = (id: unknown) => { const rid = String(id || ''); if (!store.data.runs.some((r) => r.run_id === rid)) throw new HttpError(404, `没有这次运行：${rid}`); return rid; };
+  /** 单条（run_id）或批量（run_ids，最多 500 条）——批量只保存一次 */
+  const runIdsOf = (b: any): string[] => (Array.isArray(b.run_ids) ? b.run_ids.slice(0, 500) : [b.run_id]).map(knownRun);
   R.post('/api/eff/time-review', async (req) => {
     const b = await readJson(req);
-    const rid = knownRun(b.run_id);
+    const ids = runIdsOf(b);
     const e = effStore(); e.time_review ??= {};
     const st = String(b.status || '');
-    if (st === 'clear') delete e.time_review[rid];
-    else if (st === 'exclude' || st === 'include') e.time_review[rid] = { status: st, reason: b.reason ? String(b.reason).slice(0, 300) : undefined, at: new Date().toISOString() };
-    else if (st === 'corrected') {
-      const m = Number(b.minutes);
-      if (!Number.isFinite(m) || m <= 0 || m > 10080) throw new HttpError(400, '修正用时需要 0–10080 之间的分钟数');
-      e.time_review[rid] = { status: 'corrected', minutes: m, reason: b.reason ? String(b.reason).slice(0, 300) : undefined, at: new Date().toISOString() };
-    } else throw new HttpError(400, 'status 只能是 exclude / include / corrected / clear');
-    effSaved('time-review', `${rid} → ${st}`);
-    return e.time_review[rid] ?? null;
+    const reason = b.reason ? String(b.reason).slice(0, 300) : undefined;
+    const at = new Date().toISOString();
+    if (st === 'corrected') {
+      if (!b.minutes_by) { const m = Number(b.minutes); if (!Number.isFinite(m) || m <= 0 || m > 10080) throw new HttpError(400, '修正用时需要 0–10080 之间的分钟数'); }
+    } else if (!['clear', 'exclude', 'include'].includes(st)) throw new HttpError(400, 'status 只能是 exclude / include / corrected / clear');
+    // 批量修正时每条可以带自己的分钟数：minutes_by = { run_id: 分钟 }
+    for (const rid of ids) {
+      if (st === 'clear') delete e.time_review[rid];
+      else if (st === 'corrected') {
+        const m = Number(b.minutes_by?.[rid] ?? b.minutes);
+        if (!Number.isFinite(m) || m <= 0 || m > 10080) throw new HttpError(400, `${rid} 的修正用时不合法`);
+        e.time_review[rid] = { status: 'corrected', minutes: m, reason, at };
+      } else e.time_review[rid] = { status: st as 'exclude' | 'include', reason, at };
+    }
+    effSaved('time-review', `${ids.length > 1 ? `${ids.length} 次运行` : ids[0]} → ${st}`);
+    return ids.length === 1 ? e.time_review[ids[0]] ?? null : { updated: ids.length };
   });
   R.post('/api/eff/cost', async (req) => {
     const b = await readJson(req);
-    const rid = knownRun(b.run_id);
+    const ids = runIdsOf(b);
     const e = effStore(); e.cost ??= {};
-    if (b.cost_usd === null || b.cost_usd === '') delete e.cost[rid];
-    else {
-      const v = Number(b.cost_usd);
-      if (!Number.isFinite(v) || v < 0 || v > 100000) throw new HttpError(400, '费用需要 0–100000 之间的美元数');
-      e.cost[rid] = { cost_usd: v, note: b.note ? String(b.note).slice(0, 300) : undefined, at: new Date().toISOString() };
+    const clear = b.cost_usd === null || b.cost_usd === '';
+    const v = Number(b.cost_usd);
+    if (!clear && (!Number.isFinite(v) || v < 0 || v > 100000)) throw new HttpError(400, '费用需要 0–100000 之间的美元数');
+    const at = new Date().toISOString();
+    for (const rid of ids) {
+      if (clear) delete e.cost[rid];
+      else e.cost[rid] = { cost_usd: v, note: b.note ? String(b.note).slice(0, 300) : undefined, at };
     }
-    effSaved('cost', `${rid} → ${b.cost_usd ?? '清除'}`);
-    return e.cost[rid] ?? null;
+    effSaved('cost', `${ids.length > 1 ? `${ids.length} 次运行` : ids[0]} → ${clear ? '清除' : v}`);
+    return ids.length === 1 ? e.cost[ids[0]] ?? null : { updated: ids.length };
   });
   R.post('/api/eff/quota-log', async (req) => {
     const b = await readJson(req);
@@ -915,6 +926,64 @@ export async function startServer(over: Partial<Config> = {}): Promise<StartedSe
       hub.emit({ type: 'store', updated_at: store.data.updated_at });
     }
     return { ok: true, score: last?.score, manual: last?.manual };
+  });
+
+  R.post('/api/runs/:id/regrade', async (req) => {
+    const b = await readJson(req);
+    const rid = req.params.id;
+    const run = store.data.runs.find((r) => r.run_id === rid);
+    if (!run) throw new HttpError(404, '运行不存在');
+    const rd = path.join(cfg.benchData, 'runs', rid);
+    if (!fs.existsSync(rd)) throw new HttpError(404, `本机没有这次运行的评分目录：${rid}`);
+    const mode = String(b.mode || 'recompute');
+
+    if (mode === 'agent') {
+      // 让外部 Agent 复审：先清掉 agent 项分数（保留人工分），再给出定向评审提示词。
+      // 不自动打分——分数只能由 Agent 回填，规则 2「不伪造分数」。
+      const res = await callBridge<any>(cfg, ['reset-agent-scores', '--data', cfg.benchData,
+                   '--root', cfg.root, '--run', rid], 120000);
+      const cur = store.data.runs.find((r) => r.run_id === rid);
+      if (cur && res?.score) {
+        store.updateRun({ ...cur, score: res.score, graded: true, synced_at: new Date().toISOString() } as StoreRun);
+        store.save();
+        hub.emit({ type: 'store', updated_at: store.data.updated_at });
+      }
+      const s = await loadSpec();
+      const task = s.tasks.find((t) => t.id === run.task);
+      const text = reviewPrompt({ root: cfg.root, bench: `${s.cfg.name} ${s.cfg.version}`,
+        scope: { run_id: rid, ref: run.ws_ref, task: run.task, taskName: task?.name } });
+      return { mode, reset: res?.removed || [], kept: res?.kept || [], prompt: text, score: res?.score };
+    }
+
+    // recompute：用已有 metrics 重算；probe：重跑全部探针（会按 rubric 重新采集）
+    // 两者都走 grade 任务：--skip-graded 对应“只重算”，不带则重跑探针。
+    const job = gradeRuns([rd], { skip: mode === 'recompute', refs: run.ws_ref ? [run.ws_ref] : [] });
+    return { mode, job };
+  });
+
+  R.get('/api/runs/:id/score-history', async (req) => {
+    const rid = req.params.id;
+    const rd = path.join(cfg.benchData, 'runs', rid);
+    if (!fs.existsSync(rd)) throw new HttpError(404, `本机没有这次运行的评分目录：${rid}`);
+    const res = await callBridge<any>(cfg, ['score-history', '--data', cfg.benchData, '--run', rid], 60000);
+    return res;
+  });
+
+  R.post('/api/runs/:id/score-restore', async (req) => {
+    const b = await readJson(req);
+    const rid = req.params.id;
+    if (!b.file) throw new HttpError(400, '需要 file（归档文件名，见评分历史）');
+    const rd = path.join(cfg.benchData, 'runs', rid);
+    if (!fs.existsSync(rd)) throw new HttpError(404, `本机没有这次运行的评分目录：${rid}`);
+    const rec = await callBridge<any>(cfg, ['restore-score', '--data', cfg.benchData, '--root', cfg.root,
+                                            '--run', rid, '--file', String(b.file)], 120000);
+    const cur = store.data.runs.find((r) => r.run_id === rid);
+    if (cur && rec?.score) {
+      store.updateRun({ ...cur, score: rec.score, graded: true, synced_at: new Date().toISOString() } as StoreRun);
+      store.save();
+      hub.emit({ type: 'store', updated_at: store.data.updated_at });
+    }
+    return { ok: true, score: rec?.score };
   });
 
   // 任务

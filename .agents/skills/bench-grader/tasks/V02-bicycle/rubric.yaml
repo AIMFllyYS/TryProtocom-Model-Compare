@@ -71,7 +71,7 @@ items:
   - {id: V02-S03, dim: 3d, tier: advanced, method: auto, edition: detail, module: drivetrain, desc: 传动系统零件（曲柄 / 牙盘 / 踏板 / 链条 / 飞轮 / 后拨）在部件树里能找到名字, metric: capture.expected.drivetrain, rule: {type: ratio}}
   - {id: V02-S04, dim: 3d, tier: advanced, method: auto, edition: detail, module: wheels, desc: 轮组零件（轮毂 / 辐条 / 轮圈 / 轮胎）在部件树里能找到名字, metric: capture.expected.wheels, rule: {type: ratio}}
   - {id: V02-S05, dim: 3d, tier: advanced, method: auto, edition: detail, module: brakes, desc: 刹车零件在部件树里能找到名字, metric: capture.expected.brakes, rule: {type: ratio}}
-  - {id: V02-R04, dim: 3d, tier: excellent, method: auto, edition: detail, module: contact, desc: 关键接触成立（车轮—地面、链条—牙盘 / 飞轮、刹车—轮圈）, metric: rig.contacts_ok_ratio, rule: {type: ratio}}
+  - {id: V02-R04, dim: 3d, tier: excellent, method: auto, edition: detail, module: contact, desc: 关键接触成立（车轮—地面、链条—牙盘 / 飞轮、刹车—轮圈）, metric: rig.contacts_ok_ratio, rule: {type: ratio}, na_when: "v.get('rig.contacts_evaluable') is False"}
   - id: V02-H04
     dim: 3d
     tier: basic

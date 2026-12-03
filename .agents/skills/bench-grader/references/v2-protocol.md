@@ -1,4 +1,4 @@
-﻿# Coding Bench v2.0 协议
+# Coding Bench v2.0 协议
 
 v1.0 已冻结为“历史版”：题库、分数、榜单口径一律不变（仅在 `data/v1.1-errata.json` 里登记评分器勘误，不回改历史分）。
 v2.0 是另起的题库（`rubric.yaml` 里 `suite: v2`），独立出榜。
@@ -132,3 +132,56 @@ T06（StudySpot 需求澄清，有人值守）**不并入 v2 榜单**：它要�
 V01–V06 的 agent 维度引入 _common/agent-acceptance.yaml（条目 AC01–AC15），探针为 hygiene / boundary / evidence / explore（外加既有的 claims 与 build）。板块、判分、越界线索的复核流程、探索测试格式与校准方法见 agent-acceptance.md。
 
 命令：`bench.py ingest-exploration`、`bench.py agent-sample`、`bench.py agent-calibration`（对应 `wb ingest exploration|sample|calibration`）。
+
+## 11. 评分器版本、重评与归档（v2.1）
+
+### 版本
+
+`score.json` 带 `scorer_version`（当前 `v2.1`）、`rubric_hash`、`computed_at`、`computed_mode`。
+历史分统一盖 `legacy-1`（`scripts/migrate_scorer_stamp.py`，只补字段、不重算）。
+汇总与导出按版本区分口径，不靠重算把它们混为一谈。
+
+### 只读路径不再写盘
+
+`aggregate` / `review` / `snapshot` / `wb board` / `wb show` 默认**读已有 score.json，不重算、不写盘**。
+改评分器不会让旧榜单跟着变；要重算必须显式：
+
+```
+python scripts/bench.py aggregate --recompute            # 只算不写
+python scripts/bench.py aggregate --recompute --persist  # 写回（会归档旧分）
+wb regrade <run_id> --mode recompute|probe|agent
+```
+
+### 三种重评模式
+
+| 模式 | 语义 | 耗时 |
+|---|---|---|
+| `recompute` | 用已有 `metrics.json` 重算 | 秒级 |
+| `probe` | 重跑 rubric 声明的全部探针 | 分钟级 |
+| `agent` | 清掉 agent 项分数（保留人工分），产出定向评审提示词 | 立即，等 Agent 回填 |
+
+入口：工作台已完成卡片右键 / `wb regrade` / `POST /api/runs/:id/regrade`。
+
+`agent` 模式**绝不动** `by == "human"` 的分数（含已被人工覆盖、带 `agent_score` 的项），
+旧值写入 `manual_scores.history.json`。
+
+### 归档与回滚
+
+重评前先把旧 `score.json` 原样收进 `runs/<id>/scores/<UTC>_<mode>.json`，
+并追加 `scores/index.json`（时间、模式、评分器版本、总分、是否封顶、待评数）。
+
+```
+wb score-history <run_id>            # 看历史版本
+wb score-restore <run_id> <文件>     # 回滚（回滚前也会归档当前版本）
+```
+
+### 历史分勘误
+
+```
+python scripts/errata_v2_1.py --data bench-data
+```
+
+在**临时副本**里用新口径重算，输出 `data/v2.1-errata.json`（`original` / `corrected` / `total_delta`），
+**不写回 `bench-data`**。是否采纳由人决定；采纳走 `wb regrade --mode recompute`。
+
+

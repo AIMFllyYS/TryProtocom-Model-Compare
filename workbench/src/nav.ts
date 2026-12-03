@@ -1,4 +1,4 @@
-import { BookOpen, Boxes, Download, GitCompareArrows, LayoutGrid, ListChecks, MonitorPlay, Settings2, SquareTerminal, Trophy } from 'lucide-react';
+import { BookOpen, Boxes, Download, Gauge, GitCompareArrows, LayoutGrid, ListChecks, MonitorPlay, Settings2, SquareTerminal, Trophy } from 'lucide-react';
 import type { View } from './lib/router';
 
 export interface NavItem { id: View; label: string; icon: typeof Boxes; key?: string; desc: string; hidden?: boolean }
@@ -16,6 +16,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'run', label: '执行', items: [
       { id: 'runs', label: '运行', icon: ListChecks, key: 'r', desc: '交付检测、登记评分、预览与打分' },
+      { id: 'usage', label: '用量核实', icon: Gauge, key: 'u', desc: '用时核实（超长 / 过短）、费用补录、额度读数与覆盖情况' },
       { id: 'stage', label: '预览舞台', icon: MonitorPlay, key: 's', desc: 'HTML / 开发服务器 / 视频预览与控制台' },
     ],
   },

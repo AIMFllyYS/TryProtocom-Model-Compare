@@ -15,15 +15,23 @@
 - 严格对照锚点；介于两档之间取低档；备注写出扣分原因，便于复核。
 - 建议两位评审各评一次，分差 ≥ 2 的项讨论后定分（可选）。
 
-## Agent 审查
-- 只评 `method: agent` 的项。
+## Agent 审查（`method: agent`）
+- 只评 `method: agent` 的项，不跨界改动 `method: human` 项。
 - 每项必须在 `note` 写证据：文件路径 + 行号，或可复现的现象描述。
 - 没有把握的项留空，交给用户。
 - 不查看模型名；只按 `open` 列给出的路径阅读产出。
 - 导入时加 `--by agent`；用户之后导入同一项会覆盖 agent 分数。
 
+## v2.0 端测 Agent 代理人工评审（`method: human`，用户授权模式）
+针对 v2.0（`V01–V08`）`method: human` 项，在用户明确授权启动“端测人工评审”任务时，可由多模态端测 Agent 按仓库 `docs/agent-human-grading-sop.md` 执行（v1.0 `T01–T08` 保持冻结不动）：
+- **绝对红线**：严禁复用 `_grading/capture/`、`_grading/screens/`、`rig_audit`/`voxel_audit` 等自动探针产物推算人工分，严禁写 Playwright 批量点击/像素对比脚本或读源码猜视觉与流畅度。
+- **视频类（`V07A`/`V07C`/`V08` 及带 mp4 的 `V03`）**：纯 `ffmpeg` 从 `t=0` 按 `1 fps` 全片抽帧拼 `3×3` 九宫格，视觉模型逐张亲眼看完；疑点暗场/冻帧加抽 `8 fps` 局部复核；亲听原声并核对 `ebur128` 响度与波形图。
+- **网页/3D 类（`V01–V06` 与无 mp4 的 `V03`）**：绕开 Workbench `#/stage`，本地随机端口托管产物，用内置浏览器真人走查全部控件、拖拽环绕特写、进入内部、测低仰角防穿地与 `390×844` 手机端（切视口后等 2 帧 `rAF` 稳定再截图），逐张亲眼审看所有截图并核验 `__bench.setView` 契约视角；另在 GPU 空档独立补采只读 F12 性能指标（并发重 3D 浏览器 ≤ 2 路，识别 `EffectComposer` 引起的 `calls=1, triangles<=2` 覆盖）。
+- **横评与尺规**：禁止单模型纵评；每题先抽 3–4 样本建立 `2 / 5 / 8 / 10` 视觉标杆后横向评完，统一以 `scale: "human-10"`（`0..10` 整数）对照 `config/human-levels.json` 定档，禁止与旧 `0–3` 混排；每条 `note` 均以 `[端测评审]` 开头记录画面/交互实见、F12/检片数据与定档依据。
+- **冷备与写入**：批量清分或写入前先冷备份 `bench-data/runs/V*/{manual_scores.json,score.json}`；使用 `wb score <run_id> <item_id> <0-10> --by human --scale human-10 --note "..."` 或带 `x-wb-token` 的 `POST /api/runs/:id/manual`（`timeout >= 180s`），写盘期间禁止并发 `wb sync`，全部完成后执行一次 `wb sync --json`。
+
 ## 导入
 ```bash
 python scripts/bench.py ingest-scores <csv> --by human|agent
 ```
-CSV 至少包含 `item_id, alias, score`；score 为 0–3，可带小数；空值忽略。
+CSV 至少包含 `item_id, alias, score`；score 为 0–3，可带小数；空值忽略。0–10 档（`human-10`）人工分请通过工作台预览页、`wb score ... --by human --scale human-10` 或 `POST /api/runs/:id/manual` 写入。

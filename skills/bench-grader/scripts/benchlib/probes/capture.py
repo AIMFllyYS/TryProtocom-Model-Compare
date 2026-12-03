@@ -20,10 +20,21 @@ from pathlib import Path
 
 from ..common import RunContext
 from .captlib import NAMES_JS, RIG_JS, VOXEL_JS
-from .jslib import LAST_RENDERER, browser_session, distinct_count, thumb
+from .jslib import BrowserUnavailableError, LAST_RENDERER, browser_session, distinct_count, goto_with_cdn_retry, page_url, thumb
 
 
 # ------------------------------------------------------------------ 公共：打开页面
+
+
+def _allowed_hosts(ctx: RunContext, opts: dict) -> list[str]:
+    if opts.get("allowed_hosts"):
+        return list(opts["allowed_hosts"])
+    hosts: list[str] = []
+    for p in ctx.rubric.get("probes") or []:
+        for h in ((p.get("opts") or {}).get("allowed_hosts") or []):
+            if h not in hosts:
+                hosts.append(h)
+    return hosts
 
 
 def _entry_rel(ctx: RunContext, opts: dict) -> str:
@@ -45,26 +56,29 @@ def _entry_url(ctx: RunContext, opts: dict) -> str | None:
         if not cands:
             return None
         entry = cands[0]
-    return entry.resolve().as_uri() + opts.get("query", "")
+    url, _mode = page_url(root, entry, opts.get("query", ""))
+    return url
 
 
 @contextmanager
-def open_page(ctx: RunContext, opts: dict, viewport=(1280, 720)):
+def open_page(ctx: RunContext, opts: dict, viewport=(1280, 720), owner: str = "capture"):
     """打开被测页面；加载失败时 yield None。不记录报错 / 网络请求（那是 browser 探针的职责）。"""
     url = _entry_url(ctx, opts)
     if url is None:
         yield None
         return
     headless = (ctx.cfg.get("browser") or {}).get("headless", True)
+    allowed = _allowed_hosts(ctx, opts)
     with browser_session(headless) as browser:
-        ctx.metrics.set("capture.gl_renderer", LAST_RENDERER.get("renderer"))
+        if owner == "capture":
+            ctx.metrics.set("capture.gl_renderer", LAST_RENDERER.get("renderer"))
         c = browser.new_context(viewport={"width": viewport[0], "height": viewport[1]})
         page = c.new_page()
         page.set_default_timeout(int(opts.get("timeout_s", 30)) * 1000)
         try:
-            page.goto(url, wait_until="load", timeout=60000)
+            goto_with_cdn_retry(page, url, allowed, wait_until="load", timeout=60000, retries=2)
         except Exception as e:  # noqa: BLE001
-            ctx.metrics.notes.append(f"capture: 页面加载失败 {str(e)[:200]}")
+            ctx.metrics.notes.append(f"{owner}: 页面加载失败 {str(e)[:200]}")
             c.close()
             yield None
             return
@@ -113,6 +127,46 @@ def luma_stats(png: bytes) -> dict:
 
 def _nonblank(st: dict) -> bool:
     return st["std"] > 3.0 and st["mode_frac"] < 0.985
+
+
+def _settled_shot(page, budget_ms: int = 12000, step_ms: int = 700, strong_std: float = 12.0):
+    """截首屏，但允许等页面从 loading 态进入正式画面；对暂停在 t=0 的 __hf 动效作品会小步推进时间轴。
+
+    规则：在预算内每 step_ms 截一张，
+      - 命中“明显有内容”（std > strong_std）立刻返回，算非空白；
+      - 否则继续等（若存在 window.__hf.seek 则尝试推进到淡入之后）；预算用尽后返回最后一帧，用统一阈值判定。
+    这样既不改变“真的空白要判空白”的语义，也不会把加载中或 t=0 淡入黑屏误判成空白。
+    """
+    waited = 0
+    step_idx = 0
+    png = page.screenshot()
+    st = luma_stats(png)
+    while waited < budget_ms:
+        if st["std"] > strong_std:
+            return png, True
+        step_idx += 1
+        try:
+            seeked = page.evaluate(
+                """async (idx) => {
+                  const hf = window.__hf;
+                  if (!hf || typeof hf.seek !== 'function') return false;
+                  const dur = (typeof hf.duration === 'number' && hf.duration > 0) ? hf.duration : 10;
+                  const t = Math.min(0.5 + (idx - 1) * 0.7, dur * 0.35);
+                  const r = hf.seek(t);
+                  if (r && typeof r.then === 'function') await r;
+                  await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+                  return true;
+                }""",
+                step_idx,
+            )
+        except Exception:  # noqa: BLE001
+            seeked = False
+        if not seeked:
+            page.wait_for_timeout(step_ms)
+        waited += step_ms
+        png = page.screenshot()
+        st = luma_stats(png)
+    return png, _nonblank(st)
 
 
 # ------------------------------------------------------------------ capture
@@ -199,6 +253,7 @@ def match_expected(expected: list, pool: list[str]) -> tuple[dict, dict]:
 
 def capture_probe(ctx: RunContext, opts: dict) -> None:
     m = ctx.metrics
+    m.clear_prefixes(("capture.",))
     try:
         import playwright  # noqa: F401
     except ImportError:
@@ -211,7 +266,21 @@ def capture_probe(ctx: RunContext, opts: dict) -> None:
     manifest: dict = {"views": [], "orbit": [], "parts": {}, "expected": {}}
     scene_path = "__scene"
 
-    with open_page(ctx, opts) as page:
+    try:
+        with open_page(ctx, opts, owner="capture") as page:
+            _run_capture_page(ctx, opts, m, cfg, views, outdir, manifest, scene_path, page)
+    except BrowserUnavailableError as exc:
+        m.clear_prefixes(("capture.",))
+        reason = f"评测机缺少可用 Chromium 浏览器：{exc}"
+        m.mark_na("capture.*", reason)
+        m.notes.append(f"capture: {reason}")
+        return
+    (outdir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def _run_capture_page(ctx: RunContext, opts: dict, m, cfg: dict, views: list,
+                      outdir: Path, manifest: dict, scene_path: str, page) -> None:
+    if True:
         if page is None:
             m.set("capture.default_nonblank", False)
             m.set("capture.views_total", len(views))
@@ -221,9 +290,16 @@ def capture_probe(ctx: RunContext, opts: dict) -> None:
             return
 
         # 默认画面（首屏）
-        first = page.screenshot()
+        #
+        # 不能只截一张：很多作品首屏有一个 loading 遮罩 / 进度条或入场动画，
+        # 单点取样一旦撞上那一帧就会被判“首屏空白” → Tier0 失败 → 总分封顶。
+        # 实测 V06-391bc0bc：5 个命名视角全部 rendered=true（std 26~45），
+        # 唯独 default.png 拍到 “ASSEMBLING LIGHT 1%” 的加载帧（std=3.09、
+        # mode_frac=0.987，两项都只是刚刚压线），结果 raw_total 85.39 被 cap 到 40。
+        # 改成在预算内轮询：取到有内容的帧就停，始终没有才算空白。
+        first, nb = _settled_shot(page, int(cfg.get("first_poll_ms", 12000)))
         (outdir / "default.png").write_bytes(first)
-        m.set("capture.default_nonblank", _nonblank(luma_stats(first)))
+        m.set("capture.default_nonblank", nb)
         m.artifacts["capture_default"] = str(outdir / "default.png")
 
         # 命名视角
@@ -300,7 +376,6 @@ def capture_probe(ctx: RunContext, opts: dict) -> None:
                 m.set("capture.expected_all", sum(found.values()) / len(found))
             manifest["parts"] = {"tree": tree[:600], "tree_error": names.get("tree_error")}
             manifest["expected"] = found
-    (outdir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 # ------------------------------------------------------------------ scene_audit
@@ -312,6 +387,7 @@ _SEEK_JS = """async (a) => { const parts = a.path.split('.'); const get = (p) =>
 
 def scene_audit_probe(ctx: RunContext, opts: dict) -> None:
     m = ctx.metrics
+    m.clear_prefixes(("rig.",))
     try:
         import playwright  # noqa: F401
     except ImportError:
@@ -322,42 +398,49 @@ def scene_audit_probe(ctx: RunContext, opts: dict) -> None:
     args = {"scene": "__scene", "tol": audit.get("tol"), "exclude": audit.get("exclude"), "include": audit.get("include"),
             "overlay": audit.get("overlay"), "contacts": cfg.get("contacts") or []}
     series: list[dict] = []
-    with open_page(ctx, opts) as page:
-        if page is None:
-            m.mark_na("rig.*", "页面无法加载，无法审计场景")
-            return
-        if not wait_scene(page, "__scene", float(opts.get("wait_s", 15))):
-            m.mark_na("rig.*", "页面没有暴露可遍历的 __scene（非 three.js 作品，或未按契约挂出）")
-            return
-        first = page.evaluate(RIG_JS, args)
-        if not first or not first.get("subject"):
-            m.mark_na("rig.*", "场景里找不到可审计的主体网格")
-            return
-        series.append(first)
-        motion = cfg.get("motion") or {}
-        try:
-            times = motion.get("times")
-            if motion.get("seek") and not times and motion.get("fractions"):
-                # 时长由作品自己决定：按 <seek 所在对象>.duration 的比例取点
-                owner = ".".join(str(motion["seek"]).split(".")[:-1]) or "window"
-                dur = page.evaluate("(p) => { let o = window; for (const k of p.split('.')) { if (!k || k === 'window') continue; o = o && o[k]; } return o && typeof o.duration === 'number' ? o.duration : null; }", owner)
-                if isinstance(dur, (int, float)) and dur > 0:
-                    times = [round(float(f) * float(dur), 3) for f in motion["fractions"]]
-            if motion.get("seek") and times:
-                for t in times:
-                    page.evaluate(_SEEK_JS, {"path": motion["seek"], "t": t})
-                    page.wait_for_timeout(int(motion.get("settle_ms", 350)))
-                    r = page.evaluate(RIG_JS, {**args, "contacts": []})
-                    if r and r.get("subject"):
-                        series.append(r)
-            elif motion.get("samples"):
-                for _ in range(int(motion["samples"])):
-                    page.wait_for_timeout(int(motion.get("interval_ms", 500)))
-                    r = page.evaluate(RIG_JS, {**args, "contacts": []})
-                    if r and r.get("subject"):
-                        series.append(r)
-        except Exception as e:  # noqa: BLE001
-            m.notes.append(f"scene_audit: 运动采样中断 {str(e)[:200]}")
+    try:
+        with open_page(ctx, opts, owner="scene_audit") as page:
+            if page is None:
+                m.mark_na("rig.*", "页面无法加载，无法审计场景")
+                return
+            if not wait_scene(page, "__scene", float(opts.get("wait_s", 15))):
+                m.mark_na("rig.*", "页面没有暴露可遍历的 __scene（非 three.js 作品，或未按契约挂出）")
+                return
+            first = page.evaluate(RIG_JS, args)
+            if not first or not first.get("subject"):
+                m.mark_na("rig.*", "场景里找不到可审计的主体网格")
+                return
+            series.append(first)
+            motion = cfg.get("motion") or {}
+            try:
+                times = motion.get("times")
+                if motion.get("seek") and not times and motion.get("fractions"):
+                    # 时长由作品自己决定：按 <seek 所在对象>.duration 的比例取点
+                    owner = ".".join(str(motion["seek"]).split(".")[:-1]) or "window"
+                    dur = page.evaluate("(p) => { let o = window; for (const k of p.split('.')) { if (!k || k === 'window') continue; o = o && o[k]; } return o && typeof o.duration === 'number' ? o.duration : null; }", owner)
+                    if isinstance(dur, (int, float)) and dur > 0:
+                        times = [round(float(f) * float(dur), 3) for f in motion["fractions"]]
+                if motion.get("seek") and times:
+                    for t in times:
+                        page.evaluate(_SEEK_JS, {"path": motion["seek"], "t": t})
+                        page.wait_for_timeout(int(motion.get("settle_ms", 350)))
+                        r = page.evaluate(RIG_JS, {**args, "contacts": []})
+                        if r and r.get("subject"):
+                            series.append(r)
+                elif motion.get("samples"):
+                    for _ in range(int(motion["samples"])):
+                        page.wait_for_timeout(int(motion.get("interval_ms", 500)))
+                        r = page.evaluate(RIG_JS, {**args, "contacts": []})
+                        if r and r.get("subject"):
+                            series.append(r)
+            except Exception as e:  # noqa: BLE001
+                m.notes.append(f"scene_audit: 运动采样中断 {str(e)[:200]}")
+    except BrowserUnavailableError as exc:
+        m.clear_prefixes(("rig.",))
+        reason = f"评测机缺少可用 Chromium 浏览器：{exc}"
+        m.mark_na("rig.*", reason)
+        m.notes.append(f"scene_audit: {reason}")
+        return
     publish_rig(m, series)
     (ctx.work_dir / "rig_audit.json").write_text(json.dumps({"series": series}, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -373,8 +456,22 @@ def publish_rig(m, series: list[dict]) -> None:
     m.set("rig.samples", len(series))
     contacts = first.get("contacts") or []
     if contacts:
-        m.set("rig.contacts_ok_ratio", sum(1 for c in contacts if c["ok"]) / len(contacts))
-        m.set("rig.contacts_found_ratio", sum(1 for c in contacts if c["found"]) / len(contacts))
+        found = [c for c in contacts if c["found"]]
+        # 只在“找得到的接触”里算成立比例：找不到命名部件时该条接触无法判定，
+        # 按 0 分算等于把“检查器看不到”当成“结构没做好”（rubric 明确要求记 N/A）。
+        m.set("rig.contacts_ok_ratio", sum(1 for c in found if c["ok"]) / len(found) if found else None)
+        m.set("rig.contacts_found_ratio", len(found) / len(contacts))
+        m.set("rig.contacts_found_count", len(found))
+        m.set("rig.contacts_total", len(contacts))
+        # 没有任何一条接触能判定 → 整个接触项记 N/A，交给人工项判断
+        m.set("rig.contacts_evaluable", bool(found))
+        missing = [c.get("label") or "?" for c in contacts if not c["found"]]
+        if missing:
+            m.notes.append(f"scene_audit: 接触项无法判定（找不到命名部件）：{'、'.join(missing)}"
+                           "；这些接触不计入比例，改由人工项判断")
+        if not found:
+            m.mark_na("rig.contacts_ok_ratio",
+                      f"所有关键接触都找不到命名部件（{len(contacts)} 条）：{('、'.join(missing))[:120]}")
 
 
 # ------------------------------------------------------------------ voxel_audit
@@ -382,24 +479,32 @@ def publish_rig(m, series: list[dict]) -> None:
 
 def voxel_audit_probe(ctx: RunContext, opts: dict) -> None:
     m = ctx.metrics
+    m.clear_prefixes(("voxel.",))
     try:
         import playwright  # noqa: F401
     except ImportError:
         m.mark_na("voxel.*", "未安装 playwright")
         return
     res = None
-    with open_page(ctx, opts) as page:
-        if page is None:
-            m.set("voxel.available", False)
-            return
-        if not wait_scene(page, "__scene", float(opts.get("wait_s", 20))):
-            m.set("voxel.available", False)
-            m.notes.append("voxel_audit: 页面没有暴露可遍历的 __scene")
-            return
-        try:
-            res = page.evaluate(VOXEL_JS, {"scene": "__scene", "block_size_from": opts.get("block_size_from"), "min_blocks": opts.get("min_blocks", 50)})
-        except Exception as e:  # noqa: BLE001
-            m.notes.append(f"voxel_audit 失败: {str(e)[:300]}")
+    try:
+        with open_page(ctx, opts, owner="voxel_audit") as page:
+            if page is None:
+                m.set("voxel.available", False)
+                return
+            if not wait_scene(page, "__scene", float(opts.get("wait_s", 20))):
+                m.set("voxel.available", False)
+                m.notes.append("voxel_audit: 页面没有暴露可遍历的 __scene")
+                return
+            try:
+                res = page.evaluate(VOXEL_JS, {"scene": "__scene", "block_size_from": opts.get("block_size_from"), "min_blocks": opts.get("min_blocks", 50)})
+            except Exception as e:  # noqa: BLE001
+                m.notes.append(f"voxel_audit 失败: {str(e)[:300]}")
+    except BrowserUnavailableError as exc:
+        m.clear_prefixes(("voxel.",))
+        reason = f"评测机缺少可用 Chromium 浏览器：{exc}"
+        m.mark_na("voxel.*", reason)
+        m.notes.append(f"voxel_audit: {reason}")
+        return
     publish_voxel(m, res)
     if res:
         (ctx.work_dir / "voxel_audit.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")

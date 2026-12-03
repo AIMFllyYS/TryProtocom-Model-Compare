@@ -149,7 +149,7 @@ Skills    wb skills sync   把 skills/ 镜像到 .agents/skills/（不含 hidden
           wb run discard <ref|run_id> [--reason …] | wb run restore <ref|run:run_id> | wb trash
           wb trash purge <id>… --yes | wb trash purge --all --yes   永久删除（仅回收站内条目，无法恢复）
 评分      wb grade [run_id…|--all] [--task T05] [--fast] [--skip-graded] | wb review [--task T05] | wb ingest <pairwise|scores> <文件> | wb ingest <exploration|sample|calibration>
-          wb pending [--method agent|human] [--task T05] | wb score <run_id> <item_id> <0-3> --note "证据" [--by agent]
+          wb pending [--method agent|human] [--task T05] | wb score <run_id> <item_id> <0-3|0-10|clear> --note "证据" [--by agent|human] [--scale human-10]
           wb show <run_id> | wb sync
 结果      wb board | wb compare <关键词> <关键词>… | wb report <供应商>/<模型> | wb export [--formats csv,md,xlsx,png,html]
 预览      wb preview <文件|目录|ref|URL> [--show] [--no-inject] | wb sessions | wb close <session>
@@ -271,6 +271,48 @@ async function main() {
       await maybeWait(job); return;
     }
     case 'review': { await maybeWait(await post<JobInfo>('/api/jobs', { kind: 'review', task: sub || str('task') })); return; }
+    case 'regrade': {
+      // wb regrade <run_id> [--mode recompute|probe|agent]
+      //   recompute 用已有探针结果重算（秒级）；probe 重跑全部探针（分钟级）；
+      //   agent 清掉 agent 项分数并给出定向评审提示词（人工分不动）。
+      // 每次重评都会先归档旧分到 runs/<id>/scores/，可用 wb score-restore 回滚。
+      if (!sub) die('用法：wb regrade <run_id> [--mode recompute|probe|agent]');
+      const mode = str('mode') || 'recompute';
+      if (!['recompute', 'probe', 'agent'].includes(mode)) die('--mode 只能是 recompute / probe / agent');
+      const r = await post<any>(`/api/runs/${encodeURIComponent(sub)}/regrade`, { mode });
+      if (mode === 'agent') {
+        const n = (r.reset || []).length;
+        return out(r, () => {
+          console.log(`✔ 已清掉 ${n} 个 Agent 项分数（人工分保留 ${(r.kept || []).length} 项）`);
+          console.log(`  评分历史：wb score-history ${sub}`);
+          console.log(`\n把下面的提示词交给评分 Agent：\n`);
+          console.log(r.prompt);
+        });
+      }
+      await maybeWait(r.job); return;
+    }
+    case 'score-history': {
+      if (!sub) die('用法：wb score-history <run_id>');
+      const r = await get<any>(`/api/runs/${encodeURIComponent(sub)}/score-history`);
+      return out(r, () => {
+        const c = r.current || {};
+        console.log(`当前：总分 ${fmt(c.total, 2)}  评分器 ${c.scorer_version || '—'}  ` +
+                    `${c.capped ? `已封顶（原值 ${fmt(c.raw_total, 2)}）` : '未封顶'}  于 ${c.computed_at || '—'}`);
+        const a = r.archives || [];
+        if (!a.length) return console.log('还没有历史版本（第一次重评时会归档当前分数）');
+        table([['归档文件', '时间', '模式', '总分', '评分器', '待评'],
+               ...a.map((e: any) => [e.file, String(e.at || '').slice(0, 19), e.mode || '—',
+                                      fmt(e.total, 2), e.scorer_version || '—', e.pending ?? '—'])]);
+        console.log(`\n回滚：wb score-restore ${sub} <归档文件>`);
+      });
+    }
+    case 'score-restore': {
+      // wb score-restore <run_id> <归档文件名>
+      const [runId, file] = [sub, rest[0]];
+      if (!runId || !file) die('用法：wb score-restore <run_id> <归档文件>   （文件见 wb score-history）');
+      const r = await post<any>(`/api/runs/${encodeURIComponent(runId)}/score-restore`, { file });
+      return out(r, () => console.log(`✔ 已回滚到 ${file}：总分 ${fmt(r.score?.total, 2)}`));
+    }
     case 'ingest': {
       const file = rest[0] || str('file');
       if (['exploration', 'sample', 'calibration'].includes(sub || '')) {
@@ -301,16 +343,25 @@ async function main() {
       return out(rows, () => {
         if (!rows.length) return console.log('没有待评项 ✔');
         for (const r of rows) console.log(`${r.run_id}  ${r.alias || ''}  ${r.item_id} [${r.method}·${r.tier}]  ${r.desc}\n    产出 ${r.open}\n    锚点 ${(r.anchors || []).map((a: string, i: number) => `${i}=${a}`).join(' | ')}`);
-        console.log(`\n共 ${rows.length} 项。打分：wb score <run_id> <item_id> <0-3> --note "文件:行号 / 现象" --by agent`);
+        console.log(`\n共 ${rows.length} 项。打分：wb score <run_id> <item_id> <0-3> --note "文件:行号 / 现象" --by agent（人工 0–10 档加 --by human --scale human-10）`);
       });
     }
     case 'score': {
       const [itemId, score] = rest;
-      if (!sub || !itemId || score == null) die('用法：wb score <run_id> <item_id> <0-3|clear> --note "证据" [--by agent|human]');
+      if (!sub || !itemId || score == null) die('用法：wb score <run_id> <item_id> <0-3|0-10|clear> --note "证据" [--by agent|human] [--scale human-10]');
       const by = str('by') || 'agent';
+      const scale = str('scale') || '';
+      if (scale && scale !== 'human-10') die('不支持的 --scale：仅允许 human-10');
+      if (scale === 'human-10' && by !== 'human') die('--scale human-10 必须配合 --by human 使用');
+      if (score !== 'clear') {
+        const n = Number(score);
+        if (!Number.isFinite(n)) die(`分数无法解析：${score}`);
+        if (scale === 'human-10' && (!Number.isInteger(n) || n < 0 || n > 10)) die('人工 0–10 档只接受 0 到 10 的整数');
+        if (!scale && (n < 0 || n > 3)) die('0–3 档只接受 0 到 3 的数值；人工 0–10 档请加 --by human --scale human-10');
+      }
       if (by === 'agent' && !str('note') && score !== 'clear') die('agent 评分必须附证据：--note "文件:行号 或 可复现的现象"（bench-grader 规则 2）');
-      const r = await post(`/api/runs/${encodeURIComponent(sub)}/manual`, { item: itemId, score: score === 'clear' ? '' : Number(score), note: str('note') || '', by });
-      return out(r, () => console.log(`✔ ${sub} ${itemId} = ${score}（by ${by}）→ 运行总分 ${fmt(r.score?.total, 2)}，剩余待评 ${r.score?.pending?.length ?? '?'}`));
+      const r = await post(`/api/runs/${encodeURIComponent(sub)}/manual`, { item: itemId, score: score === 'clear' ? '' : Number(score), note: str('note') || '', by, ...(scale ? { scale } : {}) });
+      return out(r, () => console.log(`✔ ${sub} ${itemId} = ${score}（by ${by}${scale ? ` · ${scale}` : ''}）→ 运行总分 ${fmt(r.score?.total, 2)}，剩余待评 ${r.score?.pending?.length ?? '?'}`));
     }
     case 'show': {
       if (!sub) die('用法：wb show <run_id>');

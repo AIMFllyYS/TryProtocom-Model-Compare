@@ -128,8 +128,29 @@ def test_rig_floating_and_contacts_and_seek(tmp_path):
     assert v["rig.floating_ratio"] == 0.0          # 初始姿态：头贴着身体
     assert v["rig.motion_floating_max"] > 0.2        # t=6：头飞走了
     assert v["rig.subject_parts"] == 3               # 地面被识别为环境
-    assert v["rig.contacts_ok_ratio"] == pytest.approx(1 / 3)  # 轮-地成立；头-地不成立；tail 不存在
+    # tail 在场景里根本不存在 → 这条接触无法判定，**不计入比例**（rubric 要求找不到命名部件记 N/A）。
+    # 所以分母只有 2 条可判定的接触：轮-地成立、头-地不成立 → 1/2。
+    assert v["rig.contacts_ok_ratio"] == pytest.approx(1 / 2)
     assert v["rig.contacts_found_ratio"] == pytest.approx(2 / 3)
+    assert v["rig.contacts_found_count"] == 2 and v["rig.contacts_total"] == 3
+    assert v["rig.contacts_evaluable"] is True
+
+
+def test_rig_all_contacts_unresolvable_is_na(tmp_path):
+    """一条接触都找不到命名部件时：整项记 N/A，而不是按 0 分算。"""
+    _write(tmp_path, RIG_PAGE)
+    rubric = {"capture": {"contacts": [{"a": "nosuchpart", "b": "ground", "tol": 0.02, "label": "不存在-地"},
+                                       {"a": "tail", "b": "body", "tol": 0.02, "label": "尾巴-身体"}]}}
+    ctx = _ctx(tmp_path, rubric)
+    capture.scene_audit_probe(ctx, {"wait_ms": 200})
+    v = ctx.metrics.values
+    assert v["rig.contacts_evaluable"] is False
+    assert v["rig.contacts_found_count"] == 0
+    # 指标登记为 N/A（不进分母），并写明原因，供评分页显示
+    from benchlib.common import Metrics
+    m: Metrics = ctx.metrics
+    assert m.is_na("rig.contacts_ok_ratio")
+    assert any("接触项无法判定" in n for n in ctx.metrics.notes)
 
 
 def test_rig_deep_clip(tmp_path):

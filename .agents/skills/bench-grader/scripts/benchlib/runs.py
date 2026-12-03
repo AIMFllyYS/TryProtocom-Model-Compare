@@ -11,7 +11,7 @@ from pathlib import Path
 from . import v2 as v2lib
 from .common import Metrics, RunContext, bench_config, dump_json, load_json, load_rubric
 from .probes import REGISTRY
-from .scoring import load_manual, score_run
+from .scoring import LEGACY_SCORER_VERSION, load_manual, score_run
 
 
 def runs_dir(data: Path) -> Path:
@@ -26,7 +26,11 @@ def init_run(data: Path, task: str, model: str, harness: str, src: Path, variant
     (rd / "output").mkdir(parents=True)
     src = Path(src)
     if src.is_dir():
-        shutil.copytree(src, rd / "output" / src.name, ignore=shutil.ignore_patterns("node_modules", ".git", "__pycache__", ".venv"))
+        shutil.copytree(
+            src,
+            rd / "output" / src.name,
+            ignore=shutil.ignore_patterns("node_modules", ".git", "__pycache__", ".venv", ".pytest_cache"),
+        )
     else:
         shutil.copy(src, rd / "output" / src.name)
     if final_message:
@@ -57,7 +61,38 @@ def all_meta(data: Path) -> list[dict]:
     return out
 
 
-def grade_run(run_dir: Path, fast: bool = False, only: list[str] | None = None) -> dict:
+_LEGACY_NOTE_PREFIXES: dict[str, tuple[str, ...]] = {
+    "browser": (
+        "browser:", "load failed:", "before step failed:", "scene setup failed:", "js metric ",
+        "dwell:", "shot_set ", "audio click failed:", "sequence ", "mobile load failed:", "browser sample ",
+    ),
+    "claims": ("claims:", "声称的文件不存在:"),
+    "capture": ("capture:",),
+    "scene_audit": ("scene_audit:", "接触项无法判定"),
+    "voxel_audit": ("voxel_audit",),
+    "timeline": ("timeline ",),
+    "api": ("api probe skipped", "api:", "PIN 明文出现在", "bench.json health", "hidden tests 失败于"),
+    "video": ("video:",),
+    "mcproject": ("mcproject:",),
+}
+
+
+def _clear_probe_notes(metrics: Metrics, probe_type: str) -> None:
+    """Remove prior notes belonging to `probe_type` so `--only` re-probes stay clean."""
+    tag = f"[{probe_type}] "
+    crash = f"probe {probe_type} crashed:"
+    legacy = _LEGACY_NOTE_PREFIXES.get(probe_type, ())
+    metrics.notes = [
+        n for n in metrics.notes
+        if not (
+            isinstance(n, str)
+            and (n.startswith(tag) or n.startswith(crash) or any(n.startswith(p) for p in legacy))
+        )
+    ]
+
+
+def grade_run(run_dir: Path, fast: bool = False, only: list[str] | None = None,
+              archive_mode: str | None = None) -> dict:
     # Subprocesses use different cwd values; all runtime/database/JUnit paths
     # derived from the run must remain absolute when the CLI input is relative.
     run_dir = Path(run_dir).resolve()
@@ -69,24 +104,99 @@ def grade_run(run_dir: Path, fast: bool = False, only: list[str] | None = None) 
     ctx = RunContext(run_dir=run_dir, meta=meta, rubric=rubric, cfg=cfg, metrics=metrics, fast=fast)
     probes = [p for p in rubric.get("probes", []) if not only or p["type"] in only]
     for i, p in enumerate(probes, 1):
+        ptype = p["type"]
         # 进度行：工作台据此显示“探针 i/n · 类型”（flush：stdout 接管道时默认整块缓冲）
-        print(f"[probe {i}/{len(probes)}] {p['type']} {meta['run_id']}", flush=True)
-        fn = REGISTRY[p["type"]]
+        print(f"[probe {i}/{len(probes)}] {ptype} {meta['run_id']}", flush=True)
+        _clear_probe_notes(metrics, ptype)
+        n0 = len(metrics.notes)
+        fn = REGISTRY[ptype]
         try:
             fn(ctx, p.get("opts") or {})
         except Exception as e:  # noqa: BLE001
-            metrics.notes.append(f"probe {p['type']} crashed: {type(e).__name__}: {e}")
+            metrics.notes.append(f"probe {ptype} crashed: {type(e).__name__}: {e}")
+        for idx in range(n0, len(metrics.notes)):
+            note = str(metrics.notes[idx])
+            if not note.startswith(f"[{ptype}] "):
+                metrics.notes[idx] = f"[{ptype}] {note}"
     dump_json(run_dir / "metrics.json", metrics.to_dict())
-    return rescore(run_dir)
+    return rescore(run_dir, persist=True, mode=archive_mode or "probe")
 
 
-def rescore(run_dir: Path) -> dict:
+def scores_dir(run_dir: Path) -> Path:
+    return run_dir / "scores"
+
+
+def archive_score(run_dir: Path, mode: str) -> str | None:
+    """把当前 score.json 原样收进 scores/，并记进 scores/index.json。返回归档文件名。
+
+    重评一定要可回滚：先归档旧分，再写新分。
+    """
+    src = run_dir / "score.json"
+    if not src.exists():
+        return None
+    from datetime import datetime, timezone
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    safe_mode = "".join(c for c in mode if c.isalnum() or c in "-_") or "recompute"
+    name = f"{stamp}_{safe_mode}.json"
+    d = scores_dir(run_dir)
+    d.mkdir(exist_ok=True)
+    try:
+        raw = src.read_bytes()
+        (d / name).write_bytes(raw)
+    except OSError:
+        return None
+    try:
+        old = json.loads(raw.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        old = {}
+    idx_path = d / "index.json"
+    idx = load_json(idx_path, {}) or {}
+    entries = idx.get("entries") or []
+    entries.append({
+        "file": name, "at": datetime.now(timezone.utc).isoformat(), "mode": safe_mode,
+        "total": old.get("total"), "gate_pass": old.get("gate_pass"),
+        "tier0_pass": old.get("tier0_pass"), "capped": old.get("capped"),
+        "scorer_version": old.get("scorer_version") or LEGACY_SCORER_VERSION,
+        "complete": old.get("complete"), "pending": len(old.get("pending") or []),
+    })
+    dump_json(idx_path, {"entries": entries})
+    return name
+
+
+def rescore(run_dir: Path, *, persist: bool = False, mode: str = "recompute",
+            archive: bool = True, preserve_auto: bool = False) -> dict:
+    """重算一次运行的分数。
+
+    默认 **不写盘**：aggregate / review / snapshot 等只读路径都走这里，
+    过去它们会静默重写 score.json —— 改一次评分器就把全部历史分改一遍。
+    只有明确要落盘的调用点才传 persist=True（grade_run、ingest-*、set-manual）。
+    persist=True 且 archive=True 时，先归档旧的 score.json 再写新的。
+    """
     meta = load_json(run_dir / "meta.json")
     rubric = load_rubric(meta["task"])
     metrics = Metrics.from_dict(load_json(run_dir / "metrics.json", {}) or {})
-    sc = score_run(rubric, metrics, load_manual(run_dir), meta.get("variant"))
+    old = load_json(run_dir / "score.json") if preserve_auto else None
+    frozen_auto = frozen_head = None
+    if isinstance(old, dict) and old.get("items"):
+        frozen_auto = {it["id"]: it for it in old["items"] if it.get("method") == "auto"}
+        frozen_head = {"gate_fail": old.get("gate_fail") or [], "tier0_fail": old.get("tier0_fail") or [],
+                       "tier0_pass": old.get("tier0_pass", None)}
+    sc = score_run(rubric, metrics, load_manual(run_dir), meta.get("variant"),
+                   frozen_auto=frozen_auto, frozen_head=frozen_head)
+    if isinstance(old, dict) and frozen_auto is not None:
+        if old.get("scorer_version"):
+            sc["scorer_version"] = old["scorer_version"]
+        if old.get("rubric_hash"):
+            sc["rubric_hash"] = old["rubric_hash"]
+        sc["auto_preserved"] = True
     sc["run_id"] = meta["run_id"]
-    dump_json(run_dir / "score.json", sc)
+    if persist:
+        if archive:
+            archive_score(run_dir, mode)
+        from datetime import datetime, timezone
+        sc["computed_at"] = datetime.now(timezone.utc).isoformat()
+        sc["computed_mode"] = mode
+        dump_json(run_dir / "score.json", sc)
     return sc
 
 
