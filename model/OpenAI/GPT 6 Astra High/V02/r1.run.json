@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 6 Astra High",
+  "task": "V02",
+  "variant": null,
+  "tkey": "V02",
+  "index": 1,
+  "harness": "Codex 桌面版",
+  "created_at": "2026-10-22T14:29:24.583Z",
+  "started_at": "2026-10-22T14:29:24.585Z",
+  "ended_at": "2026-10-23T23:36:19.599Z",
+  "deliverable_dir": "bicycle",
+  "grader_run_id": "V02-e8cec753",
+  "ref": "OpenAI/GPT 6 Astra High/V02/r1",
+  "usage": {},
+  "notes": "",
+  "auto_finished": true
+}

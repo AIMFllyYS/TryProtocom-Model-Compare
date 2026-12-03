@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "vendor": "Zhipu",
+  "model": "GLM 5.4 High",
+  "task": "B1",
+  "variant": null,
+  "tkey": "B1",
+  "index": 1,
+  "harness": "ZCode",
+  "created_at": "2026-11-27T11:37:00.517Z",
+  "started_at": "2026-11-27T11:37:00.522Z",
+  "ended_at": "2026-11-27T13:27:29.354Z",
+  "deliverable_dir": "parking-quote",
+  "grader_run_id": "B1-ee1954b6",
+  "ref": "Zhipu/GLM 5.4 High/B1/r1",
+  "usage": {},
+  "notes": "",
+  "context_policy": {
+    "version": "context-boundary/v1",
+    "generator_version": "context-generator/1",
+    "policy_sha256": "692bf5ad56e6053103a68a27afa471d21ed417c453e5e42ee823e1b3fde01f85",
+    "base_prompt_sha256": "f9bc558ee95ca2ba083e8912b749cab33ad39271f32041c4dfe57f1e58f433c9",
+    "prompt_sha256": "154da9582f5ee6c8ae1a8816d621a333980f15ad510fb0f7684e79e60a0f9c0e",
+    "task_prompt_sha256": "b0615c79eae6f204a8a6f621c30e91685fa0c432251ebe4a26db0b304719e47e",
+    "insertion": {
+      "offset": 0,
+      "byte_length": 1144
+    },
+    "header_enabled": true,
+    "skills": {
+      "mode": "none",
+      "names": [],
+      "roots": [],
+      "status": "not_applicable",
+      "source": "题目未指定技能"
+    },
+    "materials": {
+      "status": "recorded",
+      "files": {},
+      "captured_at": "2026-11-27T11:37:00.518Z"
+    },
+    "launched_at": "2026-11-27T11:37:00.524Z"
+  },
+  "final_at": "2026-11-27T13:27:29.354Z",
+  "auto_finished": true
+}

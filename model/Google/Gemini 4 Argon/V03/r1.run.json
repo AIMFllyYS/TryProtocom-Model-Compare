@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Argon",
+  "task": "V03",
+  "variant": null,
+  "tkey": "V03",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-17T01:11:39.847Z",
+  "started_at": "2026-11-17T01:11:39.851Z",
+  "ended_at": "2026-11-17T01:43:24.323Z",
+  "deliverable_dir": "mc-sol-luna",
+  "grader_run_id": "V03-280ecaeb",
+  "ref": "Google/Gemini 4 Argon/V03/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-17T01:43:24.323Z",
+  "auto_finished": true
+}

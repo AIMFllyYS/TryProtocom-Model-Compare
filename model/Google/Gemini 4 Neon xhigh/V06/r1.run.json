@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Neon xhigh",
+  "task": "V06",
+  "variant": null,
+  "tkey": "V06",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-19T06:32:25.920Z",
+  "started_at": "2026-11-19T06:32:27.090Z",
+  "ended_at": "2026-11-19T07:04:50.114Z",
+  "deliverable_dir": "photoreal-building",
+  "grader_run_id": "V06-43afad05",
+  "ref": "Google/Gemini 4 Neon xhigh/V06/r1",
+  "usage": {
+    "input_tokens": 321833,
+    "output_tokens": 186964,
+    "cache_read_tokens": 11265131
+  },
+  "notes": "",
+  "final_at": "2026-11-19T07:04:50.114Z",
+  "auto_finished": true
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Carbon",
+  "task": "V04",
+  "variant": null,
+  "tkey": "V04",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-11T07:41:31.994Z",
+  "started_at": "2026-11-11T07:41:31.996Z",
+  "ended_at": "2026-11-11T08:24:04.894Z",
+  "deliverable_dir": "aether9-site",
+  "grader_run_id": "V04-72d0807a",
+  "ref": "Google/Gemini 4 Carbon/V04/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-11T08:24:04.894Z",
+  "auto_finished": true
+}

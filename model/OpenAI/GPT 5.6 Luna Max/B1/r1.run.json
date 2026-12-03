@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 5.6 Luna Max",
+  "task": "B1",
+  "variant": null,
+  "tkey": "B1",
+  "index": 1,
+  "harness": "Codex 桌面版",
+  "created_at": "2026-11-21T15:21:14.992Z",
+  "started_at": "2026-11-21T15:21:14.998Z",
+  "ended_at": "2026-11-21T15:36:00.686Z",
+  "deliverable_dir": "parking-quote",
+  "grader_run_id": "B1-a055ec0c",
+  "ref": "OpenAI/GPT 5.6 Luna Max/B1/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-21T15:36:00.686Z",
+  "auto_finished": true
+}

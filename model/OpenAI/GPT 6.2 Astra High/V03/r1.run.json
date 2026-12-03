@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 6.2 Astra High",
+  "task": "V03",
+  "variant": null,
+  "tkey": "V03",
+  "index": 1,
+  "harness": "Codex 桌面版",
+  "created_at": "2026-11-18T01:55:03.375Z",
+  "started_at": "2026-11-18T01:55:03.379Z",
+  "ended_at": "2026-11-18T02:42:49.440Z",
+  "deliverable_dir": "mc-sol-luna",
+  "grader_run_id": "V03-a31e5162",
+  "ref": "OpenAI/GPT 6.2 Astra High/V03/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-18T02:42:49.440Z",
+  "auto_finished": true
+}

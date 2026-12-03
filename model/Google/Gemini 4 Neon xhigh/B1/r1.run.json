@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Neon xhigh",
+  "task": "B1",
+  "variant": null,
+  "tkey": "B1",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-19T00:40:26.845Z",
+  "started_at": "2026-11-19T00:40:37.055Z",
+  "ended_at": "2026-11-19T00:41:30.347Z",
+  "deliverable_dir": "parking-quote",
+  "grader_run_id": null,
+  "ref": "Google/Gemini 4 Neon xhigh/B1/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": null,
+  "discarded": {
+    "at": "2026-11-19T00:41:30.347Z",
+    "reason": "Agy CLI 非交互 accept-edits 策略自动拒绝首次只读命令，进程结束，未产出交付。环境试跑作废。",
+    "stopped": true,
+    "from": "进行中",
+    "set_ended": true
+  }
+}

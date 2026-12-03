@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "xAI",
+  "model": "Grok 4.6 High",
+  "task": "V05",
+  "variant": null,
+  "tkey": "V05",
+  "index": 1,
+  "harness": "Grok Build",
+  "created_at": "2026-11-14T16:52:13.088Z",
+  "started_at": "2026-11-14T16:52:13.091Z",
+  "ended_at": "2026-11-14T18:12:24.008Z",
+  "deliverable_dir": "mc-build",
+  "grader_run_id": "V05-097b6a9b",
+  "ref": "xAI/Grok 4.6 High/V05/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-14T18:12:24.008Z",
+  "auto_finished": true
+}

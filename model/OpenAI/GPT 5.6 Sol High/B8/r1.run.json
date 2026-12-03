@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 5.6 Sol High",
+  "task": "B8",
+  "variant": null,
+  "tkey": "B8",
+  "index": 1,
+  "harness": "Codex CLI",
+  "created_at": "2026-11-20T01:33:59.778Z",
+  "started_at": "2026-11-20T01:34:00.860Z",
+  "ended_at": "2026-11-20T01:56:21.858Z",
+  "deliverable_dir": "paydesk",
+  "grader_run_id": "B8-b251a46b",
+  "ref": "OpenAI/GPT 5.6 Sol High/B8/r1",
+  "usage": {
+    "input_tokens": 5457529,
+    "output_tokens": 57877,
+    "cache_read_tokens": 5278336
+  },
+  "notes": "",
+  "final_at": "2026-11-20T01:56:21.858Z",
+  "auto_finished": true
+}

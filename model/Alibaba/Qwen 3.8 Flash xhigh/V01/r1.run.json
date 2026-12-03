@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Alibaba",
+  "model": "Qwen 3.8 Flash xhigh",
+  "task": "V01",
+  "variant": null,
+  "tkey": "V01",
+  "index": 1,
+  "harness": "Qoder",
+  "created_at": "2026-11-15T05:05:17.974Z",
+  "started_at": "2026-11-15T05:05:17.983Z",
+  "ended_at": "2026-11-15T07:01:49.436Z",
+  "deliverable_dir": "pelican",
+  "grader_run_id": "V01-70a93b1d",
+  "ref": "Alibaba/Qwen 3.8 Flash xhigh/V01/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-15T07:01:49.436Z",
+  "auto_finished": true
+}

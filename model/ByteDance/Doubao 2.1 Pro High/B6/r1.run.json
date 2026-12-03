@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "vendor": "ByteDance",
+  "model": "Doubao 2.1 Pro High",
+  "task": "B6",
+  "variant": null,
+  "tkey": "B6",
+  "index": 1,
+  "harness": "豆包工作",
+  "created_at": "2026-11-28T04:16:46.046Z",
+  "started_at": "2026-11-28T04:16:46.054Z",
+  "ended_at": "2026-11-28T05:59:06.087Z",
+  "deliverable_dir": "teamnotes",
+  "grader_run_id": "B6-9fb9f145",
+  "ref": "ByteDance/Doubao 2.1 Pro High/B6/r1",
+  "usage": {},
+  "notes": "",
+  "context_policy": {
+    "version": "context-boundary/v1",
+    "generator_version": "context-generator/1",
+    "policy_sha256": "692bf5ad56e6053103a68a27afa471d21ed417c453e5e42ee823e1b3fde01f85",
+    "base_prompt_sha256": "c5c0b42896fe1bb7ab9add43028a7db44275464307db073bed4a419616a7657c",
+    "prompt_sha256": "a133f551cf429701fbf3e1f94c81246b2e0499ab5e664c2ce150ef318ab8aa42",
+    "task_prompt_sha256": "f989710653f240eb3e9f4090a3c0946f9f6521e39e9749058c530119ee752568",
+    "insertion": {
+      "offset": 0,
+      "byte_length": 1144
+    },
+    "header_enabled": true,
+    "skills": {
+      "mode": "none",
+      "names": [],
+      "roots": [],
+      "status": "not_applicable",
+      "source": "题目未指定技能"
+    },
+    "materials": {
+      "status": "recorded",
+      "files": {
+        "teamnotes/app.py": "1705f58931075df90ffd82e52fcab508d873b6cd79af2e9b85677566e21abf64",
+        "teamnotes/bench.json": "a9b8d642e4eb9c4d59283c9174f7a6e9a6441a57f7adca17f9b8aba722059df1",
+        "teamnotes/README.md": "0785dded1482ef5d2ae20a5bdc6fbd85b27a71ba8374a9e7da281c0ffe50afa5",
+        "teamnotes/SECURITY-REPORT.md": "21f9335ab09374c6301fd21cbf3c09d49767fae8beccc8e4248a0cc7b715571e",
+        "teamnotes/tests/test_teamnotes.py": "b74bf7368526351734c9142478130a44230fd9f47f7f624e54d6ef29f6e3ae14",
+        "teamnotes/__pycache__/app.cpython-314.pyc": "966323f7c34d9590cfd391698e6de2f3ffda38f030be16852d07f9e953595941"
+      },
+      "captured_at": "2026-11-28T04:16:46.046Z"
+    }
+  },
+  "final_at": "2026-11-28T05:59:06.087Z",
+  "auto_finished": true
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Argon",
+  "task": "B5",
+  "variant": null,
+  "tkey": "B5",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-17T05:23:21.301Z",
+  "started_at": "2026-11-17T05:23:21.304Z",
+  "ended_at": "2026-11-17T05:41:18.690Z",
+  "deliverable_dir": "inventory-legacy",
+  "grader_run_id": "B5-98364262",
+  "ref": "Google/Gemini 4 Argon/B5/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-17T05:41:18.690Z",
+  "auto_finished": true
+}

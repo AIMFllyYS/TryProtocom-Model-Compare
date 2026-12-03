@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Neon xhigh",
+  "task": "B2",
+  "variant": null,
+  "tkey": "B2",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-19T01:01:27.508Z",
+  "started_at": "2026-11-19T01:01:28.466Z",
+  "ended_at": "2026-11-19T01:15:00.042Z",
+  "deliverable_dir": "ledger",
+  "grader_run_id": null,
+  "ref": "Google/Gemini 4 Neon xhigh/B2/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": null,
+  "discarded": {
+    "at": "2026-11-19T01:15:00.042Z",
+    "reason": "Agy 工作区写权限失败：write_file 和 Windows 沙箱内目录创建均被拒，未产出 ledger。环境事故，保留原提示词和日志。",
+    "stopped": true,
+    "from": "进行中",
+    "set_ended": true
+  }
+}

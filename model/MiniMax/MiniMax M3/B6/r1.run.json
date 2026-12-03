@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "MiniMax",
+  "model": "MiniMax M3",
+  "task": "B6",
+  "variant": null,
+  "tkey": "B6",
+  "index": 1,
+  "harness": "MiniMax Code",
+  "created_at": "2026-11-14T13:41:54.360Z",
+  "started_at": "2026-11-14T13:41:54.368Z",
+  "ended_at": "2026-11-14T13:54:32.510Z",
+  "deliverable_dir": "teamnotes",
+  "grader_run_id": "B6-03ebff33",
+  "ref": "MiniMax/MiniMax M3/B6/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-14T13:57:15.228Z",
+  "auto_finished": true
+}

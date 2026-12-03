@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Neon xhigh",
+  "task": "B7",
+  "variant": null,
+  "tkey": "B7",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-19T02:31:29.282Z",
+  "started_at": "2026-11-19T02:31:30.200Z",
+  "ended_at": "2026-11-19T03:07:02.588Z",
+  "deliverable_dir": "reportdesk",
+  "grader_run_id": "B7-4698aa51",
+  "ref": "Google/Gemini 4 Neon xhigh/B7/r1",
+  "usage": {
+    "input_tokens": 358969,
+    "output_tokens": 158565,
+    "cache_read_tokens": 12388857
+  },
+  "notes": "",
+  "final_at": "2026-11-19T03:07:02.588Z",
+  "auto_finished": true
+}

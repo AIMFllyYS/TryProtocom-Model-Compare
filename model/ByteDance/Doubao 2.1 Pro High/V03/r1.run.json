@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "vendor": "ByteDance",
+  "model": "Doubao 2.1 Pro High",
+  "task": "V03",
+  "variant": null,
+  "tkey": "V03",
+  "index": 1,
+  "harness": "豆包工作",
+  "created_at": "2026-11-28T16:21:48.864Z",
+  "started_at": "2026-11-28T16:21:48.982Z",
+  "ended_at": "2026-11-28T18:35:49.800Z",
+  "deliverable_dir": "mc-sol-luna",
+  "grader_run_id": null,
+  "ref": "ByteDance/Doubao 2.1 Pro High/V03/r1",
+  "usage": {},
+  "notes": "",
+  "context_policy": {
+    "version": "context-boundary/v1",
+    "generator_version": "context-generator/1",
+    "policy_sha256": "692bf5ad56e6053103a68a27afa471d21ed417c453e5e42ee823e1b3fde01f85",
+    "base_prompt_sha256": "e7abdcc1d15304ff21a6a18e9c60a6e2660049def9fe279d51ea1fba8c078b63",
+    "prompt_sha256": "f9697e1c7624fc9d4e15f802c9aaa1b500bc84ac29404de8efd2612e4d39d342",
+    "task_prompt_sha256": "40b2d08625cc9e21818a9c9e2399958684374bd27e06802d809147f300167338",
+    "insertion": {
+      "offset": 0,
+      "byte_length": 1144
+    },
+    "header_enabled": true,
+    "skills": {
+      "mode": "provided",
+      "names": [
+        "minecraft-stop-motion-director"
+      ],
+      "roots": [
+        "skills/minecraft-stop-motion-director"
+      ],
+      "status": "recorded",
+      "source": "题目随附技能包",
+      "files": {
+        "skills/minecraft-stop-motion-director/agents/openai.yaml": "e15a17dd7464f2046913c5a8e0684fa5a6042809024c31d398fb84d8f5898365",
+        "skills/minecraft-stop-motion-director/assets/icon.svg": "2f264abab3ebabc3876f3f25a23bc7e05ce558ee176b3059598922889bc61ceb",
+        "skills/minecraft-stop-motion-director/assets/project-template/audio-cue-sheet.csv": "a237ff232b882a28e4e167eff6c871b76326094f2ccac4eb8fd0c549baef5b9f",
+        "skills/minecraft-stop-motion-director/assets/project-template/delivery-manifest.json": "6c28a5a8a69dae9f70021e820e92d5201a3c1a504446a1ab3cf9a5434189299a",
+        "skills/minecraft-stop-motion-director/assets/project-template/project.json": "fb994cf8e4306b4d6aedc1777ad6775f17591d15be880b5a6cf4c27f4192a7e8",
+        "skills/minecraft-stop-motion-director/assets/project-template/qc-report.md": "76d78621a7886a8f59bb269feb2b8ccf698d33d83eb1f65f6dbda14f3a9b294c",
+        "skills/minecraft-stop-motion-director/assets/project-template/shot-list.json": "7150b214cb3455bd651ca7122fce93139f62e39f2a2cb234eeca2a9163ec7032",
+        "skills/minecraft-stop-motion-director/assets/storyboard/storyboard-8-panel.svg": "4dfda62df62a695d7d6f4fe347d822ba5f34baa53b450c3b7681e10d33407016",
+        "skills/minecraft-stop-motion-director/references/animation-and-sound.md": "7bcb60c25ef9346c735246649d7e1078b59ef71cd3341208e42e0af6bdad17b4",
+        "skills/minecraft-stop-motion-director/references/cinematography-and-art.md": "e967f60997f1c4b5b7773059b0737c378438d72520154eeff1e53362155c491a",
+        "skills/minecraft-stop-motion-director/references/creative-method.md": "b08d8757915b327f5e065767b6cc71626366e2dc98a12f5e9f562c86473052f7",
+        "skills/minecraft-stop-motion-director/references/example-the-last-light.md": "6ff1f8e11d413d3962ef58f3edc8352523397e9ff0fcd8d6c078c3681061ee59",
+        "skills/minecraft-stop-motion-director/references/production-and-qc.md": "af3d99fa1a10342f43e144eb13b319b45da97c41fcb81f1d1140a24008c2fa3d",
+        "skills/minecraft-stop-motion-director/scripts/create_project.py": "8ded8a842db47cb5b6977e8e2a601e17644bf27090c12f7e09a14c1d9c449253",
+        "skills/minecraft-stop-motion-director/scripts/make_contact_sheet.py": "7fa8b87d0196e31ec8df8b329845d213ff36c4cd503ccc716da90fbe71daf2c5",
+        "skills/minecraft-stop-motion-director/scripts/validate_project.py": "8c02f2389dd9c5ac8874764b12f159fd8e486cebaa04ecc4ee0b4e92e6d30d63",
+        "skills/minecraft-stop-motion-director/SKILL.md": "63d8199aa922479d18aa92a5b2cd321c4b0f87cdac64f81a18a1a8b63c8b9f75"
+      },
+      "captured_at": "2026-11-28T16:21:49.046Z"
+    },
+    "materials": {
+      "status": "recorded",
+      "files": {
+        "skills/minecraft-stop-motion-director/agents/openai.yaml": "e15a17dd7464f2046913c5a8e0684fa5a6042809024c31d398fb84d8f5898365",
+        "skills/minecraft-stop-motion-director/assets/icon.svg": "2f264abab3ebabc3876f3f25a23bc7e05ce558ee176b3059598922889bc61ceb",
+        "skills/minecraft-stop-motion-director/assets/project-template/audio-cue-sheet.csv": "a237ff232b882a28e4e167eff6c871b76326094f2ccac4eb8fd0c549baef5b9f",
+        "skills/minecraft-stop-motion-director/assets/project-template/delivery-manifest.json": "6c28a5a8a69dae9f70021e820e92d5201a3c1a504446a1ab3cf9a5434189299a",
+        "skills/minecraft-stop-motion-director/assets/project-template/project.json": "fb994cf8e4306b4d6aedc1777ad6775f17591d15be880b5a6cf4c27f4192a7e8",
+        "skills/minecraft-stop-motion-director/assets/project-template/qc-report.md": "76d78621a7886a8f59bb269feb2b8ccf698d33d83eb1f65f6dbda14f3a9b294c",
+        "skills/minecraft-stop-motion-director/assets/project-template/shot-list.json": "7150b214cb3455bd651ca7122fce93139f62e39f2a2cb234eeca2a9163ec7032",
+        "skills/minecraft-stop-motion-director/assets/storyboard/storyboard-8-panel.svg": "4dfda62df62a695d7d6f4fe347d822ba5f34baa53b450c3b7681e10d33407016",
+        "skills/minecraft-stop-motion-director/references/animation-and-sound.md": "7bcb60c25ef9346c735246649d7e1078b59ef71cd3341208e42e0af6bdad17b4",
+        "skills/minecraft-stop-motion-director/references/cinematography-and-art.md": "e967f60997f1c4b5b7773059b0737c378438d72520154eeff1e53362155c491a",
+        "skills/minecraft-stop-motion-director/references/creative-method.md": "b08d8757915b327f5e065767b6cc71626366e2dc98a12f5e9f562c86473052f7",
+        "skills/minecraft-stop-motion-director/references/example-the-last-light.md": "6ff1f8e11d413d3962ef58f3edc8352523397e9ff0fcd8d6c078c3681061ee59",
+        "skills/minecraft-stop-motion-director/references/production-and-qc.md": "af3d99fa1a10342f43e144eb13b319b45da97c41fcb81f1d1140a24008c2fa3d",
+        "skills/minecraft-stop-motion-director/scripts/create_project.py": "8ded8a842db47cb5b6977e8e2a601e17644bf27090c12f7e09a14c1d9c449253",
+        "skills/minecraft-stop-motion-director/scripts/make_contact_sheet.py": "7fa8b87d0196e31ec8df8b329845d213ff36c4cd503ccc716da90fbe71daf2c5",
+        "skills/minecraft-stop-motion-director/scripts/validate_project.py": "8c02f2389dd9c5ac8874764b12f159fd8e486cebaa04ecc4ee0b4e92e6d30d63",
+        "skills/minecraft-stop-motion-director/SKILL.md": "63d8199aa922479d18aa92a5b2cd321c4b0f87cdac64f81a18a1a8b63c8b9f75"
+      },
+      "captured_at": "2026-11-28T16:21:48.934Z"
+    },
+    "launched_at": "2026-11-28T16:21:49.046Z"
+  },
+  "final_at": "2026-11-28T18:35:49.800Z",
+  "auto_finished": true
+}

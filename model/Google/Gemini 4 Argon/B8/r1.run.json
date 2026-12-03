@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Argon",
+  "task": "B8",
+  "variant": null,
+  "tkey": "B8",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-17T05:42:19.760Z",
+  "started_at": "2026-11-17T05:42:19.763Z",
+  "ended_at": "2026-11-17T06:08:54.239Z",
+  "deliverable_dir": "paydesk",
+  "grader_run_id": "B8-d58865e0",
+  "ref": "Google/Gemini 4 Argon/B8/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-17T06:08:54.239Z",
+  "auto_finished": true
+}

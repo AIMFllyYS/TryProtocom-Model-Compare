@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Carbon",
+  "task": "V07",
+  "variant": "A",
+  "tkey": "V07A",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-10T20:21:26.362Z",
+  "started_at": "2026-11-10T20:21:26.365Z",
+  "ended_at": "2026-11-10T21:18:28.752Z",
+  "deliverable_dir": "tempo-promo",
+  "grader_run_id": "V07A-8d3ed4d8",
+  "ref": "Google/Gemini 4 Carbon/V07A/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-10T21:18:28.752Z",
+  "auto_finished": true,
+  "timed_out": false
+}

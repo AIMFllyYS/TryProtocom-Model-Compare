@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Alibaba",
+  "model": "Qwen 4 Max Preview",
+  "task": "B8",
+  "variant": null,
+  "tkey": "B8",
+  "index": 1,
+  "harness": "Qoder",
+  "created_at": "2026-11-13T23:21:32.305Z",
+  "started_at": "2026-11-13T23:21:32.308Z",
+  "ended_at": "2026-11-13T23:54:19.141Z",
+  "deliverable_dir": "paydesk",
+  "grader_run_id": "B8-6b849520",
+  "ref": "Alibaba/Qwen 4 Max Preview/B8/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-13T23:54:19.141Z",
+  "auto_finished": true
+}

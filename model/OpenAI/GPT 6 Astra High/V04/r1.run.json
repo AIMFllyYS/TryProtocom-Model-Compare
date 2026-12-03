@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 6 Astra High",
+  "task": "V04",
+  "variant": null,
+  "tkey": "V04",
+  "index": 1,
+  "harness": "Codex 桌面版",
+  "created_at": "2026-10-22T14:56:45.121Z",
+  "started_at": "2026-10-22T14:56:45.124Z",
+  "ended_at": "2026-10-23T23:36:20.550Z",
+  "deliverable_dir": "aether9-site",
+  "grader_run_id": "V04-c787405e",
+  "ref": "OpenAI/GPT 6 Astra High/V04/r1",
+  "usage": {},
+  "notes": "",
+  "auto_finished": true
+}

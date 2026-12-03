@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "vendor": "Tencent",
+  "model": "Hy4-Preview",
+  "task": "V03",
+  "variant": null,
+  "tkey": "V03",
+  "index": 1,
+  "harness": "DeepSeek Harness",
+  "created_at": "2026-11-06T16:09:43.235Z",
+  "started_at": "2026-11-06T16:09:43.238Z",
+  "ended_at": "2026-11-07T01:33:18.956Z",
+  "deliverable_dir": "mc-sol-luna",
+  "grader_run_id": "V03-c0583d99",
+  "ref": "Tencent/Hy4-Preview/V03/r1",
+  "usage": {
+    "cost_usd": 1.78
+  },
+  "notes": "",
+  "final_at": "2026-11-07T01:33:18.956Z",
+  "auto_finished": true,
+  "timed_out": false
+}

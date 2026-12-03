@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Alibaba",
+  "model": "Qwen 4 Max Preview",
+  "task": "B7",
+  "variant": null,
+  "tkey": "B7",
+  "index": 1,
+  "harness": "Qoder",
+  "created_at": "2026-11-13T16:33:09.262Z",
+  "started_at": "2026-11-13T16:33:09.266Z",
+  "ended_at": "2026-11-13T17:19:28.499Z",
+  "deliverable_dir": "reportdesk",
+  "grader_run_id": "B7-7dd2acd2",
+  "ref": "Alibaba/Qwen 4 Max Preview/B7/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-13T17:24:22.008Z",
+  "auto_finished": true
+}

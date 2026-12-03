@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Neon xhigh",
+  "task": "V05",
+  "variant": null,
+  "tkey": "V05",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-19T05:58:40.180Z",
+  "started_at": "2026-11-19T05:58:41.321Z",
+  "ended_at": "2026-11-19T06:31:53.095Z",
+  "deliverable_dir": "mc-build",
+  "grader_run_id": "V05-246e0c44",
+  "ref": "Google/Gemini 4 Neon xhigh/V05/r1",
+  "usage": {
+    "input_tokens": 732754,
+    "output_tokens": 178470,
+    "cache_read_tokens": 12641984
+  },
+  "notes": "",
+  "final_at": "2026-11-19T06:31:53.095Z",
+  "auto_finished": true
+}

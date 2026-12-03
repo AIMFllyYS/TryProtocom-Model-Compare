@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Tencent",
+  "model": "Hy4",
+  "task": "B6",
+  "variant": null,
+  "tkey": "B6",
+  "index": 1,
+  "harness": "WorkBuddy",
+  "created_at": "2026-11-07T02:11:54.341Z",
+  "started_at": "2026-11-07T02:11:54.345Z",
+  "ended_at": "2026-11-07T02:47:14.153Z",
+  "deliverable_dir": "teamnotes",
+  "grader_run_id": "B6-de37ba31",
+  "ref": "Tencent/Hy4/B6/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-07T02:47:14.153Z",
+  "auto_finished": true
+}

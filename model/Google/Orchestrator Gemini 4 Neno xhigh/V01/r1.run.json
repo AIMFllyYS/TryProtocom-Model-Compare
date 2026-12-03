@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Orchestrator Gemini 4 Neno xhigh",
+  "task": "V01",
+  "variant": null,
+  "tkey": "V01",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-21T03:23:16.695Z",
+  "started_at": "2026-11-21T03:23:16.697Z",
+  "ended_at": "2026-11-21T03:51:37.642Z",
+  "deliverable_dir": "pelican",
+  "grader_run_id": "V01-02dc9621",
+  "ref": "Google/Orchestrator Gemini 4 Neno xhigh/V01/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-21T03:51:37.642Z",
+  "auto_finished": true
+}

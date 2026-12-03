@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Carbon",
+  "task": "V06",
+  "variant": null,
+  "tkey": "V06",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-10T20:21:02.170Z",
+  "started_at": "2026-11-10T20:21:02.173Z",
+  "ended_at": "2026-11-10T21:01:28.153Z",
+  "deliverable_dir": "photoreal-building",
+  "grader_run_id": "V06-fc0352b2",
+  "ref": "Google/Gemini 4 Carbon/V06/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-10T21:01:28.153Z",
+  "auto_finished": true,
+  "timed_out": false
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Orchestrator Gemini 4 Neno xhigh",
+  "task": "V06",
+  "variant": null,
+  "tkey": "V06",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-21T12:20:24.347Z",
+  "started_at": "2026-11-21T12:20:24.349Z",
+  "ended_at": "2026-11-21T13:10:48.984Z",
+  "deliverable_dir": "photoreal-building",
+  "grader_run_id": "V06-53bd159d",
+  "ref": "Google/Orchestrator Gemini 4 Neno xhigh/V06/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-21T13:10:48.984Z",
+  "auto_finished": true
+}

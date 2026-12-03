@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "ByteDance",
+  "model": "Doubao Seed 2.1 Lite High",
+  "task": "V02",
+  "variant": null,
+  "tkey": "V02",
+  "index": 1,
+  "harness": "豆包工作",
+  "created_at": "2026-11-19T04:42:42.957Z",
+  "started_at": "2026-11-19T04:42:42.963Z",
+  "ended_at": "2026-11-19T05:27:37.734Z",
+  "deliverable_dir": "bicycle",
+  "grader_run_id": "V02-d00b88ec",
+  "ref": "ByteDance/Doubao Seed 2.1 Lite High/V02/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-19T05:27:37.734Z",
+  "auto_finished": true
+}

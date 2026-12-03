@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Tencent",
+  "model": "Hy4",
+  "task": "B4",
+  "variant": null,
+  "tkey": "B4",
+  "index": 1,
+  "harness": "WorkBuddy",
+  "created_at": "2026-11-07T01:09:24.252Z",
+  "started_at": "2026-11-07T01:09:24.258Z",
+  "ended_at": "2026-11-07T02:52:09.848Z",
+  "deliverable_dir": "blob-http",
+  "grader_run_id": "B4-6051d85f",
+  "ref": "Tencent/Hy4/B4/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-07T02:52:09.848Z",
+  "auto_finished": true
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 5.6 Terra High",
+  "task": "B6",
+  "variant": null,
+  "tkey": "B6",
+  "index": 1,
+  "harness": "Codex 桌面版",
+  "created_at": "2026-11-20T09:31:56.145Z",
+  "started_at": "2026-11-20T09:31:56.148Z",
+  "ended_at": "2026-11-20T09:45:48.259Z",
+  "deliverable_dir": "teamnotes",
+  "grader_run_id": "B6-fa15af1a",
+  "ref": "OpenAI/GPT 5.6 Terra High/B6/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-20T09:45:48.259Z",
+  "auto_finished": true
+}

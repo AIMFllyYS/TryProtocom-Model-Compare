@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Moonshot",
+  "model": "Kimi K3.1 Pro High",
+  "task": "B8",
+  "variant": null,
+  "tkey": "B8",
+  "index": 1,
+  "harness": "Kimi Code",
+  "created_at": "2026-10-27T12:12:23.880Z",
+  "started_at": "2026-10-27T12:12:23.882Z",
+  "ended_at": "2026-10-27T12:28:59.054Z",
+  "deliverable_dir": "paydesk",
+  "grader_run_id": "B8-bb80bf06",
+  "ref": "Moonshot/Kimi K3.1 Pro High/B8/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-10-27T12:28:59.054Z",
+  "auto_finished": true
+}

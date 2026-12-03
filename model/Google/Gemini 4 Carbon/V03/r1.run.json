@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Carbon",
+  "task": "V03",
+  "variant": null,
+  "tkey": "V03",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-10T19:15:12.949Z",
+  "started_at": "2026-11-10T19:15:12.952Z",
+  "ended_at": "2026-11-10T20:13:02.054Z",
+  "deliverable_dir": "mc-sol-luna",
+  "grader_run_id": "V03-83e22e4e",
+  "ref": "Google/Gemini 4 Carbon/V03/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-10T20:13:02.054Z",
+  "auto_finished": true
+}

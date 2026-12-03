@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "xAI",
+  "model": "Grok 4.6 High",
+  "task": "B6",
+  "variant": null,
+  "tkey": "B6",
+  "index": 1,
+  "harness": "Grok Build",
+  "created_at": "2026-11-15T02:45:23.332Z",
+  "started_at": "2026-11-15T02:45:23.345Z",
+  "ended_at": "2026-11-15T02:54:39.392Z",
+  "deliverable_dir": "teamnotes",
+  "grader_run_id": "B6-8863861c",
+  "ref": "xAI/Grok 4.6 High/B6/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-15T02:54:39.392Z",
+  "auto_finished": true
+}

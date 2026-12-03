@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "vendor": "ByteDance",
+  "model": "Doubao Seed 2.1 Lite High",
+  "task": "V08",
+  "variant": null,
+  "tkey": "V08",
+  "index": 1,
+  "harness": "豆包工作",
+  "created_at": "2026-11-27T23:35:07.509Z",
+  "started_at": "2026-11-27T23:35:07.530Z",
+  "ended_at": "2026-11-28T00:40:44.478Z",
+  "deliverable_dir": "aether9-promo",
+  "grader_run_id": "V08-d699500d",
+  "ref": "ByteDance/Doubao Seed 2.1 Lite High/V08/r1",
+  "usage": {},
+  "notes": "",
+  "context_policy": {
+    "version": "context-boundary/v1",
+    "generator_version": "context-generator/1",
+    "policy_sha256": "692bf5ad56e6053103a68a27afa471d21ed417c453e5e42ee823e1b3fde01f85",
+    "base_prompt_sha256": "7978bc0bc585d231b4f6fb08fc8b1cf2167bd4cf6f870345fdd75a70989fc11b",
+    "prompt_sha256": "cbbfb45fd157f4b41a70968f49e0fc042dbef0c5805da3ea83f8c92246d30d59",
+    "task_prompt_sha256": "545f81003de4cbd3d355c63514bc03cd1f32b91b38e29a6e8c208c37a93683d9",
+    "insertion": {
+      "offset": 0,
+      "byte_length": 1144
+    },
+    "header_enabled": true,
+    "skills": {
+      "mode": "provided",
+      "names": [
+        "hyperframes",
+        "hyperframes-core",
+        "hyperframes-cli",
+        "hyperframes-animation",
+        "hyperframes-keyframes",
+        "hyperframes-audio",
+        "hyperframes-registry",
+        "hyperframes-creative",
+        "hyperframes-studio",
+        "hyperframes-media",
+        "media-use",
+        "general-video",
+        "product-launch-video",
+        "gsap"
+      ],
+      "roots": [],
+      "status": "pending",
+      "source": "题目指定 HyperFrames 官方技能，本地快照",
+      "files": {},
+      "captured_at": "2026-11-27T23:35:07.532Z"
+    },
+    "materials": {
+      "status": "recorded",
+      "files": {
+        "assets/aether9-facts.md": "f10fad12e779d14a71cf3cd1ac6d491890b0a194528eb58ef91e66c7fe15c567",
+        "assets/bgm-a.wav": "c8b00922f96b5d5a84959f7ae231d240d05b080db67ed0a01f3f550726134e92",
+        "assets/bgm-b.wav": "1bd4f846b7c4967409a86ecfae1e6453e12d09376d49b8d04fab39a179ea5826",
+        "assets/sfx/impact.wav": "1d7aaea4344a81021e79b0b54e5385cab490d80c0c75f2fc831cd90df3e59108",
+        "assets/sfx/rumble.wav": "8c459d1fa8747c52ab9d943b911894ec16345a65646a0189bf29554866a701eb",
+        "assets/sfx/tick.wav": "c0046133a288a7bbed8700375fafbba17e822d708d74fb9c590f1091226801ff",
+        "assets/sfx/whoosh.wav": "ca6f02c5e659990e83fbe92f8f78739ee6fe3163a7aba7450cf84d67092d5d4d"
+      },
+      "captured_at": "2026-11-27T23:35:07.510Z"
+    },
+    "launched_at": "2026-11-27T23:35:07.532Z"
+  },
+  "final_at": "2026-11-28T00:41:04.291Z",
+  "auto_finished": true
+}

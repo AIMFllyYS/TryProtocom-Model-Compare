@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "vendor": "Tencent",
+  "model": "Hy4-Preview",
+  "task": "V07",
+  "variant": "A",
+  "tkey": "V07A",
+  "index": 1,
+  "harness": "DeepSeek Harness",
+  "created_at": "2026-11-07T15:22:14.727Z",
+  "started_at": "2026-11-07T15:22:14.729Z",
+  "ended_at": "2026-11-08T00:18:47.139Z",
+  "deliverable_dir": "tempo-promo",
+  "grader_run_id": "V07A-86b61939",
+  "ref": "Tencent/Hy4-Preview/V07A/r1",
+  "usage": {
+    "cost_usd": 1.485714
+  },
+  "notes": "",
+  "final_at": "2026-11-08T00:18:47.139Z",
+  "auto_finished": true,
+  "timed_out": false
+}

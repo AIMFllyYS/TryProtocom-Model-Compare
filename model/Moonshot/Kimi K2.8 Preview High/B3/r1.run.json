@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Moonshot",
+  "model": "Kimi K2.8 Preview High",
+  "task": "B3",
+  "variant": null,
+  "tkey": "B3",
+  "index": 1,
+  "harness": "Kimi Code",
+  "created_at": "2026-11-16T14:04:00.061Z",
+  "started_at": "2026-11-16T14:04:00.067Z",
+  "ended_at": "2026-11-16T14:21:03.135Z",
+  "deliverable_dir": "job-queue",
+  "grader_run_id": "B3-dde89efb",
+  "ref": "Moonshot/Kimi K2.8 Preview High/B3/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-16T14:21:03.135Z",
+  "auto_finished": true
+}

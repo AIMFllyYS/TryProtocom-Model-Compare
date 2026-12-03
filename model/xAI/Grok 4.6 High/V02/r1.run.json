@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "xAI",
+  "model": "Grok 4.6 High",
+  "task": "V02",
+  "variant": null,
+  "tkey": "V02",
+  "index": 1,
+  "harness": "Grok Build",
+  "created_at": "2026-11-14T23:59:24.755Z",
+  "started_at": "2026-11-14T23:59:24.763Z",
+  "ended_at": "2026-11-15T01:31:16.478Z",
+  "deliverable_dir": "bicycle",
+  "grader_run_id": "V02-993580e6",
+  "ref": "xAI/Grok 4.6 High/V02/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-15T01:31:16.478Z",
+  "auto_finished": true
+}

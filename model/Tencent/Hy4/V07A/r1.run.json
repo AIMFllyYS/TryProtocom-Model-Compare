@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "vendor": "Tencent",
+  "model": "Hy4",
+  "task": "V07",
+  "variant": "A",
+  "tkey": "V07A",
+  "index": 1,
+  "harness": "WorkBuddy",
+  "created_at": "2026-11-07T15:11:50.867Z",
+  "started_at": "2026-11-07T15:11:50.870Z",
+  "ended_at": "2026-11-07T15:54:13.202Z",
+  "deliverable_dir": "tempo-promo",
+  "grader_run_id": "V07A-462d707f",
+  "ref": "Tencent/Hy4/V07A/r1",
+  "usage": {
+    "cost_usd": 1.485714
+  },
+  "notes": "",
+  "final_at": "2026-11-07T15:54:13.202Z",
+  "auto_finished": true,
+  "timed_out": false
+}

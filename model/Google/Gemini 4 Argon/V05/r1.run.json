@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Argon",
+  "task": "V05",
+  "variant": null,
+  "tkey": "V05",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-17T01:54:27.017Z",
+  "started_at": "2026-11-17T01:54:27.019Z",
+  "ended_at": "2026-11-17T02:17:08.263Z",
+  "deliverable_dir": "mc-build",
+  "grader_run_id": "V05-535982ab",
+  "ref": "Google/Gemini 4 Argon/V05/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-17T02:17:08.263Z",
+  "auto_finished": true
+}

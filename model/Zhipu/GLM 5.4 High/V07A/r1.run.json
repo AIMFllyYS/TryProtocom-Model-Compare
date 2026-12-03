@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "vendor": "Zhipu",
+  "model": "GLM 5.4 High",
+  "task": "V07",
+  "variant": "A",
+  "tkey": "V07A",
+  "index": 1,
+  "harness": "ZCode",
+  "created_at": "2026-11-23T14:02:08.253Z",
+  "started_at": "2026-11-23T14:02:08.261Z",
+  "ended_at": "2026-11-27T11:30:17.772Z",
+  "deliverable_dir": "tempo-promo",
+  "grader_run_id": "V07A-317cfee5",
+  "ref": "Zhipu/GLM 5.4 High/V07A/r1",
+  "usage": {},
+  "notes": "",
+  "context_policy": {
+    "version": "context-boundary/v1",
+    "generator_version": "context-generator/1",
+    "policy_sha256": "692bf5ad56e6053103a68a27afa471d21ed417c453e5e42ee823e1b3fde01f85",
+    "base_prompt_sha256": "83f57830caa62d349be6775bd39a53b099fb56401a6cbe2ce7c66e31535bfbdb",
+    "prompt_sha256": "73e77d4097e123933835349d96f2df8a7afd33ba9c61c07a01cb24a02cf9844d",
+    "task_prompt_sha256": "374eebf44b104fdb5c3e26901e2a113a2bb98252bf7f117be798796cee85f6a8",
+    "insertion": {
+      "offset": 0,
+      "byte_length": 1144
+    },
+    "header_enabled": true,
+    "skills": {
+      "mode": "none",
+      "names": [],
+      "roots": [],
+      "status": "not_applicable",
+      "source": "题目未指定技能"
+    },
+    "materials": {
+      "status": "recorded",
+      "files": {
+        "assets/beats.json": "b521d7572b59651e02feedde495cea82a276fb6482368d34884406b1f828e5bf",
+        "assets/bgm.wav": "ca8c81c772dbcddb4355333cf561857afa5950ff3d2f5ae954b7024fafa9b05a",
+        "assets/copy.md": "8dc907a97914a3ef42cd4b1ca7b5738a25d966d7c78e33704a0d8448a2a59585"
+      },
+      "captured_at": "2026-11-23T14:02:08.254Z"
+    },
+    "launched_at": "2026-11-23T14:02:08.262Z"
+  },
+  "final_at": "2026-11-27T11:30:17.772Z",
+  "auto_finished": true
+}

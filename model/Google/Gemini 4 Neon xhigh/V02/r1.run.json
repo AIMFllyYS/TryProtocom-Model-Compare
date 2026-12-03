@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Neon xhigh",
+  "task": "V02",
+  "variant": null,
+  "tkey": "V02",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-19T03:52:51.259Z",
+  "started_at": "2026-11-19T03:52:52.136Z",
+  "ended_at": "2026-11-19T04:28:53.064Z",
+  "deliverable_dir": "bicycle",
+  "grader_run_id": "V02-9f7905ed",
+  "ref": "Google/Gemini 4 Neon xhigh/V02/r1",
+  "usage": {
+    "input_tokens": 510991,
+    "output_tokens": 178545,
+    "cache_read_tokens": 10419367
+  },
+  "notes": "",
+  "final_at": "2026-11-19T04:28:53.064Z",
+  "auto_finished": true
+}

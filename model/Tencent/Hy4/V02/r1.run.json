@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Tencent",
+  "model": "Hy4",
+  "task": "V02",
+  "variant": null,
+  "tkey": "V02",
+  "index": 1,
+  "harness": "WorkBuddy",
+  "created_at": "2026-11-07T03:21:01.390Z",
+  "started_at": "2026-11-07T03:21:01.392Z",
+  "ended_at": "2026-11-07T04:21:13.026Z",
+  "deliverable_dir": "bicycle",
+  "grader_run_id": "V02-c501cf59",
+  "ref": "Tencent/Hy4/V02/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-07T04:21:13.026Z",
+  "auto_finished": true
+}

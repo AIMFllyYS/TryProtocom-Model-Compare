@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "MiniMax",
+  "model": "MiniMax M3",
+  "task": "V02",
+  "variant": null,
+  "tkey": "V02",
+  "index": 1,
+  "harness": "MiniMax Code",
+  "created_at": "2026-11-14T16:53:16.564Z",
+  "started_at": "2026-11-14T16:53:16.566Z",
+  "ended_at": "2026-11-14T23:56:35.843Z",
+  "deliverable_dir": "bicycle",
+  "grader_run_id": "V02-4fe34546",
+  "ref": "MiniMax/MiniMax M3/V02/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-15T00:16:35.265Z",
+  "auto_finished": true
+}

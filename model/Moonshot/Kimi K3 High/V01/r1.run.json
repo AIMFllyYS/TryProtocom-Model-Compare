@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Moonshot",
+  "model": "Kimi K3 High",
+  "task": "V01",
+  "variant": null,
+  "tkey": "V01",
+  "index": 1,
+  "harness": "Kimi Code",
+  "created_at": "2026-10-27T00:39:56.157Z",
+  "started_at": "2026-10-27T00:39:56.160Z",
+  "ended_at": "2026-10-27T01:20:31.341Z",
+  "deliverable_dir": "pelican",
+  "grader_run_id": "V01-0afddf50",
+  "ref": "Moonshot/Kimi K3 High/V01/r1",
+  "usage": {},
+  "notes": "",
+  "auto_finished": true,
+  "final_at": "2026-10-27T01:20:31.341Z"
+}

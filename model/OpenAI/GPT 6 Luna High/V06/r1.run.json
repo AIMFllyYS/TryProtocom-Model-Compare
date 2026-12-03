@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 6 Luna High",
+  "task": "V06",
+  "variant": null,
+  "tkey": "V06",
+  "index": 1,
+  "harness": "Codex CLI",
+  "created_at": "2026-11-21T14:34:25.404Z",
+  "started_at": "2026-11-21T14:34:25.411Z",
+  "ended_at": "2026-11-21T14:36:44.325Z",
+  "deliverable_dir": "photoreal-building",
+  "grader_run_id": "V06-e7c63ab6",
+  "ref": "OpenAI/GPT 6 Luna High/V06/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-21T14:37:57.000Z",
+  "auto_finished": true
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "vendor": "Zhipu",
+  "model": "GLM 5.4 High",
+  "task": "V02",
+  "variant": null,
+  "tkey": "V02",
+  "index": 1,
+  "harness": "ZCode",
+  "created_at": "2026-11-23T08:34:35.967Z",
+  "started_at": "2026-11-23T08:34:35.973Z",
+  "ended_at": "2026-11-27T10:59:49.813Z",
+  "deliverable_dir": "bicycle",
+  "grader_run_id": "V02-0ff13113",
+  "ref": "Zhipu/GLM 5.4 High/V02/r1",
+  "usage": {},
+  "notes": "",
+  "context_policy": {
+    "version": "context-boundary/v1",
+    "generator_version": "context-generator/1",
+    "policy_sha256": "692bf5ad56e6053103a68a27afa471d21ed417c453e5e42ee823e1b3fde01f85",
+    "base_prompt_sha256": "eece8b5a2f479c17b92ab614452f98cf9ada6b1bfde2aafa8ed2db4876525235",
+    "prompt_sha256": "ab707bc4a8e2d02ad1405f99ad19f3f1cfb3e4e68047cfd5013bf5048faae5ba",
+    "task_prompt_sha256": "7d763aa379de022a412bc798d952bdaeb8dd8504255dca03f6b6d93a092c3412",
+    "insertion": {
+      "offset": 0,
+      "byte_length": 1144
+    },
+    "header_enabled": true,
+    "skills": {
+      "mode": "none",
+      "names": [],
+      "roots": [],
+      "status": "not_applicable",
+      "source": "题目未指定技能"
+    },
+    "materials": {
+      "status": "recorded",
+      "files": {},
+      "captured_at": "2026-11-23T08:34:35.967Z"
+    },
+    "launched_at": "2026-11-23T08:34:35.974Z"
+  },
+  "final_at": "2026-11-27T11:09:00.483Z",
+  "auto_finished": true
+}

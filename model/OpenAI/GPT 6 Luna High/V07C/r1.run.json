@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 6 Luna High",
+  "task": "V07",
+  "variant": "C",
+  "tkey": "V07C",
+  "index": 1,
+  "harness": "Codex CLI",
+  "created_at": "2026-11-21T14:37:52.725Z",
+  "started_at": "2026-11-21T14:37:52.728Z",
+  "ended_at": "2026-11-21T14:44:03.578Z",
+  "deliverable_dir": "tempo-promo",
+  "grader_run_id": "V07C-f5407f6e",
+  "ref": "OpenAI/GPT 6 Luna High/V07C/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-21T14:44:03.578Z",
+  "auto_finished": true
+}

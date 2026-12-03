@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Alibaba",
+  "model": "Qwen 4 Max Preview",
+  "task": "V02",
+  "variant": null,
+  "tkey": "V02",
+  "index": 1,
+  "harness": "Qoder",
+  "created_at": "2026-11-13T14:18:37.233Z",
+  "started_at": "2026-11-13T14:18:37.235Z",
+  "ended_at": "2026-11-13T15:04:35.816Z",
+  "deliverable_dir": "bicycle",
+  "grader_run_id": "V02-9150a090",
+  "ref": "Alibaba/Qwen 4 Max Preview/V02/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-13T15:04:35.816Z",
+  "auto_finished": true
+}

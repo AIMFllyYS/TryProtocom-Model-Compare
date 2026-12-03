@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 5.6 Terra High",
+  "task": "B3",
+  "variant": null,
+  "tkey": "B3",
+  "index": 1,
+  "harness": "Codex CLI",
+  "created_at": "2026-11-20T04:55:20.028Z",
+  "started_at": "2026-11-20T04:55:21.325Z",
+  "ended_at": "2026-11-20T05:04:52.547Z",
+  "deliverable_dir": "job-queue",
+  "grader_run_id": "B3-3d7db4cb",
+  "ref": "OpenAI/GPT 5.6 Terra High/B3/r1",
+  "usage": {
+    "input_tokens": 1777862,
+    "output_tokens": 18945,
+    "cache_read_tokens": 1699584
+  },
+  "notes": "",
+  "final_at": "2026-11-20T05:04:52.547Z",
+  "auto_finished": true
+}

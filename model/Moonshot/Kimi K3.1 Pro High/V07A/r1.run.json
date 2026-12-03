@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "vendor": "Moonshot",
+  "model": "Kimi K3.1 Pro High",
+  "task": "V07",
+  "variant": "A",
+  "tkey": "V07A",
+  "index": 1,
+  "harness": "Kimi Code",
+  "created_at": "2026-10-26T23:55:45.226Z",
+  "started_at": "2026-10-26T23:55:45.230Z",
+  "ended_at": "2026-10-27T00:44:50.607Z",
+  "deliverable_dir": "tempo-promo",
+  "grader_run_id": "V07A-c24771a1",
+  "ref": "Moonshot/Kimi K3.1 Pro High/V07A/r1",
+  "usage": {},
+  "notes": "",
+  "auto_finished": true
+}

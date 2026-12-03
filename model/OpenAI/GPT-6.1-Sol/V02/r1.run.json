@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT-6.1-Sol",
+  "task": "V02",
+  "variant": null,
+  "tkey": "V02",
+  "index": 1,
+  "harness": "Codex 桌面版",
+  "created_at": "2026-10-22T13:03:32.756Z",
+  "started_at": "2026-10-22T13:03:32.760Z",
+  "ended_at": "2026-10-23T23:36:26.478Z",
+  "deliverable_dir": "bicycle",
+  "grader_run_id": "V02-3a309fdf",
+  "ref": "OpenAI/GPT-6.1-Sol/V02/r1",
+  "usage": {},
+  "notes": "",
+  "auto_finished": true
+}

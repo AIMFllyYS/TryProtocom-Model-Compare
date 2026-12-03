@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 6 Sol High",
+  "task": "V01",
+  "variant": null,
+  "tkey": "V01",
+  "index": 1,
+  "harness": "Codex CLI",
+  "created_at": "2026-11-19T12:25:49.265Z",
+  "started_at": "2026-11-19T12:25:50.541Z",
+  "ended_at": "2026-11-19T12:41:17.834Z",
+  "deliverable_dir": "pelican",
+  "grader_run_id": "V01-063932d7",
+  "ref": "OpenAI/GPT 6 Sol High/V01/r1",
+  "usage": {
+    "input_tokens": 2081172,
+    "output_tokens": 39327,
+    "cache_read_tokens": 2041344
+  },
+  "notes": "",
+  "final_at": "2026-11-19T12:41:17.834Z",
+  "auto_finished": true
+}

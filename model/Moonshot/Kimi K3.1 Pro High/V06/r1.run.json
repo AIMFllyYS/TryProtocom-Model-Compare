@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "vendor": "Moonshot",
+  "model": "Kimi K3.1 Pro High",
+  "task": "V06",
+  "variant": null,
+  "tkey": "V06",
+  "index": 1,
+  "harness": "Kimi Code",
+  "created_at": "2026-10-24T03:29:54.086Z",
+  "started_at": "2026-10-24T03:29:54.089Z",
+  "ended_at": "2026-10-24T03:47:42.814Z",
+  "deliverable_dir": "photoreal-building",
+  "grader_run_id": "V06-391bc0bc",
+  "ref": "Moonshot/Kimi K3.1 Pro High/V06/r1",
+  "usage": {},
+  "notes": "",
+  "auto_finished": true
+}

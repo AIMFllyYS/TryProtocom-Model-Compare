@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Argon",
+  "task": "V02",
+  "variant": null,
+  "tkey": "V02",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-17T01:11:28.318Z",
+  "started_at": "2026-11-17T01:11:28.322Z",
+  "ended_at": "2026-11-17T01:52:24.560Z",
+  "deliverable_dir": "bicycle",
+  "grader_run_id": "V02-1092ade8",
+  "ref": "Google/Gemini 4 Argon/V02/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-17T01:52:24.560Z",
+  "auto_finished": true
+}

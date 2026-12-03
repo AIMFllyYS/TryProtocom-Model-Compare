@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Hydrogen xhigh",
+  "task": "V07",
+  "variant": "A",
+  "tkey": "V07A",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-19T10:15:05.728Z",
+  "started_at": "2026-11-19T10:15:06.552Z",
+  "ended_at": "2026-11-19T11:02:12.660Z",
+  "deliverable_dir": "tempo-promo",
+  "grader_run_id": "V07A-8802fef4",
+  "ref": "Google/Gemini 4 Hydrogen xhigh/V07A/r1",
+  "usage": {
+    "input_tokens": 383711,
+    "output_tokens": 94394,
+    "cache_read_tokens": 4923192
+  },
+  "notes": "运行介入：首次 MP4 导出产物停在 48 字节超过 30 分钟。18:58:59 监控方只结束停滞的 FFmpeg 子进程。随后同一 Agy 会话自行编写新的导出脚本、重新导出、落盘 FINAL_MESSAGE.md，原提示词未改动。运行时长含停滞时间。",
+  "final_at": "2026-11-19T11:02:12.660Z",
+  "auto_finished": true
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Alibaba",
+  "model": "Qwen 3.8 Max xhigh",
+  "task": "V01",
+  "variant": null,
+  "tkey": "V01",
+  "index": 1,
+  "harness": "Qoder",
+  "created_at": "2026-11-17T15:56:05.500Z",
+  "started_at": "2026-11-17T15:56:05.504Z",
+  "ended_at": "2026-11-17T19:53:39.544Z",
+  "deliverable_dir": "pelican",
+  "grader_run_id": "V01-a589ff5f",
+  "ref": "Alibaba/Qwen 3.8 Max xhigh/V01/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-17T19:53:39.544Z",
+  "auto_finished": true
+}

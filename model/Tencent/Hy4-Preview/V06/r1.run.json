@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Tencent",
+  "model": "Hy4-Preview",
+  "task": "V06",
+  "variant": null,
+  "tkey": "V06",
+  "index": 1,
+  "harness": "DeepSeek Harness",
+  "created_at": "2026-11-07T15:22:04.068Z",
+  "started_at": "2026-11-07T15:22:04.071Z",
+  "ended_at": "2026-11-14T07:27:36.173Z",
+  "deliverable_dir": "photoreal-building",
+  "grader_run_id": "V06-ae3e8faa",
+  "ref": "Tencent/Hy4-Preview/V06/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-08T00:36:51.323Z",
+  "timed_out": true
+}

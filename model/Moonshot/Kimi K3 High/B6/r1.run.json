@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Moonshot",
+  "model": "Kimi K3 High",
+  "task": "B6",
+  "variant": null,
+  "tkey": "B6",
+  "index": 1,
+  "harness": "Kimi Code",
+  "created_at": "2026-10-28T09:11:47.909Z",
+  "started_at": "2026-10-28T09:11:47.911Z",
+  "ended_at": "2026-10-28T09:36:06.990Z",
+  "deliverable_dir": "teamnotes",
+  "grader_run_id": "B6-27403541",
+  "ref": "Moonshot/Kimi K3 High/B6/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-10-28T09:36:06.990Z",
+  "auto_finished": true
+}

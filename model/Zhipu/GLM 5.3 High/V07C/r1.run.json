@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Zhipu",
+  "model": "GLM 5.3 High",
+  "task": "V07",
+  "variant": "C",
+  "tkey": "V07C",
+  "index": 1,
+  "harness": "DeepSeek Harness",
+  "created_at": "2026-11-18T13:20:17.193Z",
+  "started_at": "2026-11-18T13:20:17.197Z",
+  "ended_at": "2026-11-18T14:08:32.070Z",
+  "deliverable_dir": "tempo-promo",
+  "grader_run_id": "V07C-180592fc",
+  "ref": "Zhipu/GLM 5.3 High/V07C/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-18T14:10:39.595Z",
+  "auto_finished": true
+}

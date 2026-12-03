@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Hydrogen xhigh",
+  "task": "V02",
+  "variant": null,
+  "tkey": "V02",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-18T11:49:17.886Z",
+  "started_at": "2026-11-18T11:49:17.889Z",
+  "ended_at": "2026-11-18T12:14:39.763Z",
+  "deliverable_dir": "bicycle",
+  "grader_run_id": "V02-297fe91a",
+  "ref": "Google/Gemini 4 Hydrogen xhigh/V02/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-18T12:14:39.763Z",
+  "auto_finished": true
+}

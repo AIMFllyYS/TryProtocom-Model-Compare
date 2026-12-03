@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "vendor": "DeepSeek",
+  "model": "DeepSeek V4.1 Flash 1017",
+  "task": "V05",
+  "variant": null,
+  "tkey": "V05",
+  "index": 2,
+  "harness": "DeepSeek Harness",
+  "created_at": "2026-10-21T08:39:46.222Z",
+  "started_at": "2026-10-21T08:39:46.228Z",
+  "ended_at": "2026-10-21T08:40:52.003Z",
+  "deliverable_dir": "mc-build",
+  "grader_run_id": null,
+  "ref": "DeepSeek/DeepSeek V4.1 Flash 1017/V05/r2",
+  "usage": {},
+  "notes": "",
+  "discarded": {
+    "at": "2026-10-21T08:40:52.003Z",
+    "reason": "手动彻底停止",
+    "stopped": true,
+    "from": "进行中",
+    "set_ended": true
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 6.2 Astra High",
+  "task": "B8",
+  "variant": null,
+  "tkey": "B8",
+  "index": 2,
+  "harness": "Codex 桌面版",
+  "created_at": "2026-11-19T13:41:16.443Z",
+  "started_at": "2026-11-19T13:41:16.447Z",
+  "ended_at": "2026-11-19T13:52:19.676Z",
+  "deliverable_dir": "paydesk",
+  "grader_run_id": "B8-080af9d6",
+  "ref": "OpenAI/GPT 6.2 Astra High/B8/r2",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-19T13:52:19.676Z",
+  "auto_finished": true
+}

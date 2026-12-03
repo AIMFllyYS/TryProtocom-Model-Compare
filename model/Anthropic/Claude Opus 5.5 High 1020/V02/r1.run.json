@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Anthropic",
+  "model": "Claude Opus 5.5 High 1020",
+  "task": "V02",
+  "variant": null,
+  "tkey": "V02",
+  "index": 1,
+  "harness": "Devin",
+  "created_at": "2026-10-27T03:52:40.227Z",
+  "started_at": "2026-10-27T03:52:40.228Z",
+  "ended_at": "2026-10-27T04:36:48.179Z",
+  "deliverable_dir": "bicycle",
+  "grader_run_id": "V02-4f523a80",
+  "ref": "Anthropic/Claude Opus 5.5 High 1020/V02/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-10-27T04:37:02.353Z",
+  "auto_finished": true
+}

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 6 Sol High",
+  "task": "V06",
+  "variant": null,
+  "tkey": "V06",
+  "index": 1,
+  "harness": "Codex CLI",
+  "created_at": "2026-11-19T15:28:32.188Z",
+  "started_at": "2026-11-19T15:28:33.083Z",
+  "ended_at": "2026-11-19T15:49:39.194Z",
+  "deliverable_dir": "photoreal-building",
+  "grader_run_id": "V06-7eec42e6",
+  "ref": "OpenAI/GPT 6 Sol High/V06/r1",
+  "usage": {
+    "input_tokens": 4602781,
+    "output_tokens": 44184,
+    "cache_read_tokens": 4543488
+  },
+  "notes": "",
+  "final_at": "2026-11-19T15:49:39.194Z",
+  "auto_finished": true
+}

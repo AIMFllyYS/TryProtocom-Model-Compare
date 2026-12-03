@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Alibaba",
+  "model": "Qwen 4 Max Preview",
+  "task": "V08",
+  "variant": null,
+  "tkey": "V08",
+  "index": 1,
+  "harness": "Qoder",
+  "created_at": "2026-11-13T23:21:57.237Z",
+  "started_at": "2026-11-13T23:21:57.240Z",
+  "ended_at": "2026-11-14T00:51:45.138Z",
+  "deliverable_dir": "aether9-promo",
+  "grader_run_id": "V08-12f12e15",
+  "ref": "Alibaba/Qwen 4 Max Preview/V08/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-14T00:51:45.138Z",
+  "auto_finished": true
+}

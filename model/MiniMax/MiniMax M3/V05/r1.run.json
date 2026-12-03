@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "MiniMax",
+  "model": "MiniMax M3",
+  "task": "V05",
+  "variant": null,
+  "tkey": "V05",
+  "index": 1,
+  "harness": "MiniMax Code",
+  "created_at": "2026-11-13T17:01:10.871Z",
+  "started_at": "2026-11-13T17:01:10.875Z",
+  "ended_at": "2026-11-14T03:39:07.803Z",
+  "deliverable_dir": "mc-build",
+  "grader_run_id": "V05-9122db7c",
+  "ref": "MiniMax/MiniMax M3/V05/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-14T03:39:13.201Z",
+  "auto_finished": true
+}

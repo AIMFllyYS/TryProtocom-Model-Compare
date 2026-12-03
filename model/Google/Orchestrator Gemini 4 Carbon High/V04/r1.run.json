@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Orchestrator Gemini 4 Carbon High",
+  "task": "V04",
+  "variant": null,
+  "tkey": "V04",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-21T14:30:41.490Z",
+  "started_at": "2026-11-21T14:30:41.493Z",
+  "ended_at": "2026-11-21T15:15:56.203Z",
+  "deliverable_dir": "aether9-site",
+  "grader_run_id": "V04-f395d70c",
+  "ref": "Google/Orchestrator Gemini 4 Carbon High/V04/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-21T15:15:56.203Z",
+  "auto_finished": true
+}

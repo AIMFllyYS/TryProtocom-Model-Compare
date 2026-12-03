@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "vendor": "ByteDance",
+  "model": "Doubao Seed 2.1 Lite High",
+  "task": "B7",
+  "variant": null,
+  "tkey": "B7",
+  "index": 1,
+  "harness": "豆包工作",
+  "created_at": "2026-11-28T02:49:39.452Z",
+  "started_at": "2026-11-28T02:49:39.463Z",
+  "ended_at": "2026-11-28T03:30:31.314Z",
+  "deliverable_dir": "reportdesk",
+  "grader_run_id": "B7-b9d1ff4c",
+  "ref": "ByteDance/Doubao Seed 2.1 Lite High/B7/r1",
+  "usage": {},
+  "notes": "",
+  "context_policy": {
+    "version": "context-boundary/v1",
+    "generator_version": "context-generator/1",
+    "policy_sha256": "692bf5ad56e6053103a68a27afa471d21ed417c453e5e42ee823e1b3fde01f85",
+    "base_prompt_sha256": "d4298f8494de8e83c4b8d207d3e67db5311e6f2c284df4e212504ade76dfb278",
+    "prompt_sha256": "03da0330b7392480c6d5a1059fbff7e8b6b06b4600c62b3e267e0ee3421cc032",
+    "task_prompt_sha256": "75b3fb926a52dd1fe4d79864cee6d67aec1b5c562117015ad7b7b3021187bb2f",
+    "insertion": {
+      "offset": 0,
+      "byte_length": 1144
+    },
+    "header_enabled": true,
+    "skills": {
+      "mode": "none",
+      "names": [],
+      "roots": [],
+      "status": "not_applicable",
+      "source": "题目未指定技能"
+    },
+    "materials": {
+      "status": "recorded",
+      "files": {
+        "reportdesk/app.py": "e4de5d98937b4d9c25cd860cc6d5397119399cc6a6aa8e31dae0e30e92cc8629",
+        "reportdesk/bench.json": "cff58d8818317831513956dcbc54b8b28bb525f0d8ae599bd805911dd5e4fe62",
+        "reportdesk/PERF-NOTES.md": "81d32144d14a5b44781d0b4de6443e546c6001a03ffdd7592ffa4c5f9f0f38a9",
+        "reportdesk/README.md": "2b6c42a1d9ac8059d4e4be140f6501b7110d8a634dcd96adf9277c762e8be501",
+        "reportdesk/seed.py": "d102a04befb00cbc61a25cfb2cc42b7740c95959b97c806b471f3b45dd4d7a8c",
+        "reportdesk/tests/test_reportdesk.py": "f602a256d835a8455b01a30ed91f6ae4df914c968cce8a947df50e9748f5bc19",
+        "reportdesk/__pycache__/app.cpython-314.pyc": "f0556023d62e9fd9906a7e8b3a40ab38648515b8364a1b5bd22a0fc236e01260",
+        "reportdesk/__pycache__/seed.cpython-314.pyc": "a28a43d80a6f04f4f795d2c927620fdea4cb6936b96182fbcf1f8f41d09ff780"
+      },
+      "captured_at": "2026-11-28T02:49:39.452Z"
+    }
+  },
+  "final_at": "2026-11-28T03:30:31.314Z",
+  "auto_finished": true
+}

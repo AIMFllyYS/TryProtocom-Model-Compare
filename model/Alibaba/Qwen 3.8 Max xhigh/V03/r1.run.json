@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "vendor": "Alibaba",
+  "model": "Qwen 3.8 Max xhigh",
+  "task": "V03",
+  "variant": null,
+  "tkey": "V03",
+  "index": 1,
+  "harness": "Qoder",
+  "created_at": "2026-11-16T16:24:52.124Z",
+  "started_at": "2026-11-16T16:24:52.132Z",
+  "ended_at": null,
+  "deliverable_dir": "mc-sol-luna",
+  "grader_run_id": null,
+  "ref": "Alibaba/Qwen 3.8 Max xhigh/V03/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": null
+}

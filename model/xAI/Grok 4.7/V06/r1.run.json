@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "xAI",
+  "model": "Grok 4.7",
+  "task": "V06",
+  "variant": null,
+  "tkey": "V06",
+  "index": 1,
+  "harness": "Grok Build",
+  "created_at": "2026-11-14T02:08:08.989Z",
+  "started_at": "2026-11-14T02:08:08.993Z",
+  "ended_at": "2026-11-14T02:59:12.844Z",
+  "deliverable_dir": "photoreal-building",
+  "grader_run_id": "V06-c3aeaf14",
+  "ref": "xAI/Grok 4.7/V06/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-14T02:59:12.844Z",
+  "auto_finished": true
+}

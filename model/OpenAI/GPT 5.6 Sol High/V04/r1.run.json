@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 5.6 Sol High",
+  "task": "V04",
+  "variant": null,
+  "tkey": "V04",
+  "index": 1,
+  "harness": "Codex CLI",
+  "created_at": "2026-11-20T02:45:57.976Z",
+  "started_at": "2026-11-20T02:45:59.294Z",
+  "ended_at": "2026-11-20T02:57:44.415Z",
+  "deliverable_dir": "aether9-site",
+  "grader_run_id": "V04-8fa703fb",
+  "ref": "OpenAI/GPT 5.6 Sol High/V04/r1",
+  "usage": {
+    "input_tokens": 1573755,
+    "output_tokens": 34638,
+    "cache_read_tokens": 1515648
+  },
+  "notes": "",
+  "final_at": "2026-11-20T02:57:44.415Z",
+  "auto_finished": true
+}

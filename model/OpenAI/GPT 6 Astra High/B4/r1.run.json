@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 6 Astra High",
+  "task": "B4",
+  "variant": null,
+  "tkey": "B4",
+  "index": 1,
+  "harness": "Codex 桌面版",
+  "created_at": "2026-10-23T09:54:47.302Z",
+  "started_at": "2026-10-23T09:54:47.305Z",
+  "ended_at": "2026-10-23T23:36:16.669Z",
+  "deliverable_dir": "blob-http",
+  "grader_run_id": "B4-44be4f13",
+  "ref": "OpenAI/GPT 6 Astra High/B4/r1",
+  "usage": {},
+  "notes": "",
+  "auto_finished": true
+}

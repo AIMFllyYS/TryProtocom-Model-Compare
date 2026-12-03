@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "MiniMax",
+  "model": "MiniMax M3",
+  "task": "B5",
+  "variant": null,
+  "tkey": "B5",
+  "index": 1,
+  "harness": "MiniMax Code",
+  "created_at": "2026-11-14T13:41:43.327Z",
+  "started_at": "2026-11-14T13:41:43.337Z",
+  "ended_at": "2026-11-14T14:04:22.719Z",
+  "deliverable_dir": "inventory-legacy",
+  "grader_run_id": "B5-f3b1084a",
+  "ref": "MiniMax/MiniMax M3/B5/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-14T14:04:22.719Z",
+  "auto_finished": true
+}

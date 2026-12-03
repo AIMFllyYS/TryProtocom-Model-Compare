@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 6.1 Terra High",
+  "task": "B4",
+  "variant": null,
+  "tkey": "B4",
+  "index": 1,
+  "harness": "Codex 桌面版",
+  "created_at": "2026-10-27T00:44:25.827Z",
+  "started_at": "2026-10-27T00:44:25.830Z",
+  "ended_at": "2026-10-27T00:56:36.044Z",
+  "deliverable_dir": "blob-http",
+  "grader_run_id": "B4-b752895f",
+  "ref": "OpenAI/GPT 6.1 Terra High/B4/r1",
+  "usage": {},
+  "notes": "",
+  "auto_finished": true
+}

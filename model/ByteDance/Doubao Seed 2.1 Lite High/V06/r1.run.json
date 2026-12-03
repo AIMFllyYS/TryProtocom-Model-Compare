@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "ByteDance",
+  "model": "Doubao Seed 2.1 Lite High",
+  "task": "V06",
+  "variant": null,
+  "tkey": "V06",
+  "index": 1,
+  "harness": "豆包工作",
+  "created_at": "2026-11-19T04:42:20.747Z",
+  "started_at": "2026-11-19T04:42:20.751Z",
+  "ended_at": "2026-11-19T05:53:26.028Z",
+  "deliverable_dir": "photoreal-building",
+  "grader_run_id": "V06-324a3f31",
+  "ref": "ByteDance/Doubao Seed 2.1 Lite High/V06/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-19T05:53:26.028Z",
+  "auto_finished": true
+}

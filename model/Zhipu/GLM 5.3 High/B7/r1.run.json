@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Zhipu",
+  "model": "GLM 5.3 High",
+  "task": "B7",
+  "variant": null,
+  "tkey": "B7",
+  "index": 1,
+  "harness": "DeepSeek Harness",
+  "created_at": "2026-11-18T10:29:15.454Z",
+  "started_at": "2026-11-18T10:29:15.458Z",
+  "ended_at": "2026-11-18T10:58:00.384Z",
+  "deliverable_dir": "reportdesk",
+  "grader_run_id": "B7-344b8bd0",
+  "ref": "Zhipu/GLM 5.3 High/B7/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-18T10:58:00.384Z",
+  "auto_finished": true
+}

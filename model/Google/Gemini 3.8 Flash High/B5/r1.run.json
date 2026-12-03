@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 3.8 Flash High",
+  "task": "B5",
+  "variant": null,
+  "tkey": "B5",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-15T00:31:15.658Z",
+  "started_at": "2026-11-15T00:31:15.668Z",
+  "ended_at": "2026-11-15T00:36:31.962Z",
+  "deliverable_dir": "inventory-legacy",
+  "grader_run_id": "B5-5654ca56",
+  "ref": "Google/Gemini 3.8 Flash High/B5/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-15T00:36:31.962Z",
+  "auto_finished": true
+}

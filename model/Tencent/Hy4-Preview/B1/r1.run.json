@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Tencent",
+  "model": "Hy4-Preview",
+  "task": "B1",
+  "variant": null,
+  "tkey": "B1",
+  "index": 1,
+  "harness": "DeepSeek Harness",
+  "created_at": "2026-11-13T14:09:51.842Z",
+  "started_at": "2026-11-13T14:09:51.845Z",
+  "ended_at": "2026-11-13T15:38:25.301Z",
+  "deliverable_dir": "parking-quote",
+  "grader_run_id": "B1-4d788c5f",
+  "ref": "Tencent/Hy4-Preview/B1/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-13T15:38:25.301Z",
+  "auto_finished": true
+}

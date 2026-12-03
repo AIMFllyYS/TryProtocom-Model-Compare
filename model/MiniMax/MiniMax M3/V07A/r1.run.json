@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "MiniMax",
+  "model": "MiniMax M3",
+  "task": "V07",
+  "variant": "A",
+  "tkey": "V07A",
+  "index": 1,
+  "harness": "MiniMax Code",
+  "created_at": "2026-11-14T17:45:42.970Z",
+  "started_at": "2026-11-14T17:45:42.974Z",
+  "ended_at": "2026-11-14T23:56:22.240Z",
+  "deliverable_dir": "tempo-promo",
+  "grader_run_id": "V07A-54b2cf0f",
+  "ref": "MiniMax/MiniMax M3/V07A/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-14T23:57:06.471Z",
+  "auto_finished": true
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Alibaba",
+  "model": "Qwen 4 Max High",
+  "task": "B5",
+  "variant": null,
+  "tkey": "B5",
+  "index": 1,
+  "harness": "Qoder",
+  "created_at": "2026-11-16T12:59:57.615Z",
+  "started_at": "2026-11-16T12:59:57.620Z",
+  "ended_at": "2026-11-16T13:19:30.517Z",
+  "deliverable_dir": "inventory-legacy",
+  "grader_run_id": "B5-a9d4af71",
+  "ref": "Alibaba/Qwen 4 Max High/B5/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-16T13:19:48.963Z",
+  "auto_finished": true
+}

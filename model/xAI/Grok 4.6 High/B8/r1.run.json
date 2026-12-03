@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "xAI",
+  "model": "Grok 4.6 High",
+  "task": "B8",
+  "variant": null,
+  "tkey": "B8",
+  "index": 1,
+  "harness": "Grok Build",
+  "created_at": "2026-11-15T03:56:58.012Z",
+  "started_at": "2026-11-15T03:56:58.019Z",
+  "ended_at": "2026-11-15T04:09:37.252Z",
+  "deliverable_dir": "paydesk",
+  "grader_run_id": "B8-09d527c2",
+  "ref": "xAI/Grok 4.6 High/B8/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-15T04:09:37.252Z",
+  "auto_finished": true
+}

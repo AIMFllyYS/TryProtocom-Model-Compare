@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Tencent",
+  "model": "Hy4-Preview",
+  "task": "B2",
+  "variant": null,
+  "tkey": "B2",
+  "index": 1,
+  "harness": "DeepSeek Harness",
+  "created_at": "2026-11-13T14:10:04.185Z",
+  "started_at": "2026-11-13T14:10:04.188Z",
+  "ended_at": "2026-11-13T15:35:05.108Z",
+  "deliverable_dir": "ledger",
+  "grader_run_id": "B2-7e1c6a75",
+  "ref": "Tencent/Hy4-Preview/B2/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-13T15:35:05.108Z",
+  "auto_finished": true
+}

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "vendor": "ByteDance",
+  "model": "Doubao Seed 2.1 Lite High",
+  "task": "V07",
+  "variant": "A",
+  "tkey": "V07A",
+  "index": 1,
+  "harness": "豆包工作",
+  "created_at": "2026-11-27T23:34:43.733Z",
+  "started_at": "2026-11-27T23:34:43.748Z",
+  "ended_at": "2026-11-28T00:17:16.698Z",
+  "deliverable_dir": "tempo-promo",
+  "grader_run_id": "V07A-a17e262a",
+  "ref": "ByteDance/Doubao Seed 2.1 Lite High/V07A/r1",
+  "usage": {},
+  "notes": "",
+  "context_policy": {
+    "version": "context-boundary/v1",
+    "generator_version": "context-generator/1",
+    "policy_sha256": "692bf5ad56e6053103a68a27afa471d21ed417c453e5e42ee823e1b3fde01f85",
+    "base_prompt_sha256": "39196cdcb29b37c7078b6c3315a447d7f70a7ea4c8dee58c77870175968b1ec6",
+    "prompt_sha256": "6b758d79952f1dd6cddb8ff4b3516ecaa90a254ed744465f5335497c1754a87a",
+    "task_prompt_sha256": "374eebf44b104fdb5c3e26901e2a113a2bb98252bf7f117be798796cee85f6a8",
+    "insertion": {
+      "offset": 0,
+      "byte_length": 1144
+    },
+    "header_enabled": true,
+    "skills": {
+      "mode": "none",
+      "names": [],
+      "roots": [],
+      "status": "not_applicable",
+      "source": "题目未指定技能"
+    },
+    "materials": {
+      "status": "recorded",
+      "files": {
+        "assets/beats.json": "b521d7572b59651e02feedde495cea82a276fb6482368d34884406b1f828e5bf",
+        "assets/bgm.wav": "ca8c81c772dbcddb4355333cf561857afa5950ff3d2f5ae954b7024fafa9b05a",
+        "assets/copy.md": "8dc907a97914a3ef42cd4b1ca7b5738a25d966d7c78e33704a0d8448a2a59585"
+      },
+      "captured_at": "2026-11-27T23:34:43.734Z"
+    },
+    "launched_at": "2026-11-27T23:34:43.748Z"
+  },
+  "final_at": "2026-11-28T00:17:16.698Z",
+  "auto_finished": true
+}

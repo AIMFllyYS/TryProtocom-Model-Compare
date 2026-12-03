@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "vendor": "ByteDance",
+  "model": "Doubao 2.1 Pro High",
+  "task": "B2",
+  "variant": null,
+  "tkey": "B2",
+  "index": 1,
+  "harness": "豆包工作",
+  "created_at": "2026-11-28T03:58:02.323Z",
+  "started_at": "2026-11-28T03:58:02.328Z",
+  "ended_at": "2026-11-28T04:13:37.362Z",
+  "deliverable_dir": "ledger",
+  "grader_run_id": "B2-931ec2f5",
+  "ref": "ByteDance/Doubao 2.1 Pro High/B2/r1",
+  "usage": {},
+  "notes": "",
+  "context_policy": {
+    "version": "context-boundary/v1",
+    "generator_version": "context-generator/1",
+    "policy_sha256": "692bf5ad56e6053103a68a27afa471d21ed417c453e5e42ee823e1b3fde01f85",
+    "base_prompt_sha256": "7f2d595a98a72a4ef684de3772f1f2480273322a19003bd88fcce73e259e6b09",
+    "prompt_sha256": "7492e62411dcfd66897a9b162843b5345e17e2af85f6d702199e769388b58e3b",
+    "task_prompt_sha256": "0d70700226fdd426aa5824100a6e408adde9f17543114807ec205de558acc054",
+    "insertion": {
+      "offset": 0,
+      "byte_length": 1144
+    },
+    "header_enabled": true,
+    "skills": {
+      "mode": "none",
+      "names": [],
+      "roots": [],
+      "status": "not_applicable",
+      "source": "题目未指定技能"
+    },
+    "materials": {
+      "status": "recorded",
+      "files": {},
+      "captured_at": "2026-11-28T03:58:02.323Z"
+    },
+    "launched_at": "2026-11-28T03:58:02.329Z"
+  },
+  "final_at": "2026-11-28T04:13:37.362Z",
+  "auto_finished": true
+}

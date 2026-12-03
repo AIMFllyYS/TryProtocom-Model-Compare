@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Anthropic",
+  "model": "Claude Opus 5.5 High 1020",
+  "task": "V01",
+  "variant": null,
+  "tkey": "V01",
+  "index": 1,
+  "harness": "Devin",
+  "created_at": "2026-10-27T03:05:45.375Z",
+  "started_at": "2026-10-27T03:05:45.378Z",
+  "ended_at": "2026-10-27T03:48:08.390Z",
+  "deliverable_dir": "pelican",
+  "grader_run_id": "V01-15164a12",
+  "ref": "Anthropic/Claude Opus 5.5 High 1020/V01/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-10-27T03:48:08.390Z",
+  "auto_finished": true
+}

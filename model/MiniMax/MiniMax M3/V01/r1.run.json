@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "MiniMax",
+  "model": "MiniMax M3",
+  "task": "V01",
+  "variant": null,
+  "tkey": "V01",
+  "index": 1,
+  "harness": "MiniMax Code",
+  "created_at": "2026-11-13T17:00:18.689Z",
+  "started_at": "2026-11-13T17:00:18.694Z",
+  "ended_at": "2026-11-14T02:56:34.067Z",
+  "deliverable_dir": "pelican",
+  "grader_run_id": "V01-27cca61a",
+  "ref": "MiniMax/MiniMax M3/V01/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-14T02:56:44.334Z",
+  "auto_finished": true
+}

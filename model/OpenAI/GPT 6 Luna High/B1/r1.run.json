@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 6 Luna High",
+  "task": "B1",
+  "variant": null,
+  "tkey": "B1",
+  "index": 1,
+  "harness": "Codex CLI",
+  "created_at": "2026-11-19T17:45:52.655Z",
+  "started_at": "2026-11-19T17:45:55.089Z",
+  "ended_at": "2026-11-19T17:49:49.154Z",
+  "deliverable_dir": "parking-quote",
+  "grader_run_id": "B1-2e6fb5bd",
+  "ref": "OpenAI/GPT 6 Luna High/B1/r1",
+  "usage": {
+    "input_tokens": 392819,
+    "output_tokens": 9444,
+    "cache_read_tokens": 351104
+  },
+  "notes": "",
+  "final_at": "2026-11-19T17:49:49.154Z",
+  "auto_finished": true
+}

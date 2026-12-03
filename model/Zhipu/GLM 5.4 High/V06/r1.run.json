@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "vendor": "Zhipu",
+  "model": "GLM 5.4 High",
+  "task": "V06",
+  "variant": null,
+  "tkey": "V06",
+  "index": 1,
+  "harness": "ZCode",
+  "created_at": "2026-11-29T00:37:27.590Z",
+  "started_at": "2026-11-29T00:37:27.607Z",
+  "ended_at": "2026-11-29T07:56:45.547Z",
+  "deliverable_dir": "photoreal-building",
+  "grader_run_id": null,
+  "ref": "Zhipu/GLM 5.4 High/V06/r1",
+  "usage": {},
+  "notes": "",
+  "context_policy": {
+    "version": "context-boundary/v1",
+    "generator_version": "context-generator/1",
+    "policy_sha256": "692bf5ad56e6053103a68a27afa471d21ed417c453e5e42ee823e1b3fde01f85",
+    "base_prompt_sha256": "3a031e9cc74646ea1cb81ea08b3eb5bc2e683c64db02e175249f2a174d51d327",
+    "prompt_sha256": "57a7eb3142219bb1cce8f4bb57f35fb9749e7555c6c2b0924b5070250c370615",
+    "task_prompt_sha256": "b2ce0081fe88f174c3ca87d620b16125d4b9dd8d4e84debacc418104b66df860",
+    "insertion": {
+      "offset": 0,
+      "byte_length": 1144
+    },
+    "header_enabled": true,
+    "skills": {
+      "mode": "none",
+      "names": [],
+      "roots": [],
+      "status": "not_applicable",
+      "source": "题目未指定技能"
+    },
+    "materials": {
+      "status": "recorded",
+      "files": {},
+      "captured_at": "2026-11-29T00:37:27.592Z"
+    },
+    "launched_at": "2026-11-29T00:37:27.611Z"
+  },
+  "final_at": "2026-11-29T07:56:45.547Z",
+  "auto_finished": true
+}

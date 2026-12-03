@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "MiniMax",
+  "model": "MiniMax M3",
+  "task": "V06",
+  "variant": null,
+  "tkey": "V06",
+  "index": 1,
+  "harness": "MiniMax Code",
+  "created_at": "2026-11-13T17:01:43.911Z",
+  "started_at": "2026-11-13T17:01:43.914Z",
+  "ended_at": "2026-11-13T17:41:37.900Z",
+  "deliverable_dir": "photoreal-building",
+  "grader_run_id": "V06-831dbe6d",
+  "ref": "MiniMax/MiniMax M3/V06/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-13T17:41:37.900Z",
+  "auto_finished": true
+}

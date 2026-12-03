@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 6.1 Terra High",
+  "task": "V01",
+  "variant": null,
+  "tkey": "V01",
+  "index": 1,
+  "harness": "Codex 桌面版",
+  "created_at": "2026-10-26T23:24:40.593Z",
+  "started_at": "2026-10-26T23:24:40.596Z",
+  "ended_at": "2026-10-26T23:54:19.815Z",
+  "deliverable_dir": "pelican",
+  "grader_run_id": "V01-60755b5c",
+  "ref": "OpenAI/GPT 6.1 Terra High/V01/r1",
+  "usage": {},
+  "notes": "",
+  "auto_finished": true
+}

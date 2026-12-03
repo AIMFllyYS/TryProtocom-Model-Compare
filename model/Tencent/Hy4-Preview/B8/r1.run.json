@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Tencent",
+  "model": "Hy4-Preview",
+  "task": "B8",
+  "variant": null,
+  "tkey": "B8",
+  "index": 1,
+  "harness": "DeepSeek Harness",
+  "created_at": "2026-11-14T13:44:06.036Z",
+  "started_at": "2026-11-14T13:44:06.041Z",
+  "ended_at": "2026-11-14T15:40:40.831Z",
+  "deliverable_dir": "paydesk",
+  "grader_run_id": "B8-bde8240f",
+  "ref": "Tencent/Hy4-Preview/B8/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-14T15:40:40.831Z",
+  "auto_finished": true
+}

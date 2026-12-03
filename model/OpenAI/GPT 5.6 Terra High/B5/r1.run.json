@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT 5.6 Terra High",
+  "task": "B5",
+  "variant": null,
+  "tkey": "B5",
+  "index": 1,
+  "harness": "Codex 桌面版",
+  "created_at": "2026-11-20T08:13:34.625Z",
+  "started_at": "2026-11-20T08:13:34.632Z",
+  "ended_at": "2026-11-20T08:23:10.005Z",
+  "deliverable_dir": "inventory-legacy",
+  "grader_run_id": "B5-88b142d9",
+  "ref": "OpenAI/GPT 5.6 Terra High/B5/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-20T08:23:10.005Z",
+  "auto_finished": true
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "Tencent",
+  "model": "Hy4 Flash",
+  "task": "B8",
+  "variant": null,
+  "tkey": "B8",
+  "index": 1,
+  "harness": "WorkBuddy",
+  "created_at": "2026-11-16T10:12:41.645Z",
+  "started_at": "2026-11-16T10:12:41.661Z",
+  "ended_at": "2026-11-16T10:26:17.379Z",
+  "deliverable_dir": "paydesk",
+  "grader_run_id": "B8-bb9c53e3",
+  "ref": "Tencent/Hy4 Flash/B8/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-16T10:26:17.379Z",
+  "auto_finished": true
+}

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT-6.1-Sol",
+  "task": "V07",
+  "variant": "C",
+  "tkey": "V07C",
+  "index": 1,
+  "harness": "Codex CLI",
+  "created_at": "2026-11-19T17:08:47.080Z",
+  "started_at": "2026-11-19T17:08:48.184Z",
+  "ended_at": "2026-11-19T17:38:15.830Z",
+  "deliverable_dir": "tempo-promo",
+  "grader_run_id": "V07C-ea5f841d",
+  "ref": "OpenAI/GPT-6.1-Sol/V07C/r1",
+  "usage": {
+    "input_tokens": 7639377,
+    "output_tokens": 52715,
+    "cache_read_tokens": 7481856
+  },
+  "notes": "",
+  "final_at": "2026-11-19T17:38:15.830Z",
+  "auto_finished": true
+}

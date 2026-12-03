@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "vendor": "Google",
+  "model": "Gemini 4 Hydrogen xhigh",
+  "task": "B8",
+  "variant": null,
+  "tkey": "B8",
+  "index": 1,
+  "harness": "Antigravity",
+  "created_at": "2026-11-19T09:55:53.946Z",
+  "started_at": "2026-11-19T09:55:55.074Z",
+  "ended_at": "2026-11-19T10:14:38.248Z",
+  "deliverable_dir": "paydesk",
+  "grader_run_id": "B8-38e8b9b6",
+  "ref": "Google/Gemini 4 Hydrogen xhigh/B8/r1",
+  "usage": {
+    "input_tokens": 253611,
+    "output_tokens": 166388,
+    "cache_read_tokens": 6599472
+  },
+  "notes": "",
+  "final_at": "2026-11-19T10:14:38.248Z",
+  "auto_finished": true
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "xAI",
+  "model": "Grok 4.7",
+  "task": "V07",
+  "variant": "A",
+  "tkey": "V07A",
+  "index": 1,
+  "harness": "Grok Build",
+  "created_at": "2026-11-14T02:08:21.467Z",
+  "started_at": "2026-11-14T02:08:21.470Z",
+  "ended_at": "2026-11-14T02:40:45.029Z",
+  "deliverable_dir": "tempo-promo",
+  "grader_run_id": "V07A-d6821298",
+  "ref": "xAI/Grok 4.7/V07A/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-14T02:40:45.029Z",
+  "auto_finished": true
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "vendor": "Moonshot",
+  "model": "Kimi K3.1 Pro High",
+  "task": "V02",
+  "variant": null,
+  "tkey": "V02",
+  "index": 1,
+  "harness": "Kimi Code",
+  "created_at": "2026-10-24T00:35:49.299Z",
+  "started_at": "2026-10-24T00:35:49.302Z",
+  "ended_at": "2026-10-24T02:15:19.857Z",
+  "deliverable_dir": "bicycle",
+  "grader_run_id": "V02-60e37c4b",
+  "ref": "Moonshot/Kimi K3.1 Pro High/V02/r1",
+  "usage": {},
+  "notes": "",
+  "auto_finished": true
+}

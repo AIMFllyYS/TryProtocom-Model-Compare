@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "vendor": "OpenAI",
+  "model": "GPT-6.1-Sol",
+  "task": "B5",
+  "variant": null,
+  "tkey": "B5",
+  "index": 1,
+  "harness": "Codex 桌面版",
+  "created_at": "2026-11-14T08:17:42.715Z",
+  "started_at": "2026-11-14T08:17:42.717Z",
+  "ended_at": "2026-11-14T08:28:24.520Z",
+  "deliverable_dir": "inventory-legacy",
+  "grader_run_id": "B5-3f43b389",
+  "ref": "OpenAI/GPT-6.1-Sol/B5/r1",
+  "usage": {},
+  "notes": "",
+  "final_at": "2026-11-14T08:28:24.520Z",
+  "auto_finished": true
+}
