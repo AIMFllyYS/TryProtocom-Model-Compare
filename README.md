@@ -24,7 +24,7 @@ macOS / Linux：`cd workbench && npm install && npm run build && npm start`，CL
    Harness 清单也包含 MiniMax Code 桌面版和 MiniMax Code CLI（`mcode`）。各处的 Harness 下拉框末尾可「新增用户自定义…」，名称随工作台设置保存并可重复选择，也可设为全局默认；自定义项由用户手动打开软件、粘贴提示词。
 2. **题目**：顶部 Tab 选题，点「复制提示词」（或按 `C`）。一次点击会创建干净工作目录 `rN/`（复制一份预置素材：T02 的 skill 包、T03/T04 的音频与文案、T08 的种子仓库；T03/T04 的音频缺了会自动生成，其他素材缺了会拒绝发车）、开始计时，并把**统一运行约定 + 题目原文**复制到剪贴板。运行约定写明工作目录绝对路径、交付文件夹名、必须存在的文件，以及结束时写出 `FINAL_MESSAGE.md`。「复制并打开 …」会同时启动对应的 harness。
 3. **运行**：工作台每 3 秒扫描工作目录，按交付清单逐项点亮；`FINAL_MESSAGE.md` 一出现就自动结束计时并导入最后回复。在运行看板上「登记并评分」，由 bench-grader 跑隐藏测试、浏览器探针等自动评分。
-4. **预览与打分**：「预览并打分」打开预览舞台，右侧浮动评分面板逐项打人工分（键盘 `0–3`，`J`/`K` 切换）。Agent 审查项点「AI 评审提示词」，粘贴给评分 Agent（它会读 `.agents/skills`，用 `wb pending / wb score` 打分并附证据）。
+4. **预览与打分**：「预览并打分」打开预览舞台，右侧浮动评分面板逐项打人工分（v2 0–10 档键盘 `0–9` / `-`，`J`/`K` 切换）；v2.0 人工项也支持按 [端测 Agent 人工评分 SOP](docs/agent-human-grading-sop.md) 由多模态 Agent 实机端测并用 `wb score ... --by human --scale human-10` 入库。Agent 审查项点「AI 评审提示词」，粘贴给评分 Agent（它会读 `.agents/skills`，用 `wb pending / wb score` 打分并附证据）。
 5. **结果**：排行榜勾选即可对比；任何图表都能导出 PNG / SVG / 复制；「导出」页可一键打包全部图表、批量生成单模型报告、全量导出 CSV / Excel / HTML。
 
 ### 发车台（连续发题）

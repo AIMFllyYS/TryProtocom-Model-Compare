@@ -52,9 +52,17 @@ Thumbs.db
 # ---- 评测过程笔记与临时产物（含缓存与存储备份，不进仓库）----
 notes/
 output/
+scratch/
+deliverables/
+.tmp-*/
+facade.png
 bilibili-*.png
-# rN.cli.stdout.jsonl：CLI 原始流式日志（单文件可达 20MB+，全库曾约 200MB），不进仓库
+# rN.cli.stdout.jsonl / rN.codex.jsonl / rN.agy.jsonl：CLI 原始流式日志，不进仓库
 model/*/*/*/r*.cli.stdout.jsonl
+model/*/*/*/r*.codex.jsonl
+model/*/*/*/r*.agy.jsonl
+model/**/Crashpad/
+model/**/CrashpadMetrics*.pma
 
 
 # ---- T03/T04 音频素材：由 build_materials.py 确定性生成，发车时缺了会自动生成，不进仓库 ----

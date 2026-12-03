@@ -22,3 +22,20 @@
 - v2 完整版：每道 v2 题测满 3 次的参赛者才入榜，失误计入稳定性，不剔除。
 - v2 提示词分契约层与愿望层：契约层写交付位置、启动方式、交接文档与可测接口；愿望层只写想看到什么，不限制模型能力，不加聊天式输出约束。
 - 本节不改变上面的暂停状态：v2 的试跑、基线与正式测评同样需要用户明确恢复后才能启动模型。
+
+
+## 评分与探针排查规则（2026-11-15）
+
+- 经验指南与已知探针台账分别维护在 `docs/grading-playbook.md` 与 `docs/probe-issues.md`；修改 `skills/` 下探针或文档后需运行 `wb skills sync --json` 同步到 `.agents/skills/`。
+- `wb status` 默认仅统计 v1.0（`history`）待办；核查全库（含 v2.0）待评项必须使用 `wb pending --method agent|human --json`，Windows 脚本解析需兼容 UTF-8 BOM。
+- `method=agent` 与 `method=human` 相互独立，互不阻塞；普通 Agent 审查（`method=agent`）必须按 `task` / `run_id` 互斥分片，并在同题内按 `item_id` 横向评分，附 `文件:行号` 或 `wb check` 证据，不跨界改动 `human` 项。
+- 批量 `wb score` 或探针写盘期间禁止并发执行 `wb sync`；须等所有写操作彻底结束后再执行一次最终 `wb sync --json` 并核对 `wb pending`。
+- 遇到总分为 `0`、`40`（`capped`）或 `100` 的运行必须核查 `gate_fail`、`tier0_fail`、`incomplete` 与 `metrics.notes`，区分真实模型表现与探针/环境假象；遵循“评分优先、先建档后集中修探针”原则，按需用 `bench.py grade --only <probe>` 局部重跑，不破坏 v1.0 历史冻结分数。
+
+
+## v2.0 人工项端测代理评审规则（2026-12-03）
+
+- 经用户明确授权，v2.0（`V01–V08`）的 `method=human` 人工项可由端测多模态 Agent 严格按照 `docs/agent-human-grading-sop.md` 执行端到端评测与入库；v1.0（`T01–T08`）历史人工分保持冻结不动。
+- 绝对红线：严禁复用 `_grading/capture/`、`_grading/screens/`、`rig_audit`、`voxel_audit` 等自动探针产物或编写 Playwright 批量点击/像素对比脚本替代真人观看与交互，严禁读被测源码猜视觉或性能；视频必须纯 `ffmpeg` 从 `t=0` 按 `1 fps` 全片抽帧拼 `3×3` 九宫格并逐张亲看（疑点秒数补 `8 fps` 复核）+ 亲听原声与 `ebur128`；网页/3D 必须绕开 `#/stage` 本地随机端口直起，经内置浏览器真人操作全控件、环绕特写、内部漫游与 `390×844` 手机端实拍全看，并在 GPU 空档独立补采只读 F12 性能指标（并发重 3D 浏览器 ≤ 2 路）。
+- 尺规与横评：严禁单模型孤立纵评；必须按题目逐一横评、每题先做 3–4 样本真机视觉立标，统一采用 `human-10`（`0..10` 整数）对照 `skills/bench-grader/config/human-levels.json` 定档并附 `[端测评审]` 结构化证据，禁止新旧 `0–3` / `0–10` 尺规混排。
+- 写盘与冷备：写入使用 `wb score <run_id> <item_id> <0-10> --by human --scale human-10 --note "..."` 或带 `x-wb-token` 的 `POST /api/runs/:id/manual`（`timeout >= 180s`）；批量清分或开跑前必须先冷备份 `bench-data/runs/V*/{manual_scores.json,score.json}`（`wb score-restore` 不还原 `manual_scores.json`），且写盘期间严禁并发 `wb sync`。
